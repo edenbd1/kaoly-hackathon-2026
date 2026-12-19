@@ -91,15 +91,14 @@ const Titre = ({ n, children }: { n: number; children: React.ReactNode }) => (
 );
 
 function Etape1({ une, perte, objectif }: Props) {
-  const [phrase, ...reste] = une.data_says.split(/(?<=[.;])\s/);
+  const [phrase] = une.data_says.split(/(?<=[.;])\s/);
   return (
     <section>
       <p className="text-lg uppercase tracking-wider text-muted">{une.said.who}</p>
-      <blockquote className="display mt-2 text-4xl italic leading-snug sm:text-5xl">« {une.said.quote} »</blockquote>
-      <p className="mt-8 text-lg uppercase tracking-wider text-leak">Les données</p>
-      <p className="display mt-2 text-3xl font-semibold leading-snug sm:text-4xl">{phrase}</p>
-      {reste.length > 0 && <p className="mt-3 max-w-3xl text-lg text-muted">{reste.join(" ")}</p>}
-      <div className="mt-10">
+      <blockquote className="display mt-1 text-3xl italic leading-snug sm:text-4xl">« {une.said.quote} »</blockquote>
+      <p className="mt-6 text-lg uppercase tracking-wider text-leak">Les données</p>
+      <p className="display mt-1 text-2xl font-semibold leading-snug sm:text-3xl">{phrase}</p>
+      <div className="mt-8">
         <div className="flex items-baseline justify-between"><span className="text-xl">Argent déjà gagné qui fuit chaque année</span><span className="num text-4xl font-bold text-leak">{e0(perte)} / an</span></div>
         {objectif > 0 && (
           <>

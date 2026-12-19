@@ -10,7 +10,7 @@
 | **Demo Link** | **__DEMO_URL__** |
 | **AI Agent Orchestration Chart** | [Section 5](#5-ai-workflow--orchestration-chart) (+ uploaded on BuilderBase) |
 
-> **Judge 1-click access:** no login. `/` = CEO "Lundi matin" board · `/tournee` = technician phone view (open it on a phone) · `/sources` = methodology.
+> **Judge 1-click access:** no login. `/` = CEO « Lundi matin » board · `/tournee` = technician phone view (open it on a phone) · `/offre` = our priced proposal to the CEO · `/administrateur` = one-page H1 2027 cash view for the court administrator · `/sources` = methodology, trust panel, agent guardrails.
 
 | CEO « Lundi matin » | Agent du lundi (10 warranty claims in 12 s) | Technician phone |
 |---|---|---|
@@ -54,6 +54,9 @@ Every number above is recomputed live by `pipeline/` from the raw French exports
 4. **"Ma tournée" (technician, `/tournee`)**: the real Dec 1–5 schedule (190 jobs, 59 techs, Paris + Lyon). Per job, only what matters: *bill or don't bill* (from the live contract), *warranty — keep the old part*, *F-gas check due*, *likely parts vs what's in my van*. Before leaving, an **« Avant de partir » brief**: this week alone it flags **33 return visits that were already done and resolved** (a wasted trip each), **15 jobs « waiting for a part » that is already on the local warehouse shelf**, 69 jobs where another machine at the same site is overdue for its F-gas check, unpaid balances and expired contracts to re-propose. A big 🎤 button: the tech dictates in French, the AI turns it into a clean job report, parts and an SMS for the customer — and **the invoice lines are computed deterministically server-side** from the contract and rate card (the LLM extracts what the tech said; money is computed by code, and a part the tech didn't clearly name is shown « à confirmer », never billed).
 
 ---
+
+5. **The offer (`/offre`, `/administrateur`)**: a contract Brévane can sign under safeguard — **0 € setup, no capex (nothing to submit under the €10k rule), 30 days free in « shadow » mode, then 15% of what is actually cashed thanks to the tool for 6 months, then €1,200/month cancellable monthly**. Year-1 ROI is computed live from the leaks with the assumptions on sliders; the administrator version shows cash by month for H1 2027 (the court asks for cash generated in the first half).
+6. **Trust & guardrails (`/sources`)**: the validation gate is shown live with its biggest disagreements (clickable); a permission matrix shows that no agent can compute an amount or send anything; an audit journal records every agent run.
 
 ## 3. Test it in 60 seconds
 

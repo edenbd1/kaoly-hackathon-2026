@@ -1,0 +1,144 @@
+"use client";
+import { useState } from "react";
+import type { Leak, LeakItem } from "@/lib/types";
+import { eur, nb } from "@/lib/format";
+
+const CAT: Record<string, { tag: string; color: string; unit: (l: Leak) => [number, string]; nowLabel: string }> = {
+  perte: { tag: "Perte récurrente", color: "text-leak", unit: (l) => [l.annual_eur, "par an"], nowLabel: "récupérable tout de suite" },
+  cash: { tag: "Trésorerie (une fois)", color: "text-cold", unit: (l) => [l.now_eur, "échus à encaisser"], nowLabel: "" },
+  croissance: { tag: "Nouveau chiffre d'affaires", color: "text-ok", unit: (l) => [l.annual_eur, "de CA potentiel / an"], nowLabel: "signable maintenant" },
+  risque: { tag: "Litiges qu'on crée", color: "text-warn", unit: (l) => [l.annual_eur, "facturés à tort / an"], nowLabel: "à rembourser maintenant" },
+};
+
+const HIDDEN = new Set(["label", "eur"]);
+const human = (k: string) => k.replace(/_/g, " ");
+const fmt = (v: unknown) => (typeof v === "number" ? (Number.isInteger(v) ? nb(v) : v.toLocaleString("fr-FR", { maximumFractionDigits: 2 })) : String(v ?? ""));
+
+export default function LeakCard({ leak, rank }: { leak: Leak; rank: number }) {
+  const c = CAT[leak.category ?? "perte"] ?? CAT.perte;
+  const [big, unit] = c.unit(leak);
+  const [shown, setShown] = useState(8);
+  const [open, setOpen] = useState<number | null>(null);
+  const [drafts, setDrafts] = useState<Record<number, { loading?: boolean; text?: string; error?: string; model?: string }>>({});
+
+  async function prepare(i: number, item: LeakItem) {
+    setOpen(i);
+    if (drafts[i]?.text) return;
+    setDrafts((d) => ({ ...d, [i]: { loading: true } }));
+    try {
+      const r = await fetch("/api/draft", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ leak_id: leak.id, item }) });
+      const j = await r.json();
+      setDrafts((d) => ({ ...d, [i]: r.ok ? { text: j.draft, model: j.model } : { error: j.error || `Erreur ${r.status}` } }));
+    } catch (e) {
+      setDrafts((d) => ({ ...d, [i]: { error: (e as Error).message } }));
+    }
+  }
+
+  const extra = Object.entries(leak.extra ?? {}).filter(([, v]) => typeof v === "number" || typeof v === "string").slice(0, 6);
+
+  return (
+    <article id={leak.id} className="rounded-sm border rule bg-card">
+      <div className="grid gap-6 p-5 sm:p-7 md:grid-cols-[1fr_auto]">
+        <div>
+          <div className="flex flex-wrap items-center gap-2 text-xs uppercase tracking-wider text-muted">
+            <span className="num">{String(rank).padStart(2, "0")}</span>
+            <span className={`font-semibold ${c.color}`}>{c.tag}</span>
+            <span>· {leak.owner}</span>
+          </div>
+          <h3 className="display mt-2 text-2xl font-semibold leading-tight sm:text-3xl">{leak.title}</h3>
+        </div>
+        <div className="md:text-right">
+          <div className={`num text-3xl font-semibold sm:text-4xl ${c.color}`}>{eur(big)}</div>
+          <div className="text-sm text-muted">{unit}</div>
+          {c.nowLabel && leak.now_eur > 0 && (
+            <div className="mt-1 text-sm"><span className="num font-semibold">{eur(leak.now_eur)}</span> {c.nowLabel}</div>
+          )}
+        </div>
+      </div>
+
+      <div className="grid border-t rule md:grid-cols-2">
+        {leak.said && (
+          <div className="border-b rule p-5 sm:p-7 md:border-b-0 md:border-r">
+            <div className="text-xs uppercase tracking-wider text-muted">Ce qu&apos;on nous a dit — {leak.said.who}</div>
+            <p className="display mt-2 text-lg italic leading-snug">« {leak.said.quote} »</p>
+          </div>
+        )}
+        <div className={`p-5 sm:p-7 ${leak.said ? "" : "md:col-span-2"}`}>
+          <div className="text-xs uppercase tracking-wider text-muted">Ce que disent les données</div>
+          <p className="mt-2 leading-relaxed">{leak.data_says}</p>
+          {extra.length > 0 && (
+            <dl className="mt-4 flex flex-wrap gap-2">
+              {extra.map(([k, v]) => (
+                <div key={k} className="rounded-sm border rule px-2 py-1 text-xs">
+                  <dt className="inline text-muted">{human(k)} </dt>
+                  <dd className="num inline font-semibold">{fmt(v)}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+        </div>
+      </div>
+
+      <details className="border-t rule px-5 py-3 text-sm sm:px-7">
+        <summary className="cursor-pointer text-muted">Comment c&apos;est calculé ({nb(leak.count)} lignes concernées)</summary>
+        <p className="mt-2 leading-relaxed text-muted">{leak.method}</p>
+      </details>
+
+      {leak.items.length > 0 && (
+        <div className="border-t rule">
+          <div className="flex items-center justify-between px-5 pt-4 sm:px-7">
+            <h4 className="font-semibold">À traiter en premier</h4>
+            <span className="text-xs text-muted">{leak.items.length} premières lignes sur {nb(leak.count)}</span>
+          </div>
+          <ul className="divide-y divide-[var(--line)] px-5 pb-2 sm:px-7">
+            {leak.items.slice(0, shown).map((it, i) => {
+              const fields = Object.entries(it).filter(([k, v]) => !HIDDEN.has(k) && v !== null && v !== "" && typeof v !== "object").slice(0, 7);
+              const d = drafts[i];
+              return (
+                <li key={i} className="py-3">
+                  <div className="flex flex-wrap items-start gap-3">
+                    <div className="min-w-0 flex-1">
+                      <div className="font-medium">{it.label}</div>
+                      <div className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-muted">
+                        {fields.map(([k, v]) => (
+                          <span key={k} className="max-w-full truncate"><span>{human(k)}</span> <span className="num text-ink">{fmt(v)}</span></span>
+                        ))}
+                      </div>
+                    </div>
+                    <div className="num w-24 text-right font-semibold">{eur(it.eur)}</div>
+                    <button
+                      onClick={() => (open === i && d?.text ? setOpen(null) : prepare(i, it))}
+                      className="rounded-sm bg-ink px-3 py-1.5 text-sm font-medium text-paper hover:opacity-85"
+                    >
+                      {open === i && d?.text ? "Fermer" : leak.action_label.length < 28 ? leak.action_label : "Préparer"}
+                    </button>
+                  </div>
+                  {open === i && d && (
+                    <div className="mt-3 rounded-sm border rule bg-paper p-4">
+                      {d.loading && <p className="text-sm text-muted">Rédaction en cours à partir de cette ligne…</p>}
+                      {d.error && <p className="text-sm text-leak">{d.error}</p>}
+                      {d.text && (
+                        <>
+                          <pre className="whitespace-pre-wrap font-sans text-sm leading-relaxed">{d.text}</pre>
+                          <button onClick={() => navigator.clipboard.writeText(d.text!)} className="mt-3 rounded-sm border rule px-3 py-1 text-xs hover:bg-card">
+                            Copier
+                          </button>
+                          <span className="ml-3 text-xs text-muted">Brouillon rédigé par {d.model} à partir de cette seule ligne — à relire avant envoi.</span>
+                        </>
+                      )}
+                    </div>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+          {shown < leak.items.length && (
+            <button onClick={() => setShown(leak.items.length)} className="w-full border-t rule py-2 text-sm text-muted hover:bg-paper">
+              Voir les {leak.items.length - shown} suivantes
+            </button>
+          )}
+        </div>
+      )}
+    </article>
+  );
+}

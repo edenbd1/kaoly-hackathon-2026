@@ -15,7 +15,7 @@ export default function Confiance({ compact = false }: { compact?: boolean }) {
       <h2 className="display mt-1 text-2xl font-semibold">Avant d&apos;afficher un euro, le moteur se mesure aux factures réelles</h2>
       <p className="mt-2 leading-relaxed">
         Le moteur recalcule chaque intervention déjà facturée (grille 2026, contrat actif, durée, pièces) et compare au montant de la facture Sage / EBP.
-        {v.definition ?? "Une intervention est « exacte » si l'écart est inférieur à 1 %."}
+        Exacte = {v.definition ?? "écart inférieur à 1 %"}.
       </p>
       <dl className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-5">
         {[

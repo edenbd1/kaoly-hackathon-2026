@@ -3,7 +3,7 @@ import type { Job } from "@/lib/types";
 import { bandeauFacture, STATUT_FR, TYPE_FR } from "@/lib/terrain";
 import { AvantDePartirCourt } from "./AvantDePartir";
 
-const TONE = { rien: "bg-ok text-white", partiel: "bg-warn text-white", tout: "bg-leak text-white" };
+const TONE = { rien: "bg-[#e7f3ec] text-ok", partiel: "bg-[#fbf0dc] text-warn", tout: "bg-[#fdecec] text-leak" };
 
 export function Bandeau({ job, big = false }: { job: Job; big?: boolean }) {
   const b = bandeauFacture(job);
@@ -37,7 +37,7 @@ export default function JobCard({ job, matricule }: { job: Job; matricule: strin
       <div className="flex items-baseline justify-between gap-2 px-4 pt-4">
         <span className="num text-xl font-semibold">{job.creneau.replace("-", " – ")}</span>
         <span className="text-sm text-muted">
-          {job.priorite === "P1" && <span className="mr-2 rounded-sm bg-leak px-1.5 py-0.5 text-xs font-bold text-white">URGENT</span>}
+          {job.priorite === "P1" && <span className="mr-2 rounded-full bg-[#fdecec] px-2.5 py-0.5 text-xs font-semibold text-leak">Urgent</span>}
           {STATUT_FR[job.statut] ?? job.statut}
         </span>
       </div>

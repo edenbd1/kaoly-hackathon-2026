@@ -3,8 +3,8 @@ import { eur } from "@/lib/format";
 
 const ORDRE: Record<string, number> = { rouge: 0, orange: 1, info: 2 };
 const STYLE: Record<string, string> = {
-  rouge: "border-leak bg-leak text-white",
-  orange: "border-warn bg-[#fbecd6] text-ink",
+  rouge: "border-[#f3c4bd] bg-[#fdecec] text-ink",
+  orange: "border-[#efd5a8] bg-[#fbf0dc] text-ink",
   info: "border-line bg-paper text-ink",
 };
 const ICONE: Record<string, string> = { rouge: "⛔", orange: "⚠️", info: "ℹ️" };

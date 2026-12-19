@@ -34,7 +34,7 @@ export default function TestsPieges() {
           <ul className="mt-2 divide-y divide-[var(--line)] border-y rule text-sm">
             {res.resultats.map((r) => (
               <li key={r.id} className="grid grid-cols-[3.5rem_1fr] gap-2 py-2">
-                <span className={`num h-fit rounded-sm px-1.5 py-0.5 text-center text-xs font-bold text-white ${r.ok ? "bg-ok" : "bg-leak"}`}>{r.ok ? "PASS" : "FAIL"}</span>
+                <span className={`num h-fit rounded-sm px-1.5 py-0.5 text-center text-xs font-semibold ${r.ok ? "bg-[#e7f3ec] text-ok" : "bg-[#fdecec] text-leak"}`}>{r.ok ? "PASS" : "FAIL"}</span>
                 <div>
                   <div className="font-semibold">{r.titre}</div>
                   <div className="text-xs text-muted">{r.source}</div>

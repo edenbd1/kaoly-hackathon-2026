@@ -31,6 +31,7 @@ export default function DemandeClient({ exemples }: { exemples: Resume[] }) {
   const [rep, setRep] = useState<Rep | null>(null);
   const [err, setErr] = useState("");
   const [confirme, setConfirme] = useState(false);
+  const [repondues, setRepondues] = useState<Record<string, string>>({});
   const recRef = useRef<SR>(null);
 
   useEffect(() => {
@@ -54,16 +55,25 @@ export default function DemandeClient({ exemples }: { exemples: Resume[] }) {
     recRef.current = rec; rec.start(); setEcoute(true);
   }
 
-  async function envoyer() {
-    if (!client || !texte.trim()) return;
+  async function envoyer(t = texte, affiner = false) {
+    if (!client || !t.trim()) return;
     recRef.current?.stop();
-    setEtat("envoi"); setErr(""); setRep(null); setConfirme(false);
+    setEtat("envoi"); setErr(""); setConfirme(false);
+    if (!affiner) { setRep(null); setRepondues({}); }
     try {
-      const r = await fetch("/api/demande", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ref: client.ref, texte }) });
+      const r = await fetch("/api/demande", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ref: client.ref, texte: t }) });
       const j = await r.json();
       if (!r.ok) throw new Error(j.error || `Erreur ${r.status}`);
       setRep(j); setEtat("ok");
-    } catch (e) { setErr((e as Error).message); setEtat("idle"); }
+    } catch (e) { setErr((e as Error).message); setEtat(affiner ? "ok" : "idle"); }
+  }
+
+  /** Réponse rapide à une question du tri : ajoutée à la demande, puis nouveau tri (vrai appel). */
+  function repondre(question: string, reponse: string) {
+    const t = `${texte.trimEnd()}\n${question} ${reponse}.`;
+    setTexte(t);
+    setRepondues((r) => ({ ...r, [question]: reponse }));
+    envoyer(t, true);
   }
 
   if (!client) {
@@ -97,16 +107,15 @@ export default function DemandeClient({ exemples }: { exemples: Resume[] }) {
 
       {!rep && (
         <>
-          <h2 className="mt-6 text-lg font-semibold">Décrivez la panne</h2>
-          <button onClick={micro} className={`mt-2 flex w-full items-center justify-center gap-3 rounded-[20px] py-5 text-xl font-bold shadow-[var(--shadow-m)] ${ecoute ? "animate-pulse bg-leak text-white" : "bg-accent text-white"}`}>
-            🎤 {ecoute ? "J'écoute… (toucher pour arrêter)" : "Parler"}
+          <button onClick={micro} className={`mt-6 flex w-full items-center justify-center gap-3 rounded-[20px] py-5 text-xl font-bold shadow-[var(--shadow-m)] ${ecoute ? "animate-pulse bg-leak text-white" : "bg-accent text-white"}`}>
+            🎤 {ecoute ? "J'écoute… (toucher pour arrêter)" : "Décrire ma panne"}
           </button>
-          <textarea value={texte} onChange={(e) => setTexte(e.target.value)} rows={4} placeholder="Ex. : la chambre froide ne refroidit plus, il y a la marchandise du week-end dedans."
+          <textarea value={texte} onChange={(e) => setTexte(e.target.value)} rows={3} placeholder="Ou écrivez ici : la chambre froide ne refroidit plus…"
             className="mt-3 w-full rounded-sm border rule bg-card p-3 text-lg outline-none focus:border-ink" />
           <button onClick={() => setTexte("Bonjour, notre vitrine réfrigérée ne fait plus de froid depuis ce matin et toutes les pâtisseries du week-end sont dedans.")} className="text-sm text-muted underline">
             Remplir avec un exemple
           </button>
-          <button onClick={envoyer} disabled={!texte.trim() || etat === "envoi"} className="btn btn-primary mt-3 w-full py-4 text-lg disabled:opacity-40">
+          <button onClick={() => envoyer()} disabled={!texte.trim() || etat === "envoi"} className="btn btn-primary mt-3 w-full py-4 text-lg disabled:opacity-40">
             {etat === "envoi" ? "Analyse de votre demande…" : "Voir ce qui va se passer"}
           </button>
         </>
@@ -115,6 +124,26 @@ export default function DemandeClient({ exemples }: { exemples: Resume[] }) {
 
       {rep && (
         <div className="mt-6 space-y-4">
+          {rep.tri.questions_a_poser.length > 0 && (
+            <div className="card p-4">
+              <div className="text-sm text-muted">Pour préciser, en un geste</div>
+              <ul className="mt-2 space-y-3">
+                {rep.tri.questions_a_poser.slice(0, 3).map((q) => (
+                  <li key={q}>
+                    <p className="font-medium leading-snug">{q}</p>
+                    <div className="mt-1.5 flex gap-2">
+                      {["Oui", "Non"].map((a) => (
+                        <button key={a} onClick={() => repondre(q, a)} disabled={etat === "envoi" || !!repondues[q]}
+                          className={`btn min-h-0 px-4 py-1.5 text-sm ${repondues[q] === a ? "btn-primary" : "btn-ghost"} disabled:opacity-60`}>{a}</button>
+                      ))}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+              {etat === "envoi" && <p className="mt-2 text-sm text-muted">Mise à jour de votre demande…</p>}
+              {Object.keys(repondues).length > 0 && <p className="mt-2 text-sm text-muted">Déjà précisé : {Object.entries(repondues).map(([q, r]) => `${q} ${r}`).join(" · ")}</p>}
+            </div>
+          )}
           <div className="card-m divide-y divide-[var(--line)] overflow-hidden">
             <div className="p-5">
               <div className="text-sm text-muted">Qui passe, quand</div>
@@ -172,7 +201,6 @@ export default function DemandeClient({ exemples }: { exemples: Resume[] }) {
                 </ul>
               )}
               {rep.pieces_legende && <p className="text-xs text-muted">{rep.pieces_legende}.</p>}
-              {rep.tri.questions_a_poser.length > 0 && <p className="text-muted">Le dispatch pourra demander : {rep.tri.questions_a_poser.join(" · ")}</p>}
               <p className="text-xs text-muted">Tri par {rep.model}. Prix, délai et rendez-vous : contrat et grille 2026, sans IA.</p>
             </div>
           </details>

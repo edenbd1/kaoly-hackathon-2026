@@ -74,7 +74,7 @@ def load_all():
         if isinstance(r.eq_ct, str) and r.eq_ct in ctl.index: cands.append(ctl.loc[r.eq_ct])
         if r.visit_ct and r.visit_ct in ctl.index: cands.append(ctl.loc[r.visit_ct])
         if not cands and r.site == "LY" and r.client in by_client.groups:
-            cands = [row for _, row in by_client.get_group(r.client).iterrows()]
+            cands = [row.rename(row.contrat_id) for _, row in by_client.get_group(r.client).iterrows()]
         for c in cands:
             if pd.notna(r.date) and c.d0 <= r.date and (pd.isna(c.d1) or r.date <= c.d1):
                 return c.name, c.formule

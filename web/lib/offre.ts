@@ -23,6 +23,9 @@ export type Entrees = {
 
 export type Hyp = { recup: number; partEchu: number };
 
+/** Hypothèses par défaut des curseurs (réglables à l'écran). */
+export const HYP_DEFAUT: Hyp = { recup: 0.5, partEchu: 0.25 };
+
 const MOIS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
 
 const HT = (ttc: number) => ttc / 1.2;

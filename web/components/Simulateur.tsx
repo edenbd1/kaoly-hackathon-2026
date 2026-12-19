@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { anneeUn, semestreUn, type Entrees, type Hyp } from "@/lib/offre";
+import { anneeUn, semestreUn, HYP_DEFAUT, type Entrees, type Hyp } from "@/lib/offre";
 import { eur } from "@/lib/format";
 
 function Curseurs({ h, set }: { h: Hyp; set: (h: Hyp) => void }) {
@@ -18,7 +18,6 @@ function Curseurs({ h, set }: { h: Hyp; set: (h: Hyp) => void }) {
   );
 }
 
-const HYP_DEFAUT: Hyp = { recup: 0.5, partEchu: 0.25 };
 
 export function RoiAnneeUn({ e }: { e: Entrees }) {
   const [h, set] = useState(HYP_DEFAUT);

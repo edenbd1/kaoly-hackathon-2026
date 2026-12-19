@@ -40,6 +40,8 @@ Three humans, one brain:
 | CFO: *« Notre DSO tourne autour de 50 jours. »* | **DSO is 68 days**; €1.94M TTC overdue; 814 small invoices (< €500) never chased once. Chains are *not* the problem (€177k). |
 | CFO note: *« Je n'ai pas de chiffre pour chacune. »* | **606 Lyon invoices leave out exactly the price of the parts written on the paper job sheet** — fitted, never billed: €120k over 24 months. (Other small gaps, above or below the rate card, are within model error and not counted.) |
 | Field sales: *« Nos devis partent en 48 heures. Enfin, c'était le cas. »* | Median quote delay is 6 days. Acceptance is **42% when sent within 48 h vs 24% after 20 days**; 34 quotes (€528k) still not sent, the oldest requested on 02/10/2026. |
+| CFO: *« Les chaînes nous financent pas, c'est nous qui les finançons. »* | It's not (only) the chains: **23 Lyon customers owe €395k TTC against €136k of authorised credit in EBP — and 20 of them were still dispatched in the last 90 days.** |
+| Senior tech: *« Une machine à glaçons Glacéo, si c'est la pompe, je ne l'ai jamais sur moi. »* | From the customer's own words + the machine, our parts model puts the right part in its top 3 **67% of the time on 1,092 unseen breakdowns** (Sep–Nov 2026), vs 15% for a standard-kit logic. The tech leaves with it. |
 | Field sales: *« Je ne sais pas quels clients ont trois pannes par an sans contrat. »* | **1,967 such customers**; 736 already paid more in repairs than a Confort contract would cost. |
 
 Every number above is recomputed live by `pipeline/` from the raw French exports (both `,` Paris and `;`/BOM/French-decimal Lyon files). Our billing model recomputes the amount of the **34,863 invoiced visits** with a median ratio of **1.00** and **95.9% of invoices reproduced to within 1%** (Paris 98.3%, Lyon 85.8%) — `pipeline/validate.py` is a gate that `build.py` runs before computing any leak — so when it says a visit is missing, it is missing.
@@ -55,8 +57,9 @@ Every number above is recomputed live by `pipeline/` from the raw French exports
 
 ---
 
-5. **The offer (`/offre`, `/administrateur`)**: a contract Brévane can sign under safeguard — **0 € setup, no capex (nothing to submit under the €10k rule), 30 days free in « shadow » mode, then 15% of the HT actually cashed thanks to the tool (10% on collections, only on invoices nobody had chased) for 6 months, then €1,200/month cancellable monthly**. Year-1 ROI is computed live from the leaks with the assumptions on sliders; the administrator version shows cash by month for H1 2027 (the court asks for cash generated in the first half).
-6. **Trust & guardrails (`/sources`)**: the validation gate is shown live with its biggest disagreements (clickable); a permission matrix shows that no agent can compute an amount or send anything; an audit journal records every agent run.
+5. **Customer intake (`/client`)**: the bakery owner at 7:00 finds her business, dictates the breakdown; the AI only picks which of *her* machines and the priority — the engine answers what she'll pay under her contract, the guaranteed response time, the visit already booked (« Océane passe le 04/12 entre 13:30 et 15:30 » — no more « quand passe le technicien ? » calls), the parts to load, and, for repeat out-of-contract customers, the contract that would have cost less than what they paid.
+6. **The offer (`/offre`, `/administrateur`)**: a contract Brévane can sign under safeguard — **0 € setup, no capex (nothing to submit under the €10k rule), 30 days free in « shadow » mode, then 15% of the HT actually cashed thanks to the tool (10% on collections, only on invoices nobody had chased) for 6 months, then €1,200/month cancellable monthly**. Year-1 ROI is computed live from the leaks with the assumptions on sliders; the administrator version shows cash by month for H1 2027 (the court asks for cash generated in the first half).
+7. **Trust & guardrails (`/sources`)**: the validation gate is shown live with its biggest disagreements (clickable); a permission matrix shows that no agent can compute an amount or send anything; an audit journal records every agent run.
 
 ## 3. Test it in 60 seconds
 

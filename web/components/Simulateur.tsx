@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { anneeUn, semestreUn, TARIF, type Entrees, type Hyp } from "@/lib/offre";
+import { anneeUn, semestreUn, type Entrees, type Hyp } from "@/lib/offre";
 import { eur } from "@/lib/format";
 
 function Curseurs({ h, set }: { h: Hyp; set: (h: Hyp) => void }) {
@@ -11,7 +11,7 @@ function Curseurs({ h, set }: { h: Hyp; set: (h: Hyp) => void }) {
         <input type="range" min={10} max={100} step={5} value={h.recup * 100} onChange={(e) => set({ ...h, recup: Number(e.target.value) / 100 })} className="mt-2 w-full accent-[var(--ink)]" />
       </label>
       <label className="block text-sm">
-        <span className="flex justify-between"><span>Hypothèse : part de l&apos;échu encaissée grâce aux relances</span><b className="num">{Math.round(h.partEchu * 100)} %</b></span>
+        <span className="flex justify-between"><span>Hypothèse : part des relances outillées qui finit payée</span><b className="num">{Math.round(h.partEchu * 100)} %</b></span>
         <input type="range" min={0} max={80} step={5} value={h.partEchu * 100} onChange={(e) => set({ ...h, partEchu: Number(e.target.value) / 100 })} className="mt-2 w-full accent-[var(--ink)]" />
       </label>
     </div>
@@ -26,20 +26,43 @@ export function RoiAnneeUn({ e }: { e: Entrees }) {
   return (
     <div className="space-y-4">
       <Curseurs h={h} set={set} />
-      <p className="hidden text-sm print:block">Hypothèses : {Math.round(h.recup * 100)} % des fuites récurrentes récupérées, {Math.round(h.partEchu * 100)} % de l&apos;échu encaissé.</p>
-      <dl className="grid gap-3 sm:grid-cols-4">
-        <div className="rounded-sm border rule bg-card p-4"><dt className="text-sm text-muted">Encaissé grâce à l&apos;outil, année 1</dt><dd className="num text-2xl font-semibold">{eur(a.encaisse)}</dd><dd className="text-xs text-muted">dont {eur(a.recurrent)} récurrents (résultat) et {eur(a.echu)} d&apos;échu (trésorerie, une fois)</dd></div>
-        <div className="rounded-sm border rule bg-card p-4"><dt className="text-sm text-muted">Honoraires Kaoly, année 1</dt><dd className="num text-2xl font-semibold">{eur(a.fee)}</dd><dd className="text-xs text-muted">0 € le 1er mois, 15 % pendant 6 mois, puis {eur(TARIF.forfaitMensuel)}/mois</dd></div>
-        <div className="rounded-sm border rule bg-card p-4"><dt className="text-sm text-muted">Gain net pour Brévane</dt><dd className="num text-2xl font-semibold text-ok">{eur(a.net)}</dd><dd className="text-xs text-muted">soit {a.multiple.toFixed(1).replace(".", ",")} € gardés par € d&apos;honoraires</dd></div>
-        <div className="rounded-sm border rule bg-card p-4"><dt className="text-sm text-muted">Retour sur investissement</dt><dd className="num text-2xl font-semibold">{a.payback ? `mois ${a.payback}` : "—"}</dd><dd className="text-xs text-muted">aucun investissement : on n&apos;est payé que sur ce qui est encaissé</dd></div>
-      </dl>
+      <p className="hidden text-sm print:block">Hypothèses : {Math.round(h.recup * 100)} % des fuites récurrentes récupérées, {Math.round(h.partEchu * 100)} % des relances outillées payées.</p>
+      <div className="grid gap-4 md:grid-cols-2">
+        <div className="rounded-sm border-2 border-ink bg-card p-5">
+          <div className="text-xs uppercase tracking-wider text-muted">Compte de résultat · récurrent</div>
+          <dl className="mt-2 space-y-1 text-sm">
+            <div className="flex justify-between"><dt>Pertes récurrentes récupérées (HT)</dt><dd className="num">{eur(a.recurrent)}</dd></div>
+            <div className="flex justify-between text-muted"><dt>Honoraires associés (15 % puis forfait)</dt><dd className="num">− {eur(a.feeRec)}</dd></div>
+          </dl>
+          <div className="mt-3 border-t rule pt-2">
+            <div className="text-sm text-muted">Résultat récurrent gagné (an 1)</div>
+            <div className="num text-3xl font-semibold text-ok">{eur(a.resultatNet)}</div>
+            <div className="text-xs text-muted">
+              {a.multiple.toFixed(1).replace(".", ",")} € gardés par € d&apos;honoraires · rentable dès le mois {a.payback || "—"} (aucun investissement)
+            </div>
+          </div>
+        </div>
+        <div className="rounded-sm border rule bg-card p-5">
+          <div className="text-xs uppercase tracking-wider text-muted">Trésorerie · une fois, pas un gain annuel</div>
+          <dl className="mt-2 space-y-1 text-sm">
+            <div className="flex justify-between"><dt>Échu encaissé grâce aux relances (TTC)</dt><dd className="num">{eur(a.echuTTC)}</dd></div>
+            <div className="flex justify-between text-muted"><dt>Honoraires (10 % du HT encaissé)</dt><dd className="num">− {eur(a.feeEchu)}</dd></div>
+          </dl>
+          <div className="mt-3 border-t rule pt-2">
+            <div className="text-sm text-muted">Trésorerie encaissée une fois</div>
+            <div className="num text-3xl font-semibold text-cold">{eur(a.tresorerieNette)}</div>
+            <div className="text-xs text-muted">Base : {e.echuBaseLibelle} ({eur(e.echuBase)} TTC sur {eur(e.echu)} d&apos;échu). Ces créances existent déjà : c&apos;est de la trésorerie, pas du résultat.</div>
+          </div>
+        </div>
+      </div>
+      <p className="text-xs text-muted">Honoraires HT, calculés sur le HT encaissé (TTC ÷ 1,2). Total année 1 : {eur(a.fee)}.</p>
       <details className="rounded-sm border rule bg-card p-4 text-sm">
         <summary className="cursor-pointer font-semibold">Détail mois par mois</summary>
         <table className="mt-3 w-full">
-          <thead className="text-left text-xs text-muted"><tr><th className="py-1">Mois</th><th className="text-right">Récurrent</th><th className="text-right">Échu</th><th className="text-right">Honoraires</th><th className="text-right">Net Brévane</th></tr></thead>
+          <thead className="text-left text-xs text-muted"><tr><th className="py-1">Mois</th><th className="text-right">Récurrent HT</th><th className="text-right">Honoraires récurrent</th><th className="text-right">Relances TTC</th><th className="text-right">Honoraires relances</th></tr></thead>
           <tbody className="num">
             {a.lignes.map((l) => (
-              <tr key={l.mois} className="border-t rule"><td className="py-1 font-sans">{l.mois}</td><td className="text-right">{eur(l.recurrent)}</td><td className="text-right">{eur(l.echu)}</td><td className="text-right">{eur(l.fee)}</td><td className="text-right">{eur(l.net)}</td></tr>
+              <tr key={l.mois} className="border-t rule"><td className="py-1 font-sans">{l.mois}</td><td className="whitespace-nowrap text-right">{eur(l.recurrent)}</td><td className="whitespace-nowrap text-right">{eur(l.feeRec)}</td><td className="whitespace-nowrap text-right">{eur(l.echuTTC)}</td><td className="whitespace-nowrap text-right">{eur(l.feeEchu)}</td></tr>
             ))}
           </tbody>
         </table>
@@ -54,7 +77,7 @@ export function TresorerieS1({ e }: { e: Entrees }) {
   return (
     <div className="space-y-4">
       <Curseurs h={h} set={set} />
-      <p className="hidden text-sm print:block">Hypothèses : {Math.round(h.recup * 100)} % des fuites récupérées, {Math.round(h.partEchu * 100)} % de l&apos;échu encaissé.</p>
+      <p className="hidden text-sm print:block">Hypothèses : {Math.round(h.recup * 100)} % des fuites récupérées, {Math.round(h.partEchu * 100)} % des relances outillées payées.</p>
       <div className="overflow-x-auto">
         <table className="w-full min-w-[720px] text-sm">
           <thead className="text-left text-xs text-muted">
@@ -69,7 +92,7 @@ export function TresorerieS1({ e }: { e: Entrees }) {
               </tr>
             ))}
             <tr className="border-t-2 border-ink"><td className="py-2 font-semibold">Encaissements bruts</td>{s.brut.map((v, i) => <td key={i} className="num whitespace-nowrap text-right">{eur(v)}</td>)}<td className="num whitespace-nowrap text-right font-semibold">{eur(s.brut.reduce((a, b) => a + b, 0))}</td></tr>
-            <tr className="border-t rule text-muted"><td className="py-2">Honoraires Kaoly (0 € en janvier, puis 15 %)</td>{s.fee.map((v, i) => <td key={i} className="num whitespace-nowrap text-right">{eur(v)}</td>)}<td className="num whitespace-nowrap text-right">{eur(s.fee.reduce((a, b) => a + b, 0))}</td></tr>
+            <tr className="border-t rule text-muted"><td className="py-2">Honoraires Kaoly HT (0 € en janvier, puis 15 % du HT encaissé, 10 % sur les relances)</td>{s.fee.map((v, i) => <td key={i} className="num whitespace-nowrap text-right">{eur(v)}</td>)}<td className="num whitespace-nowrap text-right">{eur(s.fee.reduce((a, b) => a + b, 0))}</td></tr>
             <tr className="border-t-2 border-ink text-base font-bold"><td className="py-2">Trésorerie nette générée</td>{s.net.map((v, i) => <td key={i} className="num whitespace-nowrap text-right text-ok">{eur(v)}</td>)}<td className="num whitespace-nowrap text-right text-ok">{eur(s.totalNet)}</td></tr>
           </tbody>
         </table>

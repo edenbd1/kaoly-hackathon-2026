@@ -9,10 +9,19 @@ export type Job = {
   pieces_probables: { ref: string; libelle: string; prix_vente_ht?: number; dans_van: number }[];
   historique: { date: string; type: string; resultat: string; compte_rendu: string; tech?: string; symptome?: string }[];
   piece_attendue?: string | null; intervention_origine?: string | null; notes?: string | null;
+  brief?: Brief;
+};
+
+export type Brief = {
+  alertes?: { niveau: "rouge" | "orange" | "info" | string; texte: string }[];
+  a_charger?: { ref: string; libelle: string; source: string; qte_magasin?: number }[];
+  autres_machines?: { id: string; type?: string; raison?: string }[];
+  impayes_client_eur?: number;
+  contrat_echu?: boolean;
 };
 
 export type Tech = { matricule: string; prenom: string; nom: string; initiales?: string; site: string; poste?: string; statut_jours?: Record<string, string>; days: Record<string, Job[]> };
-export type Tournee = { export_date: string; genere_le: string; sources: string[]; alertes: unknown[]; techs: Tech[] };
+export type Tournee = { export_date: string; genere_le: string; sources: string[]; alertes: unknown[]; techs: Tech[]; brief_stats?: Record<string, number> };
 
 export type LeakItem = { label: string; eur: number; [k: string]: unknown };
 export type Leak = {

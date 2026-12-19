@@ -65,7 +65,7 @@ export async function POST(req: Request) {
       return { ...p, ref, confirmee };
     });
     const facture = calculerFacture(job, { ...output, pieces: pieces.filter((p) => p.confirmee) }, catalogueByRef);
-    return Response.json({ rapport: { ...output, pieces }, facture, job: { planif_id: job.planif_id, client: job.client, contrat: job.contrat }, model, usage });
+    return Response.json({ rapport: { ...output, pieces }, facture, job: { planif_id: job.planif_id, date: job.date, creneau: job.creneau, agence: job.agence, client: job.client, contrat: job.contrat, equip: job.equip }, model, usage });
   } catch (e) {
     console.error(`[${new URL(req.url).pathname}]`, (e as Error).message);
     return Response.json({ error: `Échec de l'appel IA : ${(e as Error).message}` }, { status: 502 });

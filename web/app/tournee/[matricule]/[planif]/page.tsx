@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Dictee from "@/components/Dictee";
+import AvantDePartir from "@/components/AvantDePartir";
 import { Alertes, Bandeau } from "@/components/JobCard";
 import { findJob, tournee } from "@/lib/data";
 import { dateFr } from "@/lib/format";
@@ -53,6 +54,7 @@ async function Visite({ params }: P) {
       <p className="mt-2 break-words text-lg">{TYPE_FR[job.type] ?? job.type} — {e.type ?? "machine"} {e.marque} <span className="num text-sm text-muted">{e.modele} · {e.id}</span></p>
       {e.localisation && <p className="text-muted">Emplacement : {e.localisation}{e.age_ans ? ` · ${e.age_ans} ans` : ""}{e.fluide ? ` · ${e.fluide}` : ""}{e.charge_kg ? ` ${e.charge_kg} kg` : ""}</p>}
 
+      <AvantDePartir brief={job.brief} />
       <div className="mt-4"><Bandeau job={job} big /></div>
       <div className="mt-4"><Alertes job={job} /></div>
       {job.garantie.rappel && <p className="mt-2 text-sm text-cold">{job.garantie.rappel}</p>}
@@ -67,7 +69,9 @@ async function Visite({ params }: P) {
               <li key={p.ref} className="flex items-center justify-between gap-2 px-3 py-2">
                 <span><span className="num text-sm">{p.ref}</span><br /><span className="text-sm text-muted">{p.libelle}</span></span>
                 {p.ref === job.piece_attendue
-                  ? <span className="shrink-0 text-right text-sm font-semibold text-cold">📦 reçue,<br />à prendre au magasin</span>
+                  ? job.statut === "en_attente_piece"
+                    ? <span className="shrink-0 text-right text-sm font-semibold text-warn">⏳ pas encore<br />livrée</span>
+                    : <span className="shrink-0 text-right text-sm font-semibold text-cold">📦 reçue,<br />à prendre au magasin</span>
                   : <span className={`shrink-0 text-right text-sm font-semibold ${p.dans_van ? "text-ok" : "text-leak"}`}>{p.dans_van ? `✔ ${p.dans_van} au camion` : "✘ pas au camion"}</span>}
               </li>
             ))}

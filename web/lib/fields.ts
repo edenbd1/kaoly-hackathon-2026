@@ -51,6 +51,14 @@ const F: Record<string, Spec> = {
   jamais_controle: { label: "Jamais contrôlées", kind: "num" },
   charge_imputee: { label: "Charges imputées", kind: "num", hideZero: true },
   date: { label: "Date", kind: "date" },
+  facture_ht: { label: "Facturé", kind: "eur" },
+  attendu_ht: { label: "Dû (grille 2026)", kind: "eur" },
+  devis: { label: "Devis", kind: "code" },
+  objet: { label: "Objet", kind: "text" },
+  demande_le: { label: "Demandé le", kind: "date" },
+  attente_jours: { label: "Attente", kind: "jours" },
+  redige_par: { label: "Rédacteur", kind: "text" },
+  nom: { label: "Client", kind: "text" },
   payee: { label: "Payée", kind: "bool", boolText: ["oui — à rembourser", "non — à annuler"] },
 };
 

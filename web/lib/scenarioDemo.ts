@@ -7,7 +7,8 @@ export const PLAN_DEMO = "PLAN-2026-0143";
 
 export const DEMANDE_CLIENT = "Bonjour, la machine à glaçons de la réserve ne fait plus de glaçons depuis ce matin et on a le service de midi.";
 
-export function dicteeDemo(job: Job) {
+/** Clôture de démonstration : Réparé, la première pièce suggérée, 1 h 30 sur place. */
+export function clotureDemo(job: Job) {
   const p = job.pieces_probables[0];
-  return `Machine à glaçons en panne, plus d'arrivée d'eau. ${p ? `J'ai trouvé ${p.libelle.trim().toLowerCase()} HS, je l'ai changée, référence ${p.ref}.` : ""} Essais ok, elle refait des glaçons. Une heure dix sur place. J'ai vu que la chambre froide doit passer son contrôle d'étanchéité, j'en ai parlé au gérant.`;
+  return { resultat: "resolu" as const, pieces: p ? [p.ref] : [], duree_min: 90 };
 }

@@ -8,6 +8,7 @@ import { anneeUn, HYP_DEFAUT, type Entrees } from "@/lib/offre";
 import { csvCompta } from "@/lib/exportCompta";
 import { joliLabel } from "@/lib/format";
 import { alertesTriees } from "./AvantDePartir";
+import Cloture from "./Cloture";
 import { RoiAnneeUn } from "./Simulateur";
 import Logo from "./Logo";
 
@@ -15,13 +16,13 @@ type Props = {
   une: { id: string; title: string; said: { who: string; quote: string }; data_says: string; annual_eur: number; draft_kind: string };
   lignes: LeakItem[]; perte: number; objectif: number;
   job: Job; tech: { prenom: string; matricule: string };
-  dictee: string; demandeClient: string; offre: Entrees;
+  cloture: { resultat: "resolu" | "piece_a_commander" | "client_absent"; pieces: string[]; duree_min: number }; demandeClient: string; offre: Entrees;
 };
 type Gain = { cle: string; libelle: string; montant: number };
 
 const e0 = (n: number) => `${new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 0 }).format(n)} €`;
 const e2 = (n: number) => `${new Intl.NumberFormat("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n)} €`;
-const ETAPES = ["Ce qu'on croit", "L'agent du lundi", "Le brief du technicien", "La dictée → la facture", "Le client", "Ce que ça rapporte"];
+const ETAPES = ["Ce qu'on croit", "L'agent du lundi", "Le brief du technicien", "3 touches → la facture", "Le client", "Ce que ça rapporte"];
 
 async function post<T>(url: string, body: unknown): Promise<T> {
   const r = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
@@ -200,19 +201,12 @@ function Etape3({ job, tech }: Props) {
 
 type RepRapport = { rapport: { compte_rendu_propre: string; duree_min: number; pieces: { ref: string; confirmee: boolean; quantite: number }[] }; facture: Facture; model: string };
 
-function Etape4({ job, dictee, gagner }: Props & { gagner: (g: Gain) => void }) {
-  const [note, setNote] = useState(dictee);
-  const [etat, setEtat] = useState<"idle" | "run">("idle");
+function Etape4({ job, cloture, gagner }: Props & { gagner: (g: Gain) => void }) {
   const [rep, setRep] = useState<RepRapport | null>(null);
-  const [err, setErr] = useState("");
-  async function go() {
-    setEtat("run"); setErr("");
-    try {
-      const j = await post<RepRapport>("/api/rapport", { planif_id: job.planif_id, note });
-      setRep(j);
-      if (j.facture.total_ht > 0) gagner({ cle: `facture-${job.planif_id}`, libelle: `Facture préparée ${job.planif_id}`, montant: j.facture.total_ht });
-    } catch (e) { setErr((e as Error).message); }
-    setEtat("idle");
+  const suggestions = job.pieces_probables.slice(0, 3).map((p) => ({ ref: p.ref, libelle: p.libelle.trim() }));
+  function recu(j: RepRapport) {
+    setRep(j);
+    if (j.facture.total_ht > 0) gagner({ cle: `facture-${job.planif_id}`, libelle: `Facture préparée ${job.planif_id}`, montant: j.facture.total_ht });
   }
   const x = rep && rep.facture.total_ht > 0 ? csvCompta(rep.facture, job.client.ref, job.planif_id) : null;
   function telecharger() {
@@ -223,18 +217,12 @@ function Etape4({ job, dictee, gagner }: Props & { gagner: (g: Gain) => void }) 
   }
   return (
     <section>
-      <Titre n={4}>Il dicte. La facture est prête avant qu&apos;il remonte dans le camion.</Titre>
-      <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={4} className="mt-6 w-full rounded-sm border rule bg-card p-4 text-xl leading-relaxed" />
-      <button onClick={go} disabled={etat === "run"} className="btn btn-primary mt-3 px-6 py-4 text-2xl disabled:opacity-50">{etat === "run" ? "Analyse de la dictée…" : "🎤 Envoyer la dictée"}</button>
-      {err && <p className="mt-3 text-xl text-leak">{err}</p>}
+      <Titre n={4}>3 touches. La facture est prête avant qu&apos;il remonte dans le camion.</Titre>
+      <p className="mt-3 text-xl text-muted">Ni texte, ni voix, ni IA : le moteur calcule.</p>
+      <div className="mt-6 grid gap-6 md:grid-cols-[1fr_1.1fr] md:items-start">
+        <div className="card p-4"><Cloture planifId={job.planif_id} suggestions={suggestions} auto={cloture} onFacture={(j) => recu(j as unknown as RepRapport)} compact /></div>
       {rep && (
-        <div className="mt-6 grid gap-6 md:grid-cols-[1fr_1.1fr] md:items-start">
-          <details className="card p-4 md:order-2">
-            <summary className="cursor-pointer font-medium">Voir le compte rendu</summary>
-            <p className="mt-2 text-lg">{rep.rapport.compte_rendu_propre}</p>
-            <p className="mt-2 text-sm text-muted">Structuré par {rep.model} · {rep.rapport.duree_min} min · pièces : {rep.rapport.pieces.map((p) => `${p.ref || "réf. ?"}${p.confirmee ? "" : " (à confirmer, non facturée)"}`).join(", ") || "aucune"}</p>
-          </details>
-          <div className="card-m p-5 md:order-1">
+          <div className="card-m p-5">
             <div className="text-sm uppercase tracking-wider text-muted">Facture · {rep.facture.formule} · grille {rep.facture.site === "LY" ? "Lyon" : "IDF"} 2026</div>
             <table className="mt-2 w-full text-lg">
               <tbody>
@@ -246,8 +234,8 @@ function Etape4({ job, dictee, gagner }: Props & { gagner: (g: Gain) => void }) 
             </table>
             {x && <button onClick={telecharger} className="btn btn-ghost mt-3">Exporter vers {x.outil}</button>}
           </div>
-        </div>
-      )}
+        )}
+      </div>
     </section>
   );
 }

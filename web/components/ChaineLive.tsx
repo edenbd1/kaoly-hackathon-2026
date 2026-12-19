@@ -20,7 +20,7 @@ type RepDemande = {
   tri: { priorite: string; resume: string }; visite: { texte: string } | null; delai: { titre: string }; prix: { titre: string };
   pieces_a_charger?: { ref: string; libelle: string }[]; model: string; ms: { tri: number; prix: number; pieces: number };
 };
-type RepRapport = { rapport: { compte_rendu_propre: string; duree_min: number }; facture: Facture; model: string; ms: { dictee: number; facture: number } };
+type RepCloture = { rapport: { compte_rendu_propre: string; duree_min: number }; facture: Facture; ms: { facture: number } };
 
 async function post<T>(url: string, body: unknown): Promise<T> {
   const r = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
@@ -31,12 +31,12 @@ async function post<T>(url: string, body: unknown): Promise<T> {
 
 const TITRES: [string, Qui][] = [
   ["Appel client", "client"], ["Tri par l'IA", "ia"], ["Moteur de prix", "code"], ["Pièces à charger", "code"],
-  ["Brief du technicien", "code"], ["Dictée du technicien", "ia"], ["Facture", "code"], ["Export Sage", "humain"],
+  ["Brief du technicien", "code"], ["Clôture en 3 touches", "code"], ["Facture", "code"], ["Export Sage", "humain"],
 ];
 const depart = (): Pas[] => TITRES.map(([titre, qui]) => ({ titre, qui, etat: "attente" }));
 
 /** La chaîne complète, en vrais appels : chaque étape s'allume avec sa vraie sortie et sa vraie durée. */
-export default function ChaineLive({ job, prenom, demande, dictee }: { job: Job; prenom: string; demande: string; dictee: string }) {
+export default function ChaineLive({ job, prenom, demande, cloture }: { job: Job; prenom: string; demande: string; cloture: { resultat: string; pieces: string[]; duree_min: number } }) {
   const [pas, setPas] = useState<Pas[]>(depart);
   const [run, setRun] = useState(false);
   const [total, setTotal] = useState<number | null>(null);
@@ -58,8 +58,9 @@ export default function ChaineLive({ job, prenom, demande, dictee }: { job: Job;
       maj(4, { etat: "ok", sortie: <>{prenom} : {al ? al.texte : "rien à signaler"} · {job.brief?.a_charger?.length ?? 0} pièce(s) au magasin</>, ms: "calculé la nuit" });
 
       maj(5, { etat: "encours" });
-      const r = await post<RepRapport>("/api/rapport", { planif_id: job.planif_id, note: dictee });
-      maj(5, { etat: "ok", sortie: <>{r.rapport.compte_rendu_propre} <span className="text-muted">({r.model})</span></>, ms: `${r.ms.dictee} ms` });
+      const t5 = performance.now();
+      const r = await post<RepCloture>("/api/cloture", { planif_id: job.planif_id, ...cloture });
+      maj(5, { etat: "ok", sortie: <>Réparé · {cloture.pieces.join(", ") || "aucune pièce"} · {cloture.duree_min} min. Aucun texte, aucune IA.</>, ms: `${Math.round(performance.now() - t5)} ms aller-retour` });
       maj(6, { etat: "ok", sortie: <>Total <b className="num">{eur(r.facture.total_ht, 2)} HT</b> · {r.facture.lignes.length} lignes, grille 2026</>, ms: `${r.ms.facture} ms` });
 
       const t1 = performance.now();

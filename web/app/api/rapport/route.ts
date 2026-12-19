@@ -1,6 +1,6 @@
 import { generateText, Output } from "ai";
 import { z } from "zod";
-import { MODEL } from "@/lib/ai";
+import { withModel } from "@/lib/ai";
 import { catalogueByRef, findJob } from "@/lib/data";
 import { calculerFacture } from "@/lib/billing";
 
@@ -35,8 +35,8 @@ export async function POST(req: Request) {
   const famillesMarque = job.equip.marque ? [...catalogueByRef.values()].filter((p) => p.marque === job.equip.marque).map((p) => `${p.ref} ${p.libelle.trim()}`) : [];
 
   try {
-    const { output, usage } = await generateText({
-      model: MODEL,
+    const { result: { output, usage }, model } = await withModel((model) => generateText({
+      model,
       output: Output.object({ schema }),
       system:
         "Tu es l'assistant terrain de Brévane Froid & Cuisine. Un technicien frigoriste dicte son compte rendu à l'oral, en français familier, parfois avec des fautes de reconnaissance vocale. " +
@@ -51,9 +51,9 @@ export async function POST(req: Request) {
         famillesMarque.length ? `Catalogue ${job.equip.marque} : ${famillesMarque.slice(0, 80).join(" ; ")}` : "",
         `\nDictée du technicien ${tech.prenom} :\n"""${note.slice(0, 4000)}"""`,
       ].filter(Boolean).join("\n"),
-    });
+    }));
     const facture = calculerFacture(job, output, catalogueByRef);
-    return Response.json({ rapport: output, facture, job: { planif_id: job.planif_id, client: job.client, contrat: job.contrat }, model: MODEL, usage });
+    return Response.json({ rapport: output, facture, job: { planif_id: job.planif_id, client: job.client, contrat: job.contrat }, model, usage });
   } catch (e) {
     return Response.json({ error: `Échec de l'appel IA : ${(e as Error).message}` }, { status: 502 });
   }

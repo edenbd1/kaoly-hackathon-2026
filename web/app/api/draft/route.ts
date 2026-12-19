@@ -1,5 +1,5 @@
 import { generateText } from "ai";
-import { MODEL } from "@/lib/ai";
+import { withModel } from "@/lib/ai";
 import { getBrain } from "@/lib/data";
 
 export const maxDuration = 60;
@@ -24,15 +24,15 @@ export async function POST(req: Request) {
   if (!leak || !body.item) return Response.json({ error: "leak_id ou item manquant" }, { status: 400 });
   const consigne = CONSIGNES[leak.draft_kind] ?? `Rédige le document nécessaire pour l'action « ${leak.action_label} ».`;
   try {
-    const { text } = await generateText({
-      model: MODEL,
+    const { result: { text }, model } = await withModel((model) => generateText({
+      model,
       system:
         "Tu rédiges des documents prêts à envoyer pour Brévane Froid & Cuisine SAS (froid commercial et cuisines pro, Gennevilliers et Vénissieux). " +
         "Français professionnel, concis. Utilise UNIQUEMENT les faits fournis ; ne jamais inventer de nom, téléphone, montant ou date absents des données : mets [à compléter] à la place. " +
         "Format : une ligne 'Objet :' puis le corps. Pas de markdown lourd.",
       prompt: `Action : ${leak.action_label}\nContexte de la fuite : ${leak.title} — ${leak.data_says}\nConsigne : ${consigne}\nDonnées de la ligne (issues des exports Brévane) :\n${JSON.stringify(body.item, null, 2)}`,
-    });
-    return Response.json({ draft: text, model: MODEL });
+    }));
+    return Response.json({ draft: text, model });
   } catch (e) {
     return Response.json({ error: `Échec de l'appel IA : ${(e as Error).message}` }, { status: 502 });
   }

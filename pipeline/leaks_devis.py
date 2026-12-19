@@ -67,8 +67,27 @@ def main():
                     redige_par=(adv.loc[r.redige_par, "prenom"] + " " + adv.loc[r.redige_par, "nom"]) if r.redige_par in adv.index else r.redige_par)
                for r in todo.head(40).itertuples()],
         extra={"acceptation_" + str(k).replace(" ", ""): round(float(x) * 100, 1) for k, x in acc.items()} | {"delai_median_j": float(done.delai.median())})
-    (OUT / "devis.json").write_text(json.dumps([sous, devis], ensure_ascii=False, default=str))
-    for l in (sous, devis): print(l["id"], l["annual_eur"], l["now_eur"], "\n  ", l["data_says"])
+    # credit limit: Lyon EBP holds an authorised outstanding per customer ("Encours autorisé"); nobody checks it before dispatching
+    lyc = csv("crm/clients_lyon_ebp.csv", True); lyc["lim"] = lyc["Encours autorisé"].map(frnum)
+    fly = csv("finance/factures_lyon_ebp.csv", True)
+    f = pd.DataFrame({"c": fly["Code client"], "ttc": fly["Total TTC"].map(frnum), "d": fly.Date.map(frdate), "due": fly["Echéance"].map(frdate), "pay": fly["Réglée le"].map(frdate)})
+    o = f[(f.d <= EXPORT) & (f.pay.isna() | (f.pay > EXPORT))].groupby("c").agg(du=("ttc", "sum"), n=("ttc", "size"), oldest=("due", "min"))
+    x = lyc.set_index("Code").join(o, how="inner"); x["dep"] = x.du - x.lim
+    y = x[(x.dep > 0) & x.lim.notna()].sort_values("dep", ascending=False)
+    served = v[(v.site == "LY") & (v.date >= EXPORT - pd.Timedelta(days=90)) & (v.date < EXPORT)].groupby("client").size()
+    y["visites_90j"] = y.index.map(served).fillna(0).astype(int)
+    encours = dict(
+        id="encours_depasse", title="Clients au-delà de leur encours autorisé… toujours dépannés", owner="Chargée de recouvrement · Planificatrice Lyon",
+        annual_eur=0, now_eur=r2(y.dep.sum()), count=int(len(y)),
+        said=dict(who="DAF", quote="Les chaînes ne nous financent pas, c'est nous qui les finançons."),
+        data_says=(f"{len(y)} clients lyonnais doivent plus que l'encours que Brévane leur a accordé dans EBP : {fr(y.du.sum())} € TTC dus pour {fr(y.lim.sum())} € autorisés "
+                   f"(dépassement {fr(y.dep.sum())} €). {int((y.visites_90j > 0).sum())} d'entre eux ont encore été dépannés ces 90 derniers jours, sans que personne ne le voie."),
+        method="crm/clients_lyon_ebp.csv (Encours autorisé, format français) vs factures_lyon_ebp.csv non réglées au 01/12/2026 (TTC). Visites lyonnaises des 90 derniers jours. Le montant recoupe la carte Recouvrement : à ne pas additionner. (Sellsy, côté Paris, n'a pas de champ encours.)",
+        action_label="Prévenir avant la prochaine visite", draft_kind="relance_paiement",
+        items=[dict(label=f"{r.Nom} — dû {fr(r.du)} € pour {fr(r.lim)} € autorisés", eur=r2(r.dep), client=r.Index, encours_autorise=r2(r.lim), du_ttc=r2(r.du),
+                    factures_ouvertes=int(r.n), plus_ancienne_echeance=d(r.oldest), visites_90j=int(r.visites_90j)) for r in y.head(40).itertuples()])
+    (OUT / "devis.json").write_text(json.dumps([sous, devis, encours], ensure_ascii=False, default=str))
+    for l in (sous, devis, encours): print(l["id"], l["annual_eur"], l["now_eur"], "\n  ", l["data_says"])
 
 if __name__ == "__main__":
     main()

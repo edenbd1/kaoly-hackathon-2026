@@ -11,7 +11,7 @@ HERE = Path(__file__).parent; OUT = HERE / "out"; WEB = HERE.parent / "web" / "d
 
 CATEGORY = {"factures_oubliees": "perte", "renouvellements": "perte", "kit_van": "capacite", "garanties": "perte", "appels_eta": "capacite",
             "recouvrement": "cash", "fgas": "croissance", "contrats_a_vendre": "croissance", "facture_a_tort": "risque",
-            "sous_facturation": "perte", "devis_lents": "croissance"}
+            "sous_facturation": "perte", "devis_lents": "croissance", "encours_depasse": "risque"}
 LABEL = {"perte": "Argent déjà gagné qui fuit chaque année", "cash": "Trésorerie bloquée (une fois)",
          "croissance": "Potentiel de chiffre d'affaires que Brévane 1.0 ne demande jamais (CA, pas marge)",
          "risque": "Litiges créés par nos propres erreurs",

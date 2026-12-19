@@ -27,7 +27,7 @@ function catInconnue(key: string, info?: Category) {
 }
 
 
-export default function LeakCard({ leak, rank, info }: { leak: Leak; rank: number; info?: Category }) {
+export default function LeakCard({ leak, info }: { leak: Leak; rank?: number; info?: Category }) {
   const key = leak.category ?? "perte";
   const c = CAT[key] ?? catInconnue(key, info);
   // Un montant « stock » (annual_eur = 0, now_eur > 0) ne s'affiche jamais comme « 0 € / an ».
@@ -56,35 +56,35 @@ export default function LeakCard({ leak, rank, info }: { leak: Leak; rank: numbe
   const extra = extraFields(leak.extra);
 
   return (
-    <article id={leak.id} className="rounded-sm border rule bg-card">
-      <div className="grid gap-6 p-5 sm:p-7 md:grid-cols-[1fr_auto]">
-        <div>
-          <div className="flex flex-wrap items-center gap-2 text-xs uppercase tracking-wider text-muted">
-            <span className="num">{String(rank).padStart(2, "0")}</span>
-            <span className={`font-semibold ${c.color}`}>{c.tag}</span>
-            <span>· {leak.owner}</span>
-          </div>
-          <h3 className="display mt-2 text-2xl font-semibold leading-tight sm:text-3xl">{leak.title}</h3>
+    <article id={leak.id} className="card scroll-mt-24 overflow-hidden">
+      <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2 p-5 sm:p-6">
+        <div className="min-w-0 flex-1">
+          <span className={`text-xs font-semibold ${c.color}`}>{c.tag}</span>
+          <h3 className="mt-1 text-[1.3rem] font-semibold leading-snug tracking-[-0.015em]">{leak.title}</h3>
         </div>
-        <div className="md:text-right">
-          <div className={`num text-3xl font-semibold sm:text-4xl ${c.color}`}>{eur(big)}</div>
-          <div className="text-sm text-muted">{unit}</div>
-          {c.nowLabel && leak.now_eur > 0 && (
-            <div className="mt-1 text-sm"><span className="num font-semibold">{eur(leak.now_eur)}</span> {c.nowLabel}</div>
-          )}
+        <div className="text-right">
+          <div className={`num text-[1.75rem] font-semibold leading-none tracking-[-0.02em] ${c.color}`}>{eur(big)}</div>
+          <div className="mt-1 text-sm text-muted">{unit}</div>
         </div>
       </div>
 
+      <AgentLundi leak={leak} />
+
+      <details className="group border-t rule">
+        <summary className="cursor-pointer list-none px-5 py-3 text-sm text-muted hover:text-ink sm:px-6">
+          <span className="group-open:hidden">Voir le détail ▾</span><span className="hidden group-open:inline">Masquer le détail ▴</span>
+        </summary>
       <div className="grid border-t rule md:grid-cols-2">
         {leak.said && (
-          <div className="border-b rule p-5 sm:p-7 md:border-b-0 md:border-r">
+          <div className="border-b rule p-5 sm:p-6 md:border-b-0 md:border-r">
             <div className="text-xs uppercase tracking-wider text-muted">Ce qu&apos;on nous a dit — {leak.said.who}</div>
-            <p className="display mt-2 text-lg italic leading-snug">« {leak.said.quote} »</p>
+            <p className="mt-2 text-lg leading-snug">« {leak.said.quote} »</p>
           </div>
         )}
-        <div className={`p-5 sm:p-7 ${leak.said ? "" : "md:col-span-2"}`}>
+        <div className={`p-5 sm:p-6 ${leak.said ? "" : "md:col-span-2"}`}>
           <div className="text-xs uppercase tracking-wider text-muted">Ce que disent les données</div>
           <p className="mt-2 leading-relaxed">{leak.data_says}</p>
+          {c.nowLabel && leak.now_eur > 0 && <p className="mt-2 text-sm"><span className="num font-semibold">{eur(leak.now_eur)}</span> {c.nowLabel}</p>}
           {extra.length > 0 && (
             <dl className="mt-4 flex flex-wrap gap-2">
               {extra.map((x) => (
@@ -95,15 +95,10 @@ export default function LeakCard({ leak, rank, info }: { leak: Leak; rank: numbe
               ))}
             </dl>
           )}
+          <p className="mt-3 text-xs text-muted">{leak.owner} · <a href="/sources#methodes" className="underline">méthode</a></p>
         </div>
       </div>
 
-      <details className="border-t rule px-5 py-3 text-sm sm:px-7">
-        <summary className="cursor-pointer text-muted">Comment c&apos;est calculé ({nb(leak.count)} lignes concernées)</summary>
-        <p className="mt-2 leading-relaxed text-muted">{leak.method}</p>
-      </details>
-
-      <AgentLundi leak={leak} />
 
       {leak.items.length > 0 && (
         <div className="border-t rule">
@@ -137,7 +132,7 @@ export default function LeakCard({ leak, rank, info }: { leak: Leak; rank: numbe
                     <div className="num w-24 text-right font-semibold">{it.eur ? eur(it.eur) : ""}</div>
                     <button
                       onClick={() => (open === i && d?.text ? setOpen(null) : prepare(i, it))}
-                      className="rounded-sm bg-ink px-3 py-1.5 text-sm font-medium text-paper hover:opacity-85"
+                      className="btn btn-ghost min-h-0 px-3 py-1.5 text-sm"
                     >
                       {open === i && d?.text ? "Fermer" : leak.action_label.length < 28 ? leak.action_label : "Préparer"}
                     </button>
@@ -167,6 +162,7 @@ export default function LeakCard({ leak, rank, info }: { leak: Leak; rank: numbe
           )}
         </div>
       )}
+      </details>
     </article>
   );
 }

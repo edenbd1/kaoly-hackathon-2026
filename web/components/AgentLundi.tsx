@@ -97,15 +97,13 @@ export default function AgentLundi({ leak }: { leak: Leak }) {
     e.statut === "attente" ? "en attente" : e.statut === "encours" ? (e.note ? "nouvel essai…" : "rédaction…") : e.statut === "pret" ? `prêt · ${((e.ms ?? 0) / 1000).toFixed(1)} s` : "erreur";
 
   return (
-    <div className="border-t rule px-5 py-4 sm:px-7">
+    <div className="px-5 pb-5 sm:px-6">
       <div className="flex flex-wrap items-center gap-3">
-        <button onClick={lancer} disabled={!!etats && !fini}
-          className="rounded-sm border-2 border-ink px-4 py-2 font-semibold hover:bg-ink hover:text-paper disabled:opacity-50">
-          {etats && !fini ? `Agent en cours… ${faits}/${lignes.length}` : `Lancer l'agent sur les ${lignes.length} lignes à traiter`}
+        <button onClick={lancer} disabled={!!etats && !fini} className="btn btn-primary">
+          {etats && !fini ? `Préparation… ${faits}/${lignes.length}` : fini ? "Documents prêts ✓" : `Préparer les ${lignes.length} documents`}
         </button>
-        <span className="text-xs text-muted">
-          {agentPour(leak.draft_kind, leak.items.some((x) => !!x.devis))} · {CONCURRENCE} documents en parallèle, chacun à partir de sa seule ligne · {temps.source} ·{" "}
-          <Link href="/sources#garde-fous" className="underline">garde-fous et journal</Link>
+        <span className="text-sm text-muted">
+          Rien ne part sans vous · <Link href="/sources#garde-fous" className="underline">garde-fous</Link>
         </span>
       </div>
 

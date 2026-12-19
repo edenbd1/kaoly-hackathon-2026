@@ -13,7 +13,9 @@ ib = invoices().groupby("id").ht.sum()
 b = v.join(ib, on="id"); b = b[b.ht.notna() & (b.exp > 0)]
 ratio = b.ht / b.exp
 exact = ((ratio - 1).abs() < 0.01).mean()
+within10 = ((ratio - 1).abs() <= 0.10).mean()
 print(f"visits invoiced: {len(b):,} | median billed/expected: {ratio.median():.3f} | exact to 1%: {exact:.1%}")
+print(f"within 10%: {within10:.1%}")
 for site, g in b.groupby("site"):
     r = g.ht / g.exp
     print(f"  {site}: n={len(g):,} median={r.median():.3f} exact={((r - 1).abs() < 0.01).mean():.1%}")

@@ -33,6 +33,8 @@ def write_meta():
     sites = dict(re.findall(r"(IDF|LY): n=[\d,]+ median=[\d.]+ exact=([\d.]+)%", out))
     meta = dict(row_counts=counts, validation=dict(n=int(m[1].replace(",", "")), median=float(m[2]), exact_pct=float(m[3]),
                 exact_idf=float(sites["IDF"]), exact_ly=float(sites["LY"])))
+    w10 = re.search(r"within 10%: ([\d.]+)%", out)
+    meta["validation"]["within10_pct"] = float(w10[1]) if w10 else None
     meta["validation"]["definition"] = "facture réelle = montant recalculé (grille 2026 + contrat actif) à 1 % près"
     meta["validation"]["ecarts"] = json.loads((OUT / "ecarts.json").read_text())
     (WEB / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1))

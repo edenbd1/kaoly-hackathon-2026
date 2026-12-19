@@ -27,6 +27,7 @@
   "exact_pct": 95.9,
   "exact_idf": 98.3,
   "exact_ly": 85.8,
+  "within10_pct": 96.2,
   "definition": "facture réelle = montant recalculé (grille 2026 + contrat actif) à 1 % près",
   "ecarts": [
    {

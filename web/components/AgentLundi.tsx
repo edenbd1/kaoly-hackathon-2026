@@ -9,7 +9,8 @@ const MAX = 10;
 const CONCURRENCE = 3;
 const maintenant = () => performance.now();
 
-type Etat = { statut: "attente" | "encours" | "pret" | "erreur"; texte?: string; erreur?: string; modele?: string; ms?: number };
+type Etat = { statut: "attente" | "encours" | "pret" | "erreur"; texte?: string; erreur?: string; modele?: string; ms?: number; note?: string };
+const attendre = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /** Une ligne est « à traiter » sauf si le délai est déjà perdu (ex. garantie hors délai). */
 export const actionnables = (items: LeakItem[]) =>
@@ -40,14 +41,25 @@ export default function AgentLundi({ leak }: { leak: Leak }) {
         const i = suivant++;
         const debut = maintenant();
         maj(i, { statut: "encours" });
-        try {
-          const r = await fetch("/api/draft", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ leak_id: leak.id, item: lignes[i] }) });
-          const j = await r.json();
-          if (!r.ok) throw new Error(j.error || `Erreur ${r.status}`);
-          noterModele(j.model);
-          maj(i, { statut: "pret", texte: j.draft, modele: j.model, ms: maintenant() - debut });
-        } catch (e) {
-          maj(i, { statut: "erreur", erreur: (e as Error).message, ms: maintenant() - debut });
+        for (let essai = 0; ; essai++) {
+          try {
+            const r = await fetch("/api/draft", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ leak_id: leak.id, item: lignes[i] }) });
+            const j = await r.json();
+            if (!r.ok) throw new Error(j.error || `Erreur ${r.status}`);
+            noterModele(j.model);
+            maj(i, { statut: "pret", texte: j.draft, modele: j.model, ms: maintenant() - debut });
+            break;
+          } catch (e) {
+            const msg = (e as Error).message;
+            // Limite de débit du Gateway (free tier) : une seule nouvelle tentative, affichée comme telle.
+            if (essai === 0 && /rate limit|limite/i.test(msg)) {
+              maj(i, { statut: "encours", note: "limite de débit IA — nouvel essai dans 20 s" });
+              await attendre(20_000);
+              continue;
+            }
+            maj(i, { statut: "erreur", erreur: msg, ms: maintenant() - debut });
+            break;
+          }
         }
       }
     }
@@ -73,7 +85,7 @@ export default function AgentLundi({ leak }: { leak: Leak }) {
   }
 
   const libStatut = (e: Etat) =>
-    e.statut === "attente" ? "en attente" : e.statut === "encours" ? "rédaction…" : e.statut === "pret" ? `prêt · ${((e.ms ?? 0) / 1000).toFixed(1)} s` : "erreur";
+    e.statut === "attente" ? "en attente" : e.statut === "encours" ? (e.note ? "nouvel essai…" : "rédaction…") : e.statut === "pret" ? `prêt · ${((e.ms ?? 0) / 1000).toFixed(1)} s` : "erreur";
 
   return (
     <div className="border-t rule px-5 py-4 sm:px-7">
@@ -100,7 +112,7 @@ export default function AgentLundi({ leak }: { leak: Leak }) {
                   <span className={`w-4 ${e.statut === "pret" ? "text-ok" : e.statut === "erreur" ? "text-leak" : "text-muted"}`}>
                     {e.statut === "pret" ? "✓" : e.statut === "erreur" ? "✕" : e.statut === "encours" ? "…" : "·"}
                   </span>
-                  <span className="min-w-0 flex-1 truncate">{lignes[i].label || "Ligne sans nom"}</span>
+                  <span className="min-w-0 flex-1 truncate">{lignes[i].label || "Ligne sans nom"}{e.note && <span className="ml-2 text-xs text-warn">{e.note}</span>}</span>
                   <span className="num text-xs">{lignes[i].eur ? eur(Number(lignes[i].eur)) : ""}</span>
                   <span className={`w-24 text-right text-xs ${e.statut === "erreur" ? "text-leak" : "text-muted"}`}>{libStatut(e)}</span>
                 </button>

@@ -62,7 +62,7 @@ def main():
             cands = [r for _, r in ct_by_client.get_group(client).iterrows()]
         for c in cands:
             if c.d0 <= d and (pd.isna(c.d1) or d <= c.d1):
-                return c.name, c.formule
+                return (c.contrat_id if "contrat_id" in c.index else c.name), c.formule
         return "", ""
 
     def part(ref, tech):

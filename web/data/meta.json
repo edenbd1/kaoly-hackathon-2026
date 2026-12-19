@@ -305,5 +305,13 @@
     "ecart": -1005.38
    }
   ]
+ },
+ "backtest_pieces": {
+  "cut": "2026-09-01",
+  "n_test": 1092,
+  "top3_pct": 66.6,
+  "top5_pct": 71.8,
+  "baseline_top3_pct": 15.2,
+  "method": "Appris sur l'historique avant le 01/09/2026 : mots du symptôme décrit par le client → famille de pièce, puis pièces de cette famille pour la marque + type de machine, renforcées par l'historique du modèle et de la machine. Testé sur les dépannages du 01/09 au 30/11/2026 (non vus) : la pièce réellement posée ou commandée est-elle dans le top 3 / top 5 ? Référence : les 3 pièces les plus utilisées toutes machines confondues (logique « kit standard »)."
  }
 }

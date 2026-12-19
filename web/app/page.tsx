@@ -1,69 +1,77 @@
-import Image from "next/image";
+import Link from "next/link";
+import LeakCard from "@/components/LeakCard";
+import { getBrain } from "@/lib/data";
+import { dateFr, eur, keur } from "@/lib/format";
+
+const ORDER = ["perte", "risque", "cash", "croissance"];
+const SECTION: Record<string, { title: string; sub: string }> = {
+  perte: { title: "Arrêter de perdre l'argent déjà gagné", sub: "Pertes récurrentes : elles comptent pour le plan de sauvegarde." },
+  risque: { title: "Arrêter de fâcher les clients sous contrat", sub: "Des factures que nous n'aurions jamais dû envoyer." },
+  cash: { title: "Encaisser ce qu'on nous doit", sub: "Trésorerie : un montant ponctuel, pas un gain annuel." },
+  croissance: { title: "Vendre ce que Brévane 1.0 ne propose jamais", sub: "Chiffre d'affaires potentiel, sans embaucher." },
+};
 
 export default function Home() {
+  const b = getBrain();
+  const cats = b.categories ?? {};
+  const target = b.objectif_tribunal_eur ?? 1_000_000;
+  const perte = cats.perte?.annual_eur ?? b.totals!.annual_eur;
+  const pct = Math.min(100, Math.round((perte / target) * 100));
+  let rank = 0;
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
+    <main className="mx-auto max-w-6xl px-4">
+      <section className="grid gap-10 py-10 sm:py-14 lg:grid-cols-[1.2fr_1fr]">
+        <div>
+          <p className="text-sm uppercase tracking-wider text-muted">Lundi matin · pour la Présidente · exports du {dateFr(b.export_date)}</p>
+          <h1 className="display mt-3 text-4xl font-semibold leading-[1.05] sm:text-6xl">
+            Brévane ne manque pas de clients. Elle perd l&apos;argent qu&apos;elle gagne déjà.
           </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+          <p className="mt-5 max-w-xl text-lg leading-relaxed text-muted">
+            Nous avons recoupé les 20 exports Paris et Lyon (Sage, EBP, Sellsy, Aircall, appli terrain, bons papier) avec les 15 entretiens.
+            Chaque euro ci-dessous renvoie à des lignes précises, et chaque ligne a son bouton d&apos;action.
           </p>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <a href="#leaks" className="rounded-sm bg-ink px-4 py-2.5 font-medium text-paper">Voir quoi faire lundi</a>
+            <Link href="/tournee" className="rounded-sm border rule px-4 py-2.5 font-medium hover:bg-card">Le téléphone du technicien →</Link>
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+
+        <div className="self-end rounded-sm border rule bg-card p-6">
+          <div className="text-sm text-muted">Pertes récurrentes identifiées</div>
+          <div className="num mt-1 text-5xl font-semibold text-leak">{eur(perte)}</div>
+          <div className="text-sm text-muted">par an, sans embauche ni licenciement</div>
+          <div className="mt-5">
+            <div className="flex justify-between text-xs text-muted">
+              <span>Objectif du plan de sauvegarde</span>
+              <span className="num">{eur(target)} / an</span>
+            </div>
+            <div className="mt-1.5 h-3 w-full rounded-full bg-paper ring-1 ring-[var(--line)]">
+              <div className="h-3 rounded-full bg-leak" style={{ width: `${pct}%` }} />
+            </div>
+            <div className="mt-1 text-xs"><span className="num font-semibold">{pct} %</span> de l&apos;effort demandé par Maître Dorval</div>
+          </div>
+          <dl className="mt-6 grid grid-cols-3 gap-3 border-t rule pt-4 text-sm">
+            {cats.cash && (<div><dt className="text-muted">Échu à encaisser</dt><dd className="num text-lg font-semibold text-cold">{keur(cats.cash.now_eur)}</dd><dd className="text-xs text-muted">une fois</dd></div>)}
+            {cats.croissance && (<div><dt className="text-muted">CA à aller chercher</dt><dd className="num text-lg font-semibold text-ok">{keur(cats.croissance.annual_eur)}</dd><dd className="text-xs text-muted">par an</dd></div>)}
+            {cats.risque && (<div><dt className="text-muted">Facturé à tort</dt><dd className="num text-lg font-semibold text-warn">{keur(cats.risque.annual_eur)}</dd><dd className="text-xs text-muted">par an</dd></div>)}
+          </dl>
         </div>
-      </main>
-    </div>
+      </section>
+
+      <div id="leaks" className="space-y-14 pb-10">
+        {ORDER.filter((k) => b.leaks.some((l) => (l.category ?? "perte") === k)).map((k) => (
+          <section key={k}>
+            <div className="mb-5 border-b rule pb-3">
+              <h2 className="display text-3xl font-semibold">{SECTION[k]?.title ?? cats[k]?.label}</h2>
+              <p className="text-muted">{SECTION[k]?.sub}</p>
+            </div>
+            <div className="space-y-6">
+              {b.leaks.filter((l) => (l.category ?? "perte") === k).map((l) => <LeakCard key={l.id} leak={l} rank={++rank} />)}
+            </div>
+          </section>
+        ))}
+      </div>
+    </main>
   );
 }

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getMeta } from "@/lib/data";
 import { dateFr, nb } from "@/lib/format";
+import { TitreSection } from "./EnTete";
 
 // Citations verbatim : data/entretiens/15_directeur_agence_lyon.md et 07_planificatrice_lyon.md
 const Q_DIRECTEUR = "Ce qu'il me faut, c'est l'app, et que Paris arrête de créer nos clients en double dans son CRM.";
@@ -28,8 +29,8 @@ export default function CerveauUnifie({ compact = false }: { compact?: boolean }
     );
 
   return (
-    <section id="cerveau" className="mt-12 scroll-mt-6">
-      <h2 className="text-xl font-semibold">Le cerveau unifié : ce que les deux sociétés ne savaient pas l&apos;une de l&apos;autre</h2>
+    <section id="cerveau" className="mt-20 scroll-mt-24">
+      <TitreSection titre="Le cerveau unifié : ce que les deux sociétés ne savaient pas l'une de l'autre" sous="Paris (Sellsy) et Lyon (EBP) relus ensemble, client par client et bon par bon." />
       <div className="mt-4 grid gap-6 md:grid-cols-2">
         <div className="rounded-sm border rule bg-card p-4">
           <blockquote className="display text-lg italic leading-snug">« {Q_DIRECTEUR} »</blockquote>

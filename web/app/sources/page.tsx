@@ -1,4 +1,5 @@
 import { getBrain, getMeta, tournee } from "@/lib/data";
+import { EnTete, TitreSection } from "@/components/EnTete";
 import { dateFr, eur, nb } from "@/lib/format";
 import { MODELS } from "@/lib/ai";
 import { AGENTS } from "@/lib/gardeFous";
@@ -31,17 +32,14 @@ export default function Sources() {
   const rc = meta.row_counts ?? {};
   const v = meta.validation;
   return (
-    <main className="mx-auto max-w-3xl px-4 py-10">
-      <h1 className="display text-4xl font-semibold">Sources et méthode</h1>
-      <p className="mt-3 text-lg text-muted">
-        Rien n&apos;est saisi à la main : un pipeline Python relit les exports bruts et écrit les fichiers que cette application affiche
-        (calcul du {b.generated_at ? dateFr(b.generated_at) : "—"}, exports du {dateFr(b.export_date)}).
-      </p>
+    <main className="mx-auto max-w-3xl px-4 pb-16">
+      <EnTete chip={<>Calcul du {b.generated_at ? dateFr(b.generated_at) : "—"} · exports du {dateFr(b.export_date)}</>} titre="Sources et méthode"
+        sous="Rien n'est saisi à la main : un pipeline Python relit les exports bruts et écrit les fichiers que cette application affiche." />
 
-      <div className="mt-10"><Confiance /></div>
+      <div><Confiance /></div>
       {!v && <p className="mt-2 text-muted">Validation indisponible (meta.json absent).</p>}
 
-      <h2 className="mt-10 text-xl font-semibold">Chaque chiffre, d&apos;où il vient</h2>
+      <div className="mt-20"><TitreSection titre="Chaque chiffre, d'où il vient" sous="La méthode de chaque fuite, telle que le pipeline l'applique." /></div>
       <ul className="mt-3 space-y-4">
         {b.leaks.map((l) => (
           <li key={l.id} className="rounded-sm border rule bg-card p-4">
@@ -54,7 +52,7 @@ export default function Sources() {
         ))}
       </ul>
 
-      <h2 className="mt-10 text-xl font-semibold">Fichiers utilisés</h2>
+      <div className="mt-20"><TitreSection titre="Fichiers utilisés" sous="Les exports bruts de Paris et de Lyon, avec leur nombre de lignes." /></div>
       <ul className="mt-3 divide-y divide-[var(--line)] rounded-sm border rule bg-card">
         {GROUPES.map((g) => (
           <li key={g.fichiers[0]} className="px-4 py-2.5">
@@ -70,15 +68,15 @@ export default function Sources() {
         <li className="px-4 py-2.5 text-sm"><span className="num">documents/* · entretiens/*</span><div className="text-muted">grille tarifaire, conditions de contrat, mémo F-gas, garanties fabricants, 15 entretiens</div></li>
       </ul>
 
-      <h2 className="mt-10 text-xl font-semibold">Où l&apos;IA intervient (et où elle n&apos;intervient pas)</h2>
+      <div className="mt-20"><TitreSection titre="Où l'IA intervient, et où elle n'intervient pas" /></div>
       <ul className="mt-3 list-disc space-y-2 pl-5 leading-relaxed">
         <li><b>Chiffres, rapprochements, factures, montants des brouillons :</b> code déterministe (pandas côté pipeline, TypeScript côté serveur). Aucun montant n&apos;est calculé par un modèle.</li>
         <li><b>Dictée du technicien → bon structuré :</b> un modèle de langage extrait résultat, pièces, durée et SMS client. Une pièce n&apos;est facturée que si sa référence a été dite ou est la pièce attendue ; sinon elle reste « à confirmer ».</li>
         <li><b>Brouillons d&apos;action</b> (garantie, avoir, relance, renouvellement…) : texte rédigé à partir des champs de la ligne choisie, montants fournis par le moteur, à relire avant envoi.</li>
         <li>Modèles via Vercel AI Gateway : <span className="num">{MODELS.join(" → ")}</span> (bascule automatique en cas d&apos;accès refusé ou de limite de débit ; le modèle utilisé est affiché sous chaque résultat).</li>
       </ul>
-      <section id="garde-fous" className="mt-12 scroll-mt-6">
-        <h2 className="text-xl font-semibold">Garde-fous des agents</h2>
+      <section id="garde-fous" className="mt-20 scroll-mt-24">
+        <TitreSection titre="Garde-fous des agents" sous="Aucun agent n'envoie quoi que ce soit, et aucun ne calcule un montant." />
         <ul className="mt-3 list-disc space-y-1.5 pl-5 leading-relaxed">
           <li><b>Aucun agent n&apos;envoie quoi que ce soit.</b> Il prépare un brouillon ; un salarié le relit, le modifie et l&apos;envoie depuis ses outils habituels.</li>
           <li><b>Les montants sont injectés par le moteur</b> (grille 2026, contrats, catalogue) ; il est interdit au modèle d&apos;en calculer ou d&apos;en ajouter.</li>
@@ -110,8 +108,8 @@ export default function Sources() {
 
       <BacktestPieces />
 
-      <section id="tests" className="mt-12 scroll-mt-6">
-        <h2 className="text-xl font-semibold">Tests pièges, en direct</h2>
+      <section id="tests" className="mt-20 scroll-mt-24">
+        <TitreSection titre="Tests pièges, en direct" />
         <p className="mt-2 max-w-3xl leading-relaxed">
           13 cas fixes tirés des vraies données (visites, lignes de factures EBP) exécutés maintenant, sur le serveur, contre le code
           qui calcule les factures : moteur de facturation, règle « pièce dite ou non facturée », lecture des montants et dates Lyon.
@@ -129,8 +127,8 @@ function BacktestPieces() {
   const b = backtestPieces();
   if (!b) return null;
   return (
-    <section id="pieces" className="mt-12 scroll-mt-6">
-      <h2 className="text-xl font-semibold">Pièces à charger : testé avant d&apos;être montré</h2>
+    <section id="pieces" className="mt-20 scroll-mt-24">
+      <TitreSection titre="Pièces à charger : testé avant d'être montré" />
       <div className="mt-3 grid max-w-3xl grid-cols-2 gap-3 sm:grid-cols-4">
         <div className="rounded-sm border-2 border-ok bg-card p-3"><div className="num text-3xl font-semibold text-ok">{String(b.app_top3_pct ?? b.top3_pct).replace(".", ",")} %</div><div className="text-sm text-muted">top 3 — version de l&apos;appli (symptôme + marque/type)</div></div>
         <div className="rounded-sm border rule bg-card p-3"><div className="num text-3xl font-semibold">{String(b.top3_pct).replace(".", ",")} %</div><div className="text-sm text-muted">top 3 — version complète (+ historique machine)</div></div>

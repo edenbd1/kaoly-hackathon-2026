@@ -2,6 +2,7 @@ import Link from "next/link";
 import LeakCard from "@/components/LeakCard";
 import ModeleIA from "@/components/ModeleIA";
 import Confiance from "@/components/Confiance";
+import CerveauUnifie from "@/components/CerveauUnifie";
 import { MODELS } from "@/lib/ai";
 import { getBrain, getMeta } from "@/lib/data";
 import { dateFr, eur, keur } from "@/lib/format";
@@ -100,7 +101,8 @@ export default function Home() {
         </section>
       )}
 
-      <div className="pb-12"><Confiance compact /></div>
+      <div className="pb-6"><Confiance compact /></div>
+      <div className="pb-12"><CerveauUnifie compact /></div>
 
       <div id="leaks" className="space-y-14 pb-10">
         {[...ORDER, ...[...new Set(b.leaks.map((l) => l.category ?? "perte"))].filter((k) => !ORDER.includes(k))]

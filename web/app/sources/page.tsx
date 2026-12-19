@@ -5,6 +5,7 @@ import { AGENTS } from "@/lib/gardeFous";
 import Confiance from "@/components/Confiance";
 import JournalAudit from "@/components/JournalAudit";
 import TestsPieges from "@/components/TestsPieges";
+import CerveauUnifie from "@/components/CerveauUnifie";
 import { backtestPieces, legendeBacktest } from "@/lib/pieces";
 
 export const metadata = { title: "Sources et méthode — Brévane 2.0" };
@@ -104,6 +105,8 @@ export default function Sources() {
         </div>
         <div className="mt-4"><JournalAudit /></div>
       </section>
+
+      <CerveauUnifie />
 
       <BacktestPieces />
 

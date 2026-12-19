@@ -79,7 +79,7 @@ def main():
     encours = dict(
         id="encours_depasse", title="Clients au-delà de leur encours autorisé… toujours dépannés", owner="Chargée de recouvrement · Planificatrice Lyon",
         annual_eur=0, now_eur=r2(y.dep.sum()), count=int(len(y)),
-        said=dict(who="DAF", quote="Les chaînes ne nous financent pas, c'est nous qui les finançons."),
+        said=dict(who="DAF", quote="Les chaînes nous financent pas, c'est nous qui les finançons."),
         data_says=(f"{len(y)} clients lyonnais doivent plus que l'encours que Brévane leur a accordé dans EBP : {fr(y.du.sum())} € TTC dus pour {fr(y.lim.sum())} € autorisés "
                    f"(dépassement {fr(y.dep.sum())} €). {int((y.visites_90j > 0).sum())} d'entre eux ont encore été dépannés ces 90 derniers jours, sans que personne ne le voie."),
         method="crm/clients_lyon_ebp.csv (Encours autorisé, format français) vs factures_lyon_ebp.csv non réglées au 01/12/2026 (TTC). Visites lyonnaises des 90 derniers jours. Le montant recoupe la carte Recouvrement : à ne pas additionner. (Sellsy, côté Paris, n'a pas de champ encours.)",

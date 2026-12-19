@@ -9,7 +9,7 @@
 | **Team Name** | **Eden & Nada** |
 | **Builders (2)** | [edenbd1](https://github.com/edenbd1) · [nadaamd](https://github.com/nadaamd) |
 | **Live App URL (1-click)** | **https://frima-brevane.vercel.app** |
-| **Demo Link** | **__DEMO_URL__** |
+| **Demo Link** | **https://youtu.be/eCM1txjpsL0** |
 | **AI Agent Orchestration Chart** | [Section 5](#5-ai-workflow--orchestration-chart) (+ uploaded on BuilderBase) |
 
 > **Judge 1-click access:** no login. `/` = CEO « Lundi matin » board · `/tournee` = technician phone view (open it on a phone) · `/offre` = our priced proposal to the CEO · `/administrateur` = one-page H1 2027 cash view for the court administrator · `/sources` = methodology, trust panel, agent guardrails.

@@ -16,16 +16,16 @@ export const viewport: Viewport = { themeColor: "#f3eee4", width: "device-width"
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="fr" className={`${fraunces.variable} ${plex.variable} ${plexMono.variable}`}>
-      <body className="min-h-screen">
+      <body className="min-h-screen overflow-x-hidden">
         <header className="border-b rule">
-          <nav className="mx-auto flex max-w-6xl items-center gap-1 px-4 py-3 text-sm sm:gap-4">
+          <nav className="mx-auto flex max-w-6xl items-center gap-0.5 px-3 py-3 text-sm sm:gap-4 sm:px-4">
             <Link href="/" className="mr-auto flex items-baseline gap-2">
-              <span className="display text-xl font-semibold">Brévane 2.0</span>
+              <span className="display text-lg font-semibold sm:text-xl">Brévane 2.0</span>
               <span className="hidden text-muted sm:inline">le cerveau de l&apos;entreprise</span>
             </Link>
-            <Link href="/" className="rounded px-2 py-1 hover:bg-card">Lundi matin</Link>
-            <Link href="/tournee" className="rounded px-2 py-1 hover:bg-card">Ma tournée</Link>
-            <Link href="/sources" className="rounded px-2 py-1 hover:bg-card">Sources</Link>
+            <Link href="/" className="rounded px-1.5 py-1 hover:bg-card sm:px-2">Lundi<span className="hidden sm:inline"> matin</span></Link>
+            <Link href="/tournee" className="rounded px-1.5 py-1 hover:bg-card sm:px-2">Tournée</Link>
+            <Link href="/sources" className="rounded px-1.5 py-1 hover:bg-card sm:px-2">Sources</Link>
           </nav>
         </header>
         {children}

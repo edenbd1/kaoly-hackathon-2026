@@ -92,7 +92,7 @@ export function TresorerieS1({ e }: { e: Entrees }) {
               </tr>
             ))}
             <tr className="border-t-2 border-ink"><td className="py-2 font-semibold">Encaissements bruts</td>{s.brut.map((v, i) => <td key={i} className="num whitespace-nowrap text-right">{eur(v)}</td>)}<td className="num whitespace-nowrap text-right font-semibold">{eur(s.brut.reduce((a, b) => a + b, 0))}</td></tr>
-            <tr className="border-t rule text-muted"><td className="py-2">Honoraires Kaoly HT (0 € en janvier, puis 15 % du HT encaissé, 10 % sur les relances)</td>{s.fee.map((v, i) => <td key={i} className="num whitespace-nowrap text-right">{eur(v)}</td>)}<td className="num whitespace-nowrap text-right">{eur(s.fee.reduce((a, b) => a + b, 0))}</td></tr>
+            <tr className="border-t rule text-muted"><td className="py-2">Honoraires frima HT (0 € en janvier, puis 15 % du HT encaissé, 10 % sur les relances)</td>{s.fee.map((v, i) => <td key={i} className="num whitespace-nowrap text-right">{eur(v)}</td>)}<td className="num whitespace-nowrap text-right">{eur(s.fee.reduce((a, b) => a + b, 0))}</td></tr>
             <tr className="border-t-2 border-ink text-base font-bold"><td className="py-2">Trésorerie nette générée</td>{s.net.map((v, i) => <td key={i} className="num whitespace-nowrap text-right text-ok">{eur(v)}</td>)}<td className="num whitespace-nowrap text-right text-ok">{eur(s.totalNet)}</td></tr>
           </tbody>
         </table>

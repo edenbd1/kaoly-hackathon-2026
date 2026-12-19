@@ -6,7 +6,7 @@ import { entreesOffre } from "@/lib/offreData";
 import { TARIF } from "@/lib/offre";
 import { dateFr, eur } from "@/lib/format";
 
-export const metadata = { title: "Proposition commerciale Kaoly × Brévane" };
+export const metadata = { title: "Proposition commerciale — frima pour Brévane" };
 
 const PERIMETRE: [string, string][] = [
   ["Présidente", "« Lundi matin » : où l'argent fuit, chiffré ligne par ligne, et l'agent qui prépare les documents à valider."],
@@ -25,7 +25,7 @@ export default function Offre() {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="text-sm uppercase tracking-wider text-muted">Proposition commerciale · données du {dateFr(b.export_date)}</p>
-          <h1 className="display mt-2 text-4xl font-semibold leading-tight sm:text-5xl">Kaoly × Brévane Froid &amp; Cuisine</h1>
+          <h1 className="display mt-2 text-4xl font-semibold leading-tight sm:text-5xl">frima pour Brévane Froid &amp; Cuisine</h1>
           <p className="mt-2 text-lg text-muted">À l&apos;attention de la Présidente — copie à Maître Claire Dorval, administratrice judiciaire.</p>
         </div>
         <div className="flex gap-2"><BoutonImprimer /><Link href="/administrateur" className="no-print rounded-sm border rule px-3 py-1.5 text-sm hover:bg-card">Version administrateur →</Link></div>
@@ -93,7 +93,7 @@ export default function Offre() {
       </section>
 
       <section className="mt-14 grid gap-8 border-t rule pt-8 sm:grid-cols-2">
-        {["Pour Brévane Froid & Cuisine SAS", "Pour Kaoly"].map((qui) => (
+        {["Pour Brévane Froid & Cuisine SAS", "Pour frima"].map((qui) => (
           <div key={qui}>
             <div className="font-semibold">{qui}</div>
             <div className="mt-8 border-b border-ink" />

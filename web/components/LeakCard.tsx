@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import type { Leak, LeakItem } from "@/lib/types";
+import type { Category, Leak, LeakItem } from "@/lib/types";
 import { eur, nb } from "@/lib/format";
 import { extraFields, itemFields } from "@/lib/fields";
 import { noterModele } from "@/lib/dernierModele";
@@ -13,11 +13,21 @@ const CAT: Record<string, { tag: string; color: string; unit: (l: Leak) => [numb
   cash: { tag: "Trésorerie (une fois)", color: "text-cold", unit: (l) => [l.now_eur, "échus à encaisser"], nowLabel: "" },
   croissance: { tag: "Nouveau chiffre d'affaires", color: "text-ok", unit: (l) => [l.annual_eur, "de CA potentiel / an"], nowLabel: "signable maintenant" },
   risque: { tag: "Litiges qu'on crée", color: "text-warn", unit: (l) => [l.annual_eur, "facturés à tort / an"], nowLabel: "à rembourser maintenant" },
+  capacite: { tag: "Temps rendu aux équipes", color: "text-cold", unit: (l) => [l.annual_eur, "d'équivalent temps / an — pas du cash"], nowLabel: "" },
 };
 
+/** Catégorie inconnue : on reste prudent (montant ponctuel si one_shot, sinon « par an »). */
+function catInconnue(key: string, info?: Category) {
+  return {
+    tag: info?.label ?? key, color: "text-ink", nowLabel: "",
+    unit: (l: Leak): [number, string] => (info?.one_shot ? [l.now_eur, "une fois"] : [l.annual_eur, "par an"]),
+  };
+}
 
-export default function LeakCard({ leak, rank }: { leak: Leak; rank: number }) {
-  const c = CAT[leak.category ?? "perte"] ?? CAT.perte;
+
+export default function LeakCard({ leak, rank, info }: { leak: Leak; rank: number; info?: Category }) {
+  const key = leak.category ?? "perte";
+  const c = CAT[key] ?? catInconnue(key, info);
   const [big, unit] = c.unit(leak);
   const [shown, setShown] = useState(8);
   const [open, setOpen] = useState<number | null>(null);

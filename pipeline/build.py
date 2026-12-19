@@ -10,7 +10,8 @@ from pathlib import Path
 HERE = Path(__file__).parent; OUT = HERE / "out"; WEB = HERE.parent / "web" / "data"
 
 CATEGORY = {"factures_oubliees": "perte", "renouvellements": "perte", "kit_van": "capacite", "garanties": "perte", "appels_eta": "capacite",
-            "recouvrement": "cash", "fgas": "croissance", "contrats_a_vendre": "croissance", "facture_a_tort": "risque"}
+            "recouvrement": "cash", "fgas": "croissance", "contrats_a_vendre": "croissance", "facture_a_tort": "risque",
+            "sous_facturation": "perte", "devis_lents": "croissance"}
 LABEL = {"perte": "Argent déjà gagné qui fuit chaque année", "cash": "Trésorerie bloquée (une fois)",
          "croissance": "Potentiel de chiffre d'affaires que Brévane 1.0 ne demande jamais (CA, pas marge)",
          "risque": "Litiges créés par nos propres erreurs",
@@ -38,9 +39,9 @@ def write_meta():
 
 def main():
     subprocess.run([sys.executable, str(HERE / "validate.py")], check=True)  # gate: model must match real invoices
-    for m in ("leaks_billing.py", "leaks_ops.py"):
+    for m in ("leaks_billing.py", "leaks_ops.py", "leaks_devis.py"):
         subprocess.run([sys.executable, str(HERE / m)], check=True, stdout=subprocess.DEVNULL)
-    leaks = json.loads((OUT / "billing.json").read_text()) + json.loads((OUT / "ops.json").read_text())
+    leaks = json.loads((OUT / "billing.json").read_text()) + json.loads((OUT / "ops.json").read_text()) + json.loads((OUT / "devis.json").read_text())
     for l in leaks: l["category"] = CATEGORY.get(l["id"], "perte")
     leaks.sort(key=lambda l: (list(LABEL).index(l["category"]), -l["annual_eur"]))
     cats = {c: dict(label=LABEL[c], one_shot=c in ONE_SHOT, annual_eur=round(sum(l["annual_eur"] for l in leaks if l["category"] == c)),

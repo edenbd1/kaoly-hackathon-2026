@@ -194,7 +194,7 @@ function Etape3({ job, tech, ecoute }: Props) {
     <section>
       <Titre n={2}>{tech.prenom}&apos;s brief, before heading out</Titre>
       <p className="mt-3 text-xl text-muted"><span className="num">{job.creneau.slice(0, 5)}</span> · {job.client.nom}, {job.equip.type} {job.equip.marque}.</p>
-      <div className="mt-6"><Ecouter texte={ecoute} /></div>
+      <div className="mt-6"><Ecouter texte={ecoute} audio="/voice/maxime-day.mp3" /></div>
       {alerte && <p className={`mt-6 rounded-[14px] border px-4 py-3 text-xl font-semibold leading-snug ${alerte.niveau === "rouge" ? "border-[#f3c4bd] bg-[#fdecec]" : "border-[#efd5a8] bg-[#fbf0dc]"}`}>{alerte.niveau === "rouge" ? "⛔" : "⚠️"} {alerte.texte}</p>}
       {charger.length > 0 && (
         <div className="card mt-4 p-5 text-lg">

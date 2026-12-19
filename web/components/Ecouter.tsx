@@ -1,11 +1,20 @@
 "use client";
-import { useState, useSyncExternalStore } from "react";
+import { useRef, useState, useSyncExternalStore } from "react";
 
 /** Lecture à voix haute (en-GB) par le navigateur. Aucun appel serveur, aucune IA. */
-export default function Ecouter({ texte, label = "🔊 Listen to my day", petit = false }: { texte: string; label?: string; petit?: boolean }) {
+/** `audio`: pre-generated natural voice (open-source Chatterbox TTS, generated offline); falls back to the browser voice. */
+export default function Ecouter({ texte, label = "🔊 Listen to my day", petit = false, audio }: { texte: string; label?: string; petit?: boolean; audio?: string }) {
+  const lecteur = useRef<HTMLAudioElement | null>(null);
   const dispo = useSyncExternalStore(() => () => {}, () => "speechSynthesis" in window, () => true);
   const [parle, setParle] = useState(false);
   function lire() {
+    if (audio) {
+      if (!lecteur.current) { lecteur.current = new Audio(audio); lecteur.current.onended = () => setParle(false); }
+      const a = lecteur.current;
+      if (parle) { a.pause(); a.currentTime = 0; setParle(false); return; }
+      a.currentTime = 0; void a.play().then(() => setParle(true)).catch(() => setParle(false));
+      return;
+    }
     const s = window.speechSynthesis;
     if (parle) { s.cancel(); setParle(false); return; }
     s.cancel();

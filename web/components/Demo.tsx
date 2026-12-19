@@ -82,7 +82,7 @@ export default function Demo(p: Props) {
         <div className="mx-auto flex max-w-5xl items-center justify-between px-5 py-3">
           <button onClick={() => setEtape((s) => Math.max(0, s - 1))} disabled={etape === 0} className="rounded-sm border rule px-5 py-3 text-lg disabled:opacity-30">← Précédent</button>
           <span className="text-sm text-muted">Étape {etape + 1} / {ETAPES.length} · flèches du clavier</span>
-          <button onClick={() => setEtape((s) => Math.min(ETAPES.length - 1, s + 1))} disabled={etape === ETAPES.length - 1} className="rounded-sm bg-ink px-6 py-3 text-lg font-bold text-paper disabled:opacity-30">Suivant →</button>
+          <button onClick={() => setEtape((s) => Math.min(ETAPES.length - 1, s + 1))} disabled={etape === ETAPES.length - 1} className="btn btn-primary px-6 text-lg disabled:opacity-30">Suivant →</button>
         </div>
       </div>
     </main>
@@ -102,10 +102,10 @@ function Etape1({ une, perte, objectif }: Props) {
       <p className="mt-6 text-lg uppercase tracking-wider text-leak">Les données</p>
       <p className="display mt-1 text-2xl font-semibold leading-snug sm:text-3xl">{phrase}</p>
       <div className="mt-8">
-        <div className="flex items-baseline justify-between"><span className="text-xl">Argent déjà gagné qui fuit chaque année</span><span className="num text-4xl font-bold text-leak">{e0(perte)} / an</span></div>
+        <div className="flex items-baseline justify-between"><span className="text-xl">Argent déjà gagné qui fuit chaque année</span><span className="num text-4xl font-semibold tracking-[-0.03em]">{e0(perte)} / an</span></div>
         {objectif > 0 && (
           <>
-            <div className="mt-3 h-6 w-full rounded-sm bg-line"><div className="h-6 rounded-sm bg-leak" style={{ width: `${Math.min(100, (perte / objectif) * 100)}%` }} /></div>
+            <div className="mt-3 h-6 w-full rounded-sm bg-tint"><div className="h-6 rounded-sm bg-accent" style={{ width: `${Math.min(100, (perte / objectif) * 100)}%` }} /></div>
             <p className="mt-2 text-muted">{Math.round((perte / objectif) * 100)} % de l&apos;objectif fixé par le tribunal ({e0(objectif)}).</p>
           </>
         )}

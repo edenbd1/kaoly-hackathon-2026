@@ -8,7 +8,7 @@
 |---|---|
 | **Team Name** | **Eden & Nada** |
 | **Builders (2)** | [edenbd1](https://github.com/edenbd1) · [nadaamd](https://github.com/nadaamd) |
-| **Live App URL (1-click)** | **__LIVE_URL__** |
+| **Live App URL (1-click)** | **https://frima-brevane.vercel.app** |
 | **Demo Link** | **__DEMO_URL__** |
 | **AI Agent Orchestration Chart** | [Section 5](#5-ai-workflow--orchestration-chart) (+ uploaded on BuilderBase) |
 
@@ -68,9 +68,10 @@ Every number above is recomputed live by `pipeline/` from the raw French exports
 
 ## 3. Test it in 60 seconds
 
-1. Open **__LIVE_URL__** → the €388k/yr P&L leak vs the €1M court target, then cash, capacity and growth — never summed together. Open *Interventions jamais facturées* → click **Générer la facture** on a row still before its deadline.
-2. Open **__LIVE_URL__/tournee** on a phone → pick a technician → open a job → tap 🎤 and say e.g. *« Ventilateur évaporateur HS, remplacé, 1h15 sur place, tout refroidit »* → see the report, the parts, and the computed invoice (or "rien à facturer" for a Premium customer).
-3. Open **__LIVE_URL__/sources** → method and exact source files per number.
+1. Open **https://frima-brevane.vercel.app/demo** → the guided 3-minute chain on a real job, with a counter that only adds amounts the engine produced.
+2. Open **https://frima-brevane.vercel.app/lundi** → the leaks of the week → **Préparer les documents** (drafts; every € computed by code).
+3. Open **https://frima-brevane.vercel.app/tournee** on a phone → pick a technician → open a job → tap 🎤 and say e.g. *« Ventilateur évaporateur HS, remplacé, 1h15 sur place, tout refroidit »* → see the report, the parts, and the computed invoice (or "rien à facturer" for a Premium customer).
+4. Open **https://frima-brevane.vercel.app/sources** → method, source files per number, and **Lancer les tests pièges** (13 live checks).
 
 ---
 

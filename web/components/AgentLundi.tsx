@@ -1,6 +1,6 @@
 "use client";
-import { useRef, useState } from "react";
-import type { Leak, LeakItem } from "@/lib/types";
+import { useEffect, useRef, useState } from "react";
+import type { Leak } from "@/lib/types";
 import { eur, joliLabel } from "@/lib/format";
 import { minutesPour } from "@/lib/temps";
 import { noterModele } from "@/lib/dernierModele";
@@ -8,18 +8,16 @@ import Brouillon from "./Brouillon";
 import Link from "next/link";
 import { ajouter } from "@/lib/journal";
 import { agentPour } from "@/lib/gardeFous";
+import { actionnables } from "@/lib/actionnables";
 import type { LigneMontant } from "@/lib/montants";
 
-const MAX = 10;
 const CONCURRENCE = 3;
 const maintenant = () => performance.now();
 
 type Etat = { statut: "attente" | "encours" | "pret" | "erreur"; texte?: string; erreur?: string; modele?: string; ms?: number; note?: string; montants?: LigneMontant[] };
 const attendre = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-/** Une ligne est « à traiter » sauf si le délai est déjà perdu (ex. garantie hors délai). */
-export const actionnables = (items: LeakItem[]) =>
-  items.filter((it) => !(it.expiree === true || it.expiree === "True")).slice(0, MAX);
+export { actionnables };
 
 export default function AgentLundi({ leak }: { leak: Leak }) {
   const lignes = actionnables(leak.items);
@@ -30,7 +28,6 @@ export default function AgentLundi({ leak }: { leak: Leak }) {
   const enCours = useRef(false);
   const temps = minutesPour(leak.draft_kind);
 
-  if (!lignes.length) return null;
 
   const maj = (i: number, e: Etat) => setEtats((prev) => (prev ? prev.map((x, j) => (j === i ? e : x)) : prev));
 
@@ -78,6 +75,22 @@ export default function AgentLundi({ leak }: { leak: Leak }) {
     enCours.current = false;
   }
 
+  const lancerRef = useRef<() => Promise<void>>(async () => {});
+  useEffect(() => {
+    lancerRef.current = lancer;
+  });
+  useEffect(() => {
+    // « Préparer tout » (page Lundi) : lance cet agent quand son tour arrive, puis rend la main.
+    const ecoute = (ev: Event) => {
+      const d = (ev as CustomEvent<{ id: string; fin: () => void }>).detail;
+      if (d.id === leak.id) lancerRef.current().finally(d.fin);
+    };
+    window.addEventListener("frima:lancer", ecoute);
+    return () => window.removeEventListener("frima:lancer", ecoute);
+  }, [leak.id]);
+
+  if (!lignes.length) return null;
+
   const prets = (etats ?? []).map((e, i) => ({ e, it: lignes[i] })).filter((x) => x.e.statut === "pret");
   const erreurs = (etats ?? []).filter((e) => e.statut === "erreur").length;
   const faits = (etats ?? []).filter((e) => e.statut === "pret" || e.statut === "erreur").length;
@@ -110,7 +123,7 @@ export default function AgentLundi({ leak }: { leak: Leak }) {
       {etats && (
         <div className="mt-4">
           <div className="h-1.5 w-full rounded-full bg-paper ring-1 ring-[var(--line)]">
-            <div className="h-1.5 rounded-full bg-ink transition-all" style={{ width: `${(faits / lignes.length) * 100}%` }} />
+            <div className="h-1.5 rounded-full bg-accent transition-all" style={{ width: `${(faits / lignes.length) * 100}%` }} />
           </div>
           <ol className="mt-3 divide-y divide-[var(--line)] rounded-sm border rule bg-paper text-sm">
             {etats.map((e, i) => (

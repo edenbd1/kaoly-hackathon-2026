@@ -3,6 +3,7 @@ import { z } from "zod";
 import { withModel } from "@/lib/ai";
 import { catalogueByRef, findJob } from "@/lib/data";
 import { calculerFacture } from "@/lib/billing";
+import { confirmerPieces } from "@/lib/confirmation";
 
 export const maxDuration = 60;
 
@@ -54,16 +55,7 @@ export async function POST(req: Request) {
         `\nDictée du technicien ${tech.prenom} :\n"""${note.slice(0, 4000)}"""`,
       ].filter(Boolean).join("\n"),
     }));
-    // Une pièce n'est facturée que si sa référence existe au catalogue ET a été dite par le technicien,
-    // ou est la pièce attendue de ce retour. Une référence seulement déduite d'une description
-    // reste une suggestion « à confirmer », non facturée.
-    const norm = (x: string) => x.toUpperCase().replace(/[^A-Z0-9]/g, "");
-    const dite = norm(note);
-    const pieces = output.pieces.map((p) => {
-      const ref = p.ref.trim().toUpperCase();
-      const confirmee = !!ref && catalogueByRef.has(ref) && (dite.includes(norm(ref)) || ref === job.piece_attendue);
-      return { ...p, ref, confirmee };
-    });
+    const pieces = confirmerPieces(output.pieces, note, catalogueByRef, job.piece_attendue);
     const facture = calculerFacture(job, { ...output, pieces: pieces.filter((p) => p.confirmee) }, catalogueByRef);
     return Response.json({ rapport: { ...output, pieces }, facture, job: { planif_id: job.planif_id, date: job.date, creneau: job.creneau, agence: job.agence, client: job.client, contrat: job.contrat, equip: job.equip }, model, usage });
   } catch (e) {

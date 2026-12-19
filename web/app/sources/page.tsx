@@ -47,7 +47,7 @@ export default function Sources() {
           <li key={l.id} className="rounded-sm border rule bg-card p-4">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <a href={`/#${l.id}`} className="font-semibold underline">{l.title}</a>
-              <span className="num text-sm">{eur(l.annual_eur)} · {nb(l.count)} lignes</span>
+              <span className="num shrink-0 whitespace-nowrap text-sm">{l.annual_eur === 0 && l.now_eur > 0 ? `${eur(l.now_eur)} (stock)` : `${eur(l.annual_eur)} / an`} · {nb(l.count)} lignes</span>
             </div>
             <p className="mt-1 text-sm leading-relaxed text-muted">{l.method}</p>
           </li>
@@ -60,8 +60,8 @@ export default function Sources() {
           <li key={g.fichiers[0]} className="px-4 py-2.5">
             {g.fichiers.map((f) => (
               <div key={f} className="flex justify-between gap-3 text-sm">
-                <span className="num">{f}</span>
-                <span className="num text-muted">{rc[f] != null ? `${nb(rc[f])} lignes` : ""}</span>
+                <span className="num min-w-0 break-all">{f}</span>
+                <span className="num shrink-0 whitespace-nowrap text-muted">{rc[f] != null ? `${nb(rc[f])} lignes` : ""}</span>
               </div>
             ))}
             <div className="text-sm text-muted">{g.role}</div>

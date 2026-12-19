@@ -34,16 +34,16 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="fr" className={`${fraunces.variable} ${plex.variable} ${plexMono.variable}`}>
       <body className="min-h-screen overflow-x-hidden">
         <header className="border-b rule">
-          <nav className="mx-auto flex max-w-6xl items-center gap-0.5 px-3 py-3 text-sm sm:gap-4 sm:px-4">
+          <nav className="mx-auto flex max-w-6xl items-center gap-0 px-3 py-3 text-[13px] sm:gap-4 sm:text-sm sm:px-4">
             <Link href="/" className="mr-auto flex items-baseline gap-2">
-              <span className="display text-lg font-semibold sm:text-xl">Brévane 2.0</span>
+              <span className="display whitespace-nowrap text-lg font-semibold sm:text-xl">Brévane 2.0</span>
               <span className="hidden text-muted sm:inline">le cerveau de l&apos;entreprise</span>
             </Link>
-            <Link href="/" className="rounded px-1.5 py-1 hover:bg-card sm:px-2">Lundi<span className="hidden sm:inline"> matin</span></Link>
-            <Link href="/tournee" className="rounded px-1.5 py-1 hover:bg-card sm:px-2">Tournée</Link>
-            <Link href="/offre" className="rounded px-1.5 py-1 hover:bg-card sm:px-2">Offre</Link>
-            <Link href="/client" className="rounded px-1.5 py-1 hover:bg-card sm:px-2">Client</Link>
-            <Link href="/sources" className="rounded px-1.5 py-1 hover:bg-card sm:px-2">Sources</Link>
+            <Link href="/" className="rounded px-1 py-1 hover:bg-card sm:px-2">Lundi<span className="hidden sm:inline"> matin</span></Link>
+            <Link href="/tournee" className="rounded px-1 py-1 hover:bg-card sm:px-2">Tournée</Link>
+            <Link href="/offre" className="rounded px-1 py-1 hover:bg-card sm:px-2">Offre</Link>
+            <Link href="/client" className="rounded px-1 py-1 hover:bg-card sm:px-2">Client</Link>
+            <Link href="/sources" className="rounded px-1 py-1 hover:bg-card sm:px-2">Sources</Link>
           </nav>
         </header>
         {children}

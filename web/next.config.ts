@@ -4,6 +4,12 @@ const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
+  // Fichiers lus via fs à l'exécution : à embarquer explicitement dans les fonctions.
+  outputFileTracingIncludes: {
+    "/api/clients": ["./data/clients.json"],
+    "/api/demande": ["./data/clients.json"],
+    "/*": ["./data/meta.json"],
+  },
   turbopack: {
     rules: {
       "*.css": {

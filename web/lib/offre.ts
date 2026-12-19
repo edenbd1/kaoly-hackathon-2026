@@ -4,14 +4,17 @@
 export const TARIF = {
   installation: 0,
   moisOmbre: 1, // 30 jours gratuits en mode « ombre » : brouillons seulement, on mesure les € récupérés
-  successFee: 0.15, // 15 % des montants effectivement encaissés grâce à l'outil
+  successFee: 0.15, // 15 % du HT encaissé grâce à l'outil (factures rattrapées, avoirs garantie, contrats renouvelés)
+  successFeeRelances: 0.1, // 10 % du HT encaissé sur les relances (créances qui auraient pu finir par être payées)
   moisSuccessFee: 6,
   forfaitMensuel: 1200, // ensuite, résiliable chaque mois
 } as const;
 
 export type Entrees = {
   perteAnnuelle: number; // catégorie « perte » : factures oubliées + renouvellements + garanties (€/an)
-  echu: number; // catégorie « cash » : factures échues non encaissées (une fois, TTC)
+  echu: number; // catégorie « cash » : factures échues non encaissées (une fois, TTC) — affichage seulement
+  echuBase: number; // part de l'échu que l'outil peut plausiblement faire rentrer (TTC) — base des calculs
+  echuBaseLibelle: string;
   facturesOublieesAn: number; facturesOublieesNow: number;
   garantiesAn: number; garantiesNow: number;
   renouvellementsAn: number; renouvellementsNow: number;
@@ -22,29 +25,37 @@ export type Hyp = { recup: number; partEchu: number };
 
 const MOIS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
 
-export function honoraires(mois: number, encaisse: number) {
-  if (mois <= TARIF.moisOmbre) return 0;
-  if (mois <= TARIF.moisOmbre + TARIF.moisSuccessFee) return encaisse * TARIF.successFee;
-  return TARIF.forfaitMensuel;
+const HT = (ttc: number) => ttc / 1.2;
+
+/** Honoraires HT d'un mois, à partir du HT encaissé hors relances et du HT encaissé sur relances. */
+export function honoraires(mois: number, htAutres: number, htRelances: number) {
+  if (mois <= TARIF.moisOmbre) return { autres: 0, relances: 0, forfait: 0 };
+  if (mois <= TARIF.moisOmbre + TARIF.moisSuccessFee)
+    return { autres: htAutres * TARIF.successFee, relances: htRelances * TARIF.successFeeRelances, forfait: 0 };
+  return { autres: 0, relances: 0, forfait: TARIF.forfaitMensuel };
 }
 
-/** Année 1 (démarrage janvier 2027), mois par mois. */
+/** Année 1 (démarrage janvier 2027), mois par mois. Résultat (récurrent, HT) et trésorerie (relances, une fois) séparés. */
 export function anneeUn(e: Entrees, h: Hyp) {
   const lignes = MOIS.map((nom, i) => {
     const m = i + 1;
-    const recurrent = (h.recup * e.perteAnnuelle) / 12;
-    const echu = m <= 6 ? (h.partEchu * e.echu) / 6 : 0;
-    const encaisse = recurrent + echu;
-    const fee = honoraires(m, encaisse);
-    return { mois: `${nom} 2027`, recurrent, echu, encaisse, fee, net: encaisse - fee };
+    const recurrent = (h.recup * e.perteAnnuelle) / 12; // HT, améliore le résultat
+    const echuTTC = m <= 6 ? (h.partEchu * e.echuBase) / 6 : 0; // TTC, trésorerie une fois
+    const f = honoraires(m, recurrent, HT(echuTTC));
+    const feeRec = f.autres + f.forfait; // le forfait est rattaché au récurrent (les relances sont finies à M7)
+    const feeEchu = f.relances;
+    return { mois: `${nom} 2027`, recurrent, echuTTC, feeRec, feeEchu, fee: feeRec + feeEchu };
   });
-  const tot = (k: "recurrent" | "echu" | "encaisse" | "fee" | "net") => lignes.reduce((s, l) => s + l[k], 0);
+  const tot = (k: "recurrent" | "echuTTC" | "feeRec" | "feeEchu" | "fee") => lignes.reduce((s, l) => s + l[k], 0);
+  const resultatNet = tot("recurrent") - tot("feeRec");
   let cumul = 0;
-  const payback = lignes.findIndex((l) => (cumul += l.net) > 0) + 1;
+  const payback = lignes.findIndex((l) => (cumul += l.recurrent - l.feeRec) > 0) + 1;
   return {
     lignes,
-    recurrent: tot("recurrent"), echu: tot("echu"), encaisse: tot("encaisse"), fee: tot("fee"), net: tot("net"),
-    payback, multiple: tot("fee") > 0 ? tot("net") / tot("fee") : Infinity,
+    recurrent: tot("recurrent"), feeRec: tot("feeRec"), resultatNet,
+    echuTTC: tot("echuTTC"), feeEchu: tot("feeEchu"), tresorerieNette: tot("echuTTC") - tot("feeEchu"),
+    fee: tot("fee"),
+    payback, multiple: tot("feeRec") > 0 ? resultatNet / tot("feeRec") : Infinity,
   };
 }
 
@@ -57,20 +68,21 @@ export function semestreUn(e: Entrees, h: Hyp) {
 
   const rattrapage = z(); put(rattrapage, lag, h.recup * e.facturesOublieesNow * TTC);
   const courant = z(); for (let m = 0; m < 6; m++) put(courant, m + lag, (h.recup * e.facturesOublieesAn * TTC) / 12);
-  const relances = z(); for (let m = 0; m < 6; m++) put(relances, m, (h.partEchu * e.echu) / 6);
+  const relances = z(); for (let m = 0; m < 6; m++) put(relances, m, (h.partEchu * e.echuBase) / 6);
   const garanties = z(); put(garanties, 1, h.recup * e.garantiesNow); for (let m = 1; m < 6; m++) put(garanties, m, (h.recup * e.garantiesAn) / 12);
   const renouv = z(); for (let m = 0; m < 3; m++) put(renouv, m + lag, (h.recup * e.renouvellementsNow * TTC) / 3);
   for (let m = 3; m < 6; m++) put(renouv, m + lag, (h.recup * e.renouvellementsAn * TTC) / 12);
 
   const sources = [
-    { libelle: "Factures oubliées encore facturables (rattrapage)", hyp: `facturées en janvier, payées à M+${lag} (délai médian ${e.delaiPaiementJ} j)`, v: rattrapage },
-    { libelle: "Interventions facturées le jour même au lieu d'être perdues", hyp: `flux mensuel, payé à M+${lag}`, v: courant },
-    { libelle: "Relances de l'échu (jamais relancé aujourd'hui)", hyp: "part de l'échu encaissée, étalée sur 6 mois", v: relances },
-    { libelle: "Avoirs garantie fabricant", hyp: "réclamés sous 60 jours, avoir reçu à M+1 (moins à payer aux fournisseurs)", v: garanties },
-    { libelle: "Contrats renouvelés à temps", hyp: `facturés à la signature, payés à M+${lag}`, v: renouv },
+    { libelle: "Factures oubliées encore facturables (rattrapage)", hyp: `facturées en janvier, payées à M+${lag} (délai médian ${e.delaiPaiementJ} j)`, v: rattrapage, ttc: true, relance: false },
+    { libelle: "Interventions facturées le jour même au lieu d'être perdues", hyp: `flux mensuel, payé à M+${lag}`, v: courant, ttc: true, relance: false },
+    { libelle: "Relances outillées", hyp: `base : ${e.echuBaseLibelle}, étalée sur 6 mois`, v: relances, ttc: true, relance: true },
+    { libelle: "Avoirs garantie fabricant (HT)", hyp: "réclamés sous 60 jours, avoir reçu à M+1 (moins à payer aux fournisseurs)", v: garanties, ttc: false, relance: false },
+    { libelle: "Contrats renouvelés à temps", hyp: `facturés à la signature, payés à M+${lag}`, v: renouv, ttc: true, relance: false },
   ];
   const brut = z().map((_, m) => sources.reduce((s, x) => s + x.v[m], 0));
-  const fee = brut.map((b, m) => -honoraires(m + 1, b));
+  const htDe = (m: number, relance: boolean) => sources.filter((x) => x.relance === relance).reduce((s, x) => s + (x.ttc ? HT(x.v[m]) : x.v[m]), 0);
+  const fee = brut.map((_, m) => { const f = honoraires(m + 1, htDe(m, false), htDe(m, true)); return -(f.autres + f.relances + f.forfait) || 0; });
   const net = brut.map((b, m) => b + fee[m]);
   return { mois: MOIS.slice(0, 6).map((m) => `${m} 2027`), sources, brut, fee, net, totalNet: net.reduce((s, x) => s + x, 0), lag };
 }

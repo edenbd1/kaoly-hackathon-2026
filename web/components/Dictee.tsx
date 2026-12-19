@@ -2,12 +2,13 @@
 import { useRef, useState, useSyncExternalStore } from "react";
 import type { Facture } from "@/lib/billing";
 import { eur } from "@/lib/format";
+import { csvCompta } from "@/lib/exportCompta";
 
 type Rapport = {
   resultat: string; client_absent: boolean; code_panne: string; pieces: { ref: string; description: string; quantite: number; confirmee: boolean }[]; piece_a_commander: string;
   duree_min: number; compte_rendu_propre: string; garantie_a_reclamer: boolean; devis_a_faire: boolean; message_client: string;
 };
-type Rep = { rapport: Rapport; facture: Facture; model: string };
+type Rep = { rapport: Rapport; facture: Facture; model: string; job: { planif_id: string; client: { ref: string; nom: string } } };
 
 const RES: Record<string, string> = { resolu: "Résolu ✅", piece_a_commander: "Pièce à commander 📦", non_resolu: "Non résolu ⚠️", devis_a_faire: "Devis à faire 📝" };
 
@@ -143,6 +144,7 @@ function Resultat({ rep }: { rep: Rep }) {
           </p>
         )}
         {f.inconnues.length > 0 && <p className="mt-2 text-sm text-warn">Référence(s) inconnue(s) du catalogue, à vérifier : {f.inconnues.join(", ")}</p>}
+        <ExportCompta rep={rep} />
         <p className="mt-2 text-xs text-muted">Calcul fait par le serveur avec la grille 2026 et le contrat — pas par l&apos;IA. Facturable le jour même (Lyon : aujourd&apos;hui 15 jours en médiane).</p>
       </div>
 
@@ -160,6 +162,25 @@ function Resultat({ rep }: { rep: Rep }) {
         <button onClick={() => navigator.clipboard.writeText(r.message_client)} className="mt-2 rounded-sm border rule px-3 py-1 text-sm">Copier</button>
       </div>
       <p className="text-xs text-muted">Compte rendu structuré par {rep.model} via Vercel AI Gateway.</p>
+    </div>
+  );
+}
+
+function ExportCompta({ rep }: { rep: Rep }) {
+  const f = rep.facture;
+  if (!f.total_ht) return <p className="mt-3 text-sm text-muted">Rien à facturer : aucune écriture à exporter.</p>;
+  const x = csvCompta(f, rep.job.client.ref, rep.job.planif_id);
+  function telecharger() {
+    const url = URL.createObjectURL(new Blob([x.contenu], { type: "text/csv;charset=utf-8" }));
+    const a = Object.assign(document.createElement("a"), { href: url, download: x.nom });
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+  return (
+    <div className="mt-3 rounded-sm border rule bg-paper p-3">
+      <button onClick={telecharger} className="rounded-sm bg-ink px-3 py-2 text-sm font-semibold text-paper">Exporter vers {x.outil}</button>
+      <pre className="num mt-2 overflow-x-auto whitespace-pre text-[11px] text-muted">{x.contenu.replace("\ufeff", "")}</pre>
+      <p className="text-xs text-muted">Fichier au format d&apos;import de l&apos;outil comptable existant ; numéro provisoire, le numéro définitif est attribué par {f.site === "LY" ? "EBP" : "Sage"}.</p>
     </div>
   );
 }

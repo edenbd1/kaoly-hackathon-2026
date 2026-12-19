@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import JobCard from "@/components/JobCard";
@@ -8,7 +9,17 @@ export function generateStaticParams() {
   return tournee.techs.map((t) => ({ matricule: t.matricule }));
 }
 
-export default async function TechPage({ params, searchParams }: { params: Promise<{ matricule: string }>; searchParams: Promise<{ jour?: string }> }) {
+type P = { params: Promise<{ matricule: string }>; searchParams: Promise<{ jour?: string }> };
+
+export default function TechPage(props: P) {
+  return (
+    <Suspense fallback={<main className="mx-auto max-w-xl px-4 py-6 text-muted">Chargement de la journée…</main>}>
+      <Journee {...props} />
+    </Suspense>
+  );
+}
+
+async function Journee({ params, searchParams }: P) {
   const { matricule } = await params;
   const { jour } = await searchParams;
   const tech = getTech(matricule);

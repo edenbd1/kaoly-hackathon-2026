@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Dictee from "@/components/Dictee";
@@ -21,7 +22,17 @@ function exemple(job: Job): string {
   return `Arrivé sur place la machine ne refroidit plus, j'ai trouvé ${lib} HS, je l'avais dans le camion donc je l'ai changé, ${p?.ref ?? ""}. Recharge de fluide 1 kilo aussi. Essais ok, 1h20 sur place.`;
 }
 
-export default async function JobPage({ params }: { params: Promise<{ matricule: string; planif: string }> }) {
+type P = { params: Promise<{ matricule: string; planif: string }> };
+
+export default function JobPage(props: P) {
+  return (
+    <Suspense fallback={<main className="mx-auto max-w-xl px-4 py-6 text-muted">Chargement de la visite…</main>}>
+      <Visite {...props} />
+    </Suspense>
+  );
+}
+
+async function Visite({ params }: P) {
   const { matricule, planif } = await params;
   const found = findJob(planif);
   if (!found || found.tech.matricule !== matricule) notFound();

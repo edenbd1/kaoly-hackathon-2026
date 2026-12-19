@@ -30,7 +30,8 @@ function catInconnue(key: string, info?: Category) {
 export default function LeakCard({ leak, rank, info }: { leak: Leak; rank: number; info?: Category }) {
   const key = leak.category ?? "perte";
   const c = CAT[key] ?? catInconnue(key, info);
-  const [big, unit] = c.unit(leak);
+  // Un montant « stock » (annual_eur = 0, now_eur > 0) ne s'affiche jamais comme « 0 € / an ».
+  const [big, unit] = leak.annual_eur === 0 && leak.now_eur > 0 && !info?.one_shot && key !== "cash" ? [leak.now_eur, "en jeu aujourd'hui — un stock, pas par an"] as [number, string] : c.unit(leak);
   const [shown, setShown] = useState(8);
   const [open, setOpen] = useState<number | null>(null);
   const [drafts, setDrafts] = useState<Record<number, { loading?: boolean; text?: string; error?: string; model?: string; montants?: LigneMontant[] }>>({});

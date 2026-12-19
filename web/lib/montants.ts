@@ -50,6 +50,12 @@ export function montantsPour(kind: string, item: Record<string, unknown>): Ligne
     case "avoir":
       return [{ libelle: "Montant facturé à tort (avoir)", montant: eur, unite: "HT" }, { libelle: "Avoir TTC", montant: r2(eur * 1.2), unite: "TTC" }];
     case "relance_paiement":
+      if (item.du_ttc != null && item.encours_autorise != null)
+        return [
+          { libelle: `Total dû${item.factures_ouvertes ? ` (${item.factures_ouvertes} factures ouvertes)` : ""}`, montant: r2(num(item.du_ttc)), unite: "TTC" },
+          { libelle: "Encours autorisé", montant: r2(num(item.encours_autorise)), unite: "TTC" },
+          { libelle: "Dépassement de l'encours", montant: eur, unite: "TTC" },
+        ];
       return [{ libelle: `Total échu${item.nb_factures ? ` (${item.nb_factures} factures)` : ""}`, montant: eur, unite: "TTC" }];
     case "renouvellement":
       return [{ libelle: "Prix annuel du contrat actuel", montant: eur, unite: "HT" }];

@@ -15,6 +15,7 @@ LABEL = {"perte": "Argent déjà gagné qui fuit chaque année", "cash": "Tréso
          "croissance": "Revenus que Brévane 1.0 ne demande jamais", "risque": "Litiges créés par nos propres erreurs"}
 
 def main():
+    subprocess.run([sys.executable, str(HERE / "validate.py")], check=True)  # gate: model must match real invoices
     for m in ("leaks_billing.py", "leaks_ops.py"):
         subprocess.run([sys.executable, str(HERE / m)], check=True, stdout=subprocess.DEVNULL)
     leaks = json.loads((OUT / "billing.json").read_text()) + json.loads((OUT / "ops.json").read_text())

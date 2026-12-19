@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import PartagerWhatsApp from "./PartagerWhatsApp";
 
 type Resume = { ref: string; nom: string; ville: string; site: string; contrat: string | null };
 type Rep = {
@@ -171,9 +172,22 @@ export default function DemandeClient({ exemples }: { exemples: Resume[] }) {
               </dl>
             </div>
           )}
+          <PartagerWhatsApp label="M'envoyer ce récapitulatif" texte={recap(client, rep)} />
           <p className="text-xs text-muted">Tri par {rep.model} ; prix, délai et rendez-vous calculés à partir de votre contrat et de la grille 2026, pas par l&apos;IA.</p>
         </div>
       )}
     </section>
   );
+}
+
+function recap(c: Resume, r: Rep) {
+  return [
+    `Brévane Froid & Cuisine — demande de dépannage`,
+    `${c.nom} (${c.ville})`,
+    `${PRIO[r.tri.priorite] ?? r.tri.priorite} : ${r.tri.resume}`,
+    r.visite ? `${r.visite.texte} ${r.visite.statut}` : "",
+    `Délai : ${r.delai.titre}`,
+    `Ce que vous paierez : ${r.prix.titre}`,
+    r.tri.conseil_en_attendant ? `En attendant : ${r.tri.conseil_en_attendant}` : "",
+  ].filter(Boolean).join("\n");
 }

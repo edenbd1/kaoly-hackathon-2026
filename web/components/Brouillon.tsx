@@ -1,3 +1,4 @@
+import PartagerWhatsApp from "./PartagerWhatsApp";
 import type { LigneMontant } from "@/lib/montants";
 
 const f2 = (n: number) => new Intl.NumberFormat("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n);
@@ -20,6 +21,7 @@ export default function Brouillon({ texte, montants, modele }: { texte: string; 
         </table>
       )}
       <pre className="whitespace-pre-wrap font-sans text-sm leading-relaxed">{texte}</pre>
+      <PartagerWhatsApp label="Partager" texte={(montants?.length ? montants.map((m) => `${m.libelle} : ${f2(m.montant)} €${m.unite === "TVA" ? "" : ` ${m.unite}`}`).join("\n") + "\n\n" : "") + texte} />
       <p className="mt-2 text-xs text-muted">
         Brouillon — montants calculés par le moteur, texte rédigé par IA{modele ? ` (${modele})` : ""}, à valider par un humain.
       </p>

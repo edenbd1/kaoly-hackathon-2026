@@ -1,5 +1,7 @@
 import Link from "next/link";
 import LeakCard from "@/components/LeakCard";
+import ModeleIA from "@/components/ModeleIA";
+import { MODELS } from "@/lib/ai";
 import { getBrain } from "@/lib/data";
 import { dateFr, eur, keur } from "@/lib/format";
 
@@ -24,6 +26,7 @@ export default function Home() {
       <section className="grid gap-10 py-10 sm:py-14 lg:grid-cols-[1.2fr_1fr]">
         <div>
           <p className="text-sm uppercase tracking-wider text-muted">Lundi matin · pour la Présidente · exports du {dateFr(b.export_date)}</p>
+          <div className="mt-1"><ModeleIA chaine={MODELS} /></div>
           <h1 className="display mt-3 text-4xl font-semibold leading-[1.05] sm:text-6xl">
             Brévane ne manque pas de clients. Elle perd l&apos;argent qu&apos;elle gagne déjà.
           </h1>

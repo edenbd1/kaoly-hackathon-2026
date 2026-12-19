@@ -3,6 +3,8 @@ import { useState } from "react";
 import type { Leak, LeakItem } from "@/lib/types";
 import { eur, nb } from "@/lib/format";
 import { extraFields, itemFields } from "@/lib/fields";
+import { noterModele } from "@/lib/dernierModele";
+import AgentLundi from "./AgentLundi";
 
 const CAT: Record<string, { tag: string; color: string; unit: (l: Leak) => [number, string]; nowLabel: string }> = {
   perte: { tag: "Perte récurrente", color: "text-leak", unit: (l) => [l.annual_eur, "par an"], nowLabel: "récupérable tout de suite" },
@@ -26,6 +28,7 @@ export default function LeakCard({ leak, rank }: { leak: Leak; rank: number }) {
     try {
       const r = await fetch("/api/draft", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ leak_id: leak.id, item }) });
       const j = await r.json();
+      if (r.ok) noterModele(j.model);
       setDrafts((d) => ({ ...d, [i]: r.ok ? { text: j.draft, model: j.model } : { error: j.error || `Erreur ${r.status}` } }));
     } catch (e) {
       setDrafts((d) => ({ ...d, [i]: { error: (e as Error).message } }));
@@ -81,6 +84,8 @@ export default function LeakCard({ leak, rank }: { leak: Leak; rank: number }) {
         <summary className="cursor-pointer text-muted">Comment c&apos;est calculé ({nb(leak.count)} lignes concernées)</summary>
         <p className="mt-2 leading-relaxed text-muted">{leak.method}</p>
       </details>
+
+      <AgentLundi leak={leak} />
 
       {leak.items.length > 0 && (
         <div className="border-t rule">

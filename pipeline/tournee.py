@@ -11,16 +11,16 @@ CONSUMABLES = {"FLUID", "FILTR", "JOINT", "SONDE", "THERM", "CONTA", "CONDO"}
 GWP = {"R404A": 3922, "R134a": 1430, "R452A": 2140, "R449A": 1397, "R290": 3, "R744": 1}
 
 RULES = {
-    "": "Client hors contrat : facture le déplacement, la main-d'œuvre (par demi-heure, 1 h minimum) et les pièces.",
-    "Essentiel": "Client Essentiel : déplacement inclus — facture la main-d'œuvre et les pièces.",
-    "Confort": "Client Confort : ne facture ni déplacement ni main-d'œuvre, seulement les pièces.",
-    "Premium": "Client Premium : tout est inclus — ne facture rien.",
+    "": "Out-of-contract customer: bill the call-out fee, labour (per half-hour, 1 h minimum) and parts.",
+    "Essentiel": "Essentiel customer: call-out included — bill labour and parts.",
+    "Confort": "Confort customer: bill no call-out fee and no labour, parts only.",
+    "Premium": "Premium customer: everything is included — bill nothing.",
 }
 RULES_REVISITE = {
-    "": "Retour : le déplacement n'est jamais refacturé — facture la main-d'œuvre et les pièces.",
-    "Essentiel": "Retour client Essentiel : ne facture que les pièces.",
-    "Confort": "Retour client Confort : ne facture que les pièces.",
-    "Premium": "Retour client Premium : tout est inclus — ne facture rien.",
+    "": "Return visit: the call-out fee is never re-billed — bill labour and parts.",
+    "Essentiel": "Essentiel customer return visit: bill parts only.",
+    "Confort": "Confort customer return visit: bill parts only.",
+    "Premium": "Premium customer return visit: everything is included — bill nothing.",
 }
 
 
@@ -97,17 +97,17 @@ def main():
                           "fluide": e.fluide or None, "charge_kg": charge, "tco2": tco2,
                           "dernier_controle": None if pd.isna(last) else last.strftime("%Y-%m-%d"),
                           "controle_du": due,
-                          "controle_rappel": (f"Contrôle d'étanchéité obligatoire tous les {period} mois ({tco2} t CO2 éq.) — fais-le pendant la visite."
+                          "controle_rappel": (f"Mandatory leak check every {period} months ({tco2} t CO2e) — do it during the visit."
                                               if due else None)})
             m = WARRANTY_MONTHS.get(e.marque)
             if m and pd.notna(mes):
                 until = mes + pd.DateOffset(months=m)
                 if d <= until:
                     war = {"sous_garantie": True, "jusqu_au": until.strftime("%Y-%m-%d"), "fabricant": e.marque,
-                           "rappel": f"Sous garantie {e.marque} jusqu'au {until.strftime('%d/%m/%Y')} : garde l'ancienne pièce, réclamation sous 60 jours (hors consommables)."}
+                           "rappel": f"Under {e.marque} warranty until {until.strftime('%Y-%m-%d')}: keep the old part, claim within 60 days (consumables excluded)."}
         ctid, formule = contract_for(eq_ct, j.client_ref, d)
         rule = (RULES_REVISITE if j.type == "revisite" else RULES)[formule]
-        if j.type == "preventive": rule = "Visite préventive incluse dans le contrat — ne facture rien."
+        if j.type == "preventive": rule = "Preventive visit included in the contract — bill nothing."
         # likely parts
         scores = {}
         if j.piece_attendue: scores[j.piece_attendue] = 1e9
@@ -143,7 +143,7 @@ def main():
             alertes.append({"type": "tech_absent", "date": j.date_prevue, "creneau": j.creneau_prevu, "matricule": tech,
                             "nom": f"{techs[tech]['prenom']} {techs[tech]['nom']}", "statut_planning": st, "planif_id": j.planif_id,
                             "client": client["nom"], "priorite": j.priorite,
-                            "message": f"{techs[tech]['prenom']} {techs[tech]['nom']} est en {st} le {j.date_prevue} mais a une visite {j.priorite} planifiée ({client['nom']}, {j.creneau_prevu})."})
+                            "message": f"{techs[tech]['prenom']} {techs[tech]['nom']} is on {st} on {j.date_prevue} but has a {j.priorite} visit scheduled ({client['nom']}, {j.creneau_prevu})."})
 
     out = {"export_date": "2026-12-01", "genere_le": pd.Timestamp.now().strftime("%Y-%m-%d %H:%M"),
            "sources": ["interventions/interventions_planifiees.csv", "rh/planning_techniciens.csv", "rh/salaries.csv", "parc/parc_equipements.csv",

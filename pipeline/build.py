@@ -12,10 +12,10 @@ HERE = Path(__file__).parent; OUT = HERE / "out"; WEB = HERE.parent / "web" / "d
 CATEGORY = {"factures_oubliees": "perte", "renouvellements": "perte", "kit_van": "capacite", "garanties": "perte", "appels_eta": "capacite",
             "recouvrement": "cash", "fgas": "croissance", "contrats_a_vendre": "croissance", "facture_a_tort": "risque",
             "sous_facturation": "perte", "devis_lents": "croissance", "encours_depasse": "risque"}
-LABEL = {"perte": "Argent déjà gagné qui fuit chaque année", "cash": "Trésorerie bloquée (une fois)",
-         "croissance": "Potentiel de chiffre d'affaires que Brévane 1.0 ne demande jamais (CA, pas marge)",
-         "risque": "Litiges créés par nos propres erreurs",
-         "capacite": "Temps rendu aux équipes (valorisé au coût horaire — pas du cash tant qu'il n'est pas refacturé)"}
+LABEL = {"perte": "Money already earned that leaks every year", "cash": "Cash tied up (one-off)",
+         "croissance": "Revenue potential Brévane 1.0 never asks for (revenue, not margin)",
+         "risque": "Disputes created by our own mistakes",
+         "capacite": "Time given back to teams (valued at hourly cost — not cash until it is billed)"}
 ONE_SHOT = {"cash"}
 
 def write_meta():
@@ -35,7 +35,7 @@ def write_meta():
                 exact_idf=float(sites["IDF"]), exact_ly=float(sites["LY"])))
     w10 = re.search(r"within 10%: ([\d.]+)%", out)
     meta["validation"]["within10_pct"] = float(w10[1]) if w10 else None
-    meta["validation"]["definition"] = "facture réelle = montant recalculé (grille 2026 + contrat actif) à 1 % près"
+    meta["validation"]["definition"] = "actual invoice = recomputed amount (2026 rate card + active contract) within 1%"
     meta["validation"]["ecarts"] = json.loads((OUT / "ecarts.json").read_text())
     (WEB / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1))
 

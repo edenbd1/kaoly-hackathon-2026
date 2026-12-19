@@ -13,7 +13,7 @@ CONSUMABLES = {"FLUID", "FILTR", "JOINT", "SONDE", "THERM", "CONTA", "CONDO"}
 SITE = {"IDF": "Paris", "LY": "Lyon"}
 
 def r2(x): return round(float(x), 2)
-def fr(x): return f"{x:,.0f}".replace(",", "\u202f")
+def fr(x): return f"{x:,.0f}"
 def d(x): return "" if pd.isna(x) else pd.Timestamp(x).strftime("%Y-%m-%d")
 
 def invoices():
@@ -71,18 +71,18 @@ def main():
     by_site = lost.groupby("site").exp.sum()
     billable = v[(v.exp > 0) & (v.date < CUTOFF)].groupby("site").exp.sum()
     leaks.append(dict(
-        id="factures_oubliees", title="Interventions faites mais jamais facturées", owner="Assistante facturation (Paris) · Assistante d'exploitation (Lyon)",
+        id="factures_oubliees", title="Jobs done but never invoiced", owner="Billing assistant (Paris) · Operations assistant (Lyon)",
         annual_eur=r2(lost.exp.sum() / years), now_eur=r2(live.exp.sum()), count=int(len(un)),
-        said=dict(who="Présidente", quote="Je suis sûre qu'on facture tout ce qu'on fait. Les techniciens ont des bons, les bons partent en facturation."),
-        data_says=(f"{len(lost)} interventions facturables n'ont jamais reçu de facture ({fr(r2(by_site.get('IDF',0)))} € à Paris, "
-                   f"{fr(r2(by_site.get('LY',0)))} € à Lyon, soit {by_site.get('LY',0)/billable.get('LY',1):.0%} du facturable lyonnais). "
-                   f"{len(live)} sont encore facturables avant la coupure des 6 semaines. (Prudence : {len(u)} factures EBP sans n° de bon ont d'abord été rapprochées par client et date — {int(idx.sum())} interventions considérées comme facturées.)"),
-        method=("Pour chaque intervention Paris (interventions_idf.csv) et Lyon (interventions_lyon.csv), montant attendu recalculé avec la grille 2026 "
-                "(déplacement, main-d'œuvre à la demi-heure entamée, 1 h mini, pièces au prix catalogue) et la formule du contrat actif à la date "
-                "(parc_equipements.csv → contrats_maintenance.csv). Validé : sur les 34 863 interventions facturées, montant recalculé = montant facturé (médiane 1,00). "
-                "Rapproché des factures Sage/EBP par n° d'intervention / Réf. bon ; les factures EBP d'intervention sans Réf. bon sont rattachées de façon prudente (même client, facture 0 à 75 jours après la visite, montant quelconque, un pour un). Annualisé sur 24 mois."),
-        action_label="Générer la facture", draft_kind="facture",
-        items=[dict(label=f"{r.nom or r.client} — {r.type} du {d(r.date)}", eur=r2(r.exp), id=r.id, site=SITE[r.site], client=r.client,
+        said=dict(who="CEO", quote="I'm sure we bill everything we do. The technicians have work orders, the work orders go to billing."),
+        data_says=(f"{len(lost)} billable jobs never received an invoice (€{fr(r2(by_site.get('IDF',0)))} in Paris, "
+                   f"€{fr(r2(by_site.get('LY',0)))} in Lyon, i.e. {by_site.get('LY',0)/billable.get('LY',1):.0%} of Lyon's billable work). "
+                   f"{len(live)} can still be invoiced before the 6-week cutoff. (To be safe: {len(u)} EBP invoices with no work-order number were first matched by customer and date — {int(idx.sum())} jobs treated as invoiced.)"),
+        method=("For every Paris (interventions_idf.csv) and Lyon (interventions_lyon.csv) job, expected amount recomputed with the 2026 rate card "
+                "(call-out fee, labour per started half-hour, 1 h minimum, parts at catalogue price) and the contract plan active on that date "
+                "(parc_equipements.csv → contrats_maintenance.csv). Validated: on the 34,863 invoiced jobs, recomputed amount = invoiced amount (median 1.00). "
+                "Matched to Sage/EBP invoices by job number / work-order ref; EBP job invoices with no work-order ref are matched conservatively (same customer, invoice 0 to 75 days after the visit, any amount, one-to-one). Annualised over 24 months."),
+        action_label="Generate the invoice", draft_kind="facture",
+        items=[dict(label=f"{r.nom or r.client} — {r.type} on {d(r.date)}", eur=r2(r.exp), id=r.id, site=SITE[r.site], client=r.client,
                     formule=r.formule or "hors contrat", minutes=None if pd.isna(r.minutes) else int(r.minutes), pieces_eur=r2(r.parts_eur),
                     deadline=d(r.deadline), compte_rendu=r.obs, tech=r.tech) for r in live.head(40).itertuples()]))
 
@@ -90,14 +90,14 @@ def main():
     wb = v[v.billed & (v.exp == 0) & (v.ht > 0) & (v.formule != "") & v.type.isin(["depannage", "revisite"])].copy()
     wb = wb.sort_values("dt", ascending=False)
     leaks.append(dict(
-        id="facture_a_tort", title="Clients sous contrat facturés à tort (litiges)", owner="Comptable Lyon · Chargée de recouvrement",
+        id="facture_a_tort", title="Contract customers billed in error (disputes)", owner="Lyon accountant · Collections officer",
         annual_eur=r2(wb.ht.sum() / years), now_eur=r2(wb[~wb.paid].ht.sum()), count=int(len(wb)),
-        said=dict(who="Planificatrice Lyon", quote="Les contrats, c'est Paris qui les gère. Nous, on ne voit pas toujours. Du coup on facture parfois le déplacement à des clients Confort et ils râlent."),
-        data_says=(f"Jusqu'à {len(wb)} factures ({fr(wb.ht.sum())} € HT), dont {int((wb.equip != '').sum())} vérifiées machine par machine, émises à des clients dont le contrat actif couvrait l'intervention — "
-                   f"{int((wb.site=='LY').sum())} à Lyon, dont {int((wb.formule=='Premium').sum())} factures à {wb[wb.formule=='Premium'].client.nunique()} clients Premium qui ne devaient rien payer."),
-        method="Factures EBP/Sage rattachées à une intervention dont la formule active (contrats_maintenance.csv) rend le montant dû nul selon conditions_contrats_2026.md. Chaque facture = un litige potentiel et un risque de non-renouvellement.",
-        action_label="Préparer l'avoir + excuse", draft_kind="avoir",
-        items=[dict(label=f"{r.nom or r.client} — facture {r.num}", eur=r2(r.ht), facture=r.num, id=r.id, site=SITE[r.site], client=r.client,
+        said=dict(who="Lyon scheduler", quote="Contracts are managed by Paris. We don't always see them. So we sometimes bill the call-out fee to Confort customers and they complain."),
+        data_says=(f"Up to {len(wb)} invoices (€{fr(wb.ht.sum())} excl. VAT), {int((wb.equip != '').sum())} of them checked machine by machine, issued to customers whose active contract covered the job — "
+                   f"{int((wb.site=='LY').sum())} in Lyon, including {int((wb.formule=='Premium').sum())} invoices to {wb[wb.formule=='Premium'].client.nunique()} Premium customers who owed nothing."),
+        method="EBP/Sage invoices linked to a job whose active plan (contrats_maintenance.csv) makes the amount due zero under conditions_contrats_2026.md. Each invoice = a potential dispute and a non-renewal risk.",
+        action_label="Prepare credit note + apology", draft_kind="avoir",
+        items=[dict(label=f"{r.nom or r.client} — invoice {r.num}", eur=r2(r.ht), facture=r.num, id=r.id, site=SITE[r.site], client=r.client,
                     formule=r.formule, contrat=r.ct, date=d(r.date), payee=bool(r.paid)) for r in wb.head(40).itertuples()]))
 
     # 3 — manufacturer warranty credits never claimed
@@ -114,13 +114,13 @@ def main():
     rate = w.groupby("marque").claimed.mean()
     ly_noid = int(((v.site == "LY") & (v.equip == "") & (v.type == "depannage")).sum())
     leaks.append(dict(
-        id="garanties", title="Pièces sous garantie constructeur jamais réclamées", owner="Acheteuse pièces & garanties",
+        id="garanties", title="Parts under manufacturer warranty never claimed", owner="Parts & warranty buyer",
         annual_eur=r2(miss.credit.sum() / years), now_eur=r2(open_.credit.sum()), count=int(len(miss)),
-        said=dict(who="Acheteuse garanties", quote="J'ai l'impression qu'on en rate la moitié."),
-        data_says=(f"Pire : {len(miss)} pièces sur {len(w)} éligibles jamais réclamées ({1-w.claimed.mean():.0%}). Taux de réclamation Polarys (portail 5 min) {rate.get('Polarys',0):.0%} "
-                   f"vs {w[w.marque.isin(['Glacéo','Vulcane','Kalda'])].claimed.mean():.0%} pour les marques à formulaire PDF (Glacéo, Vulcane, Kalda). Et {ly_noid} dépannages lyonnais n'ont même pas d'ID équipement : garantie invérifiable."),
-        method="Pièces posées (pieces_utilisees.csv + références lues dans les comptes rendus) sur un équipement dont la date de mise en service (parc_equipements.csv) + durée garantie fabricant (garanties_fabricants.md) couvre la date d'intervention, hors consommables. Crédit = prix d'achat + forfait MO 65 €. Rapproché de garanties_constructeur.csv.",
-        action_label="Rédiger la demande de garantie", draft_kind="garantie",
+        said=dict(who="Warranty buyer", quote="I feel like we miss half of them."),
+        data_says=(f"Worse: {len(miss)} of {len(w)} eligible parts never claimed ({1-w.claimed.mean():.0%}). Claim rate for Polarys (5-min portal) {rate.get('Polarys',0):.0%} "
+                   f"vs {w[w.marque.isin(['Glacéo','Vulcane','Kalda'])].claimed.mean():.0%} for PDF-form brands (Glacéo, Vulcane, Kalda). And {ly_noid} Lyon repair calls don't even have an equipment ID: warranty can't be checked."),
+        method="Parts fitted (pieces_utilisees.csv + refs read from job reports) on equipment whose commissioning date (parc_equipements.csv) + manufacturer warranty period (garanties_fabricants.md) covers the job date, excluding consumables. Credit = purchase price + €65 labour flat fee. Matched against garanties_constructeur.csv.",
+        action_label="Draft the warranty claim", draft_kind="garantie",
         items=[dict(label=f"{r.ref} — {r.marque} {r.modele} ({r.nom or r.client})", eur=r2(r.credit), ref=r.ref, fabricant=r.marque, modele=r.modele,
                     numero_serie=r.numero_serie, mise_en_service=d(r.mes), intervention=r.id, date_remplacement=d(r.date), limite=d(r.limite),
                     prix_achat=r2(r.achat)) for r in open_.head(40).itertuples()] +
@@ -164,16 +164,16 @@ def main():
     up = up[~up.sent]
     last12 = lostc[lostc.d1 >= EXPORT - pd.Timedelta(days=365)]
     leaks.append(dict(
-        id="renouvellements", title="Contrats perdus faute de proposition de renouvellement", owner="Gestionnaire des contrats",
-        montant_prefixe="jusqu'à",
-        note=f"{taux_sans} % des échéances sans proposition à temps sont perdues, contre {taux_temps} % quand elle part à temps.",
+        id="renouvellements", title="Contracts lost for lack of a renewal proposal", owner="Contracts manager",
+        montant_prefixe="up to",
+        note=f"{taux_sans}% of renewals without a timely proposal are lost, vs {taux_temps}% when it goes out on time.",
         annual_eur=r2(last12.prix.sum()), now_eur=r2(up.prix.sum()), count=int(len(lostc)),
-        said=dict(who="Comité de direction, 17/09/2026", quote="Trois clients Confort ont menacé de ne pas renouveler."),
-        data_says=(f"Ce ne sont pas 3 clients : {len(lostc)} contrats à renouvellement exprès sont tombés depuis 2024 sans proposition envoyée à temps "
-                   f"({int((lostc.cause=='jamais envoyée').sum())} jamais envoyée), {fr(lostc.prix.sum())} € de cotisations annuelles perdues (rythme actuel : {fr(last12.prix.sum())} € perdus sur les 12 derniers mois). "
-                   f"{len(up)} autres arrivent à échéance d'ici 90 jours sans proposition."),
-        method="contrats_maintenance.csv (reconduction = expresse, statut échu non renouvelé) rapproché des courriels « Renouvellement de votre contrat CT-… » de contrats@ (courriels.jsonl) dans les 5 mois précédant l'échéance. Règle : proposition au moins 1 mois avant (conditions_contrats_2026.md).",
-        action_label="Envoyer la proposition", draft_kind="renouvellement",
+        said=dict(who="Management committee, 2026-09-17", quote="Three Confort customers threatened not to renew."),
+        data_says=(f"It's not 3 customers: {len(lostc)} express-renewal contracts have lapsed since 2024 without a proposal sent in time "
+                   f"({int((lostc.cause=='jamais envoyée').sum())} never sent), €{fr(lostc.prix.sum())} of annual fees lost (current pace: €{fr(last12.prix.sum())} lost over the last 12 months). "
+                   f"{len(up)} more expire within 90 days with no proposal."),
+        method="contrats_maintenance.csv (reconduction = expresse, status expired not renewed) matched to \"Renouvellement de votre contrat CT-…\" emails from contrats@ (courriels.jsonl) in the 5 months before the renewal date. Rule: proposal at least 1 month before (conditions_contrats_2026.md).",
+        action_label="Send the proposal", draft_kind="renouvellement",
         items=[dict(label=f"{nm.get(c.client_ref, c.client_ref)} — {c.formule} {c.contrat_id}", eur=r2(c.prix), contrat=c.contrat_id, client=c.client_ref,
                     formule=c.formule, nb_equipements=int(c.nb_equipements), echeance=d(c.echeance), envoyer_avant=d(c.envoyer_avant))
                for c in up.head(40).itertuples()]))

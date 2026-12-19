@@ -44,7 +44,7 @@ def main():
             for job in jobs:
                 p = plan.loc[job["planif_id"]]; alertes = []
                 local = "stock_gennevilliers" if p.agence == "Gennevilliers" else "stock_venissieux"
-                mag = "magasin Gennevilliers" if p.agence == "Gennevilliers" else "magasin Vénissieux"
+                mag = "Gennevilliers warehouse" if p.agence == "Gennevilliers" else "Vénissieux warehouse"
                 # 1. return visit already done
                 if p.type == "revisite" and p.intervention_origine:
                     done = revisits[(revisits.origine == p.intervention_origine) & (revisits.resultat == "resolu")]
@@ -55,28 +55,28 @@ def main():
                                             & revisits.obs.str.contains(p.piece_attendue, regex=False)]
                     if len(done):
                         d = done.iloc[0]
-                        alertes.append(dict(niveau="rouge", texte=f"Retour déjà fait le {d.date:%d/%m} ({d.id}, résolu{', pièce ' + p.piece_attendue + ' posée' if p.piece_attendue and p.piece_attendue in str(d.obs) else ''}). Appelle le bureau avant de partir : ce déplacement est sans doute inutile."))
+                        alertes.append(dict(niveau="rouge", texte=f"Return visit already done on {d.date:%Y-%m-%d} ({d.id}, resolved{', part ' + p.piece_attendue + ' fitted' if p.piece_attendue and p.piece_attendue in str(d.obs) else ''}). Call the office before leaving: this trip is probably unnecessary."))
                         stats["retours_inutiles"] += 1
                         stats["retours_inutiles_lyon_probable" if p.intervention_origine.startswith("LY") else "retours_inutiles_paris_certain"] += 1
                 # 2. awaited part already in local stock
                 if p.statut == "en_attente_piece" and p.piece_attendue in sm.index and int(sm.loc[p.piece_attendue, local] or 0) > 0:
-                    alertes.append(dict(niveau="orange", texte=f"Pièce {p.piece_attendue} attendue… mais {sm.loc[p.piece_attendue, local]} en stock au {mag}. Passe la prendre, le client attend pour rien."))
+                    alertes.append(dict(niveau="orange", texte=f"Part {p.piece_attendue} awaited… but {sm.loc[p.piece_attendue, local]} in stock at the {mag}. Pick it up, the customer is waiting for nothing."))
                     stats["piece_deja_en_stock"] += 1
                 # 3. other machines at this customer due for a leak check
                 others = parc[(parc.client_ref == p.client_ref) & (parc.equipement_id != p.equipement_id) & parc.due]
-                autres = [dict(id=r.equipement_id, type=r.type, raison=f"contrôle F-gas en retard ({r.fluide}, {r.t:.0f} t CO2e)") for r in others.head(5).itertuples()]
+                autres = [dict(id=r.equipement_id, type=r.type, raison=f"F-gas check overdue ({r.fluide}, {r.t:.0f} t CO2e)") for r in others.head(5).itertuples()]
                 if autres:
-                    alertes.append(dict(niveau="orange", texte=f"{len(others)} autre(s) machine(s) chez ce client doivent passer le contrôle d'étanchéité. Propose-le sur place."))
+                    alertes.append(dict(niveau="orange", texte=f"{len(others)} other machine(s) at this customer are due for a leak check. Offer it on site."))
                     stats["autres_machines"] += 1
                 # 4. money & contract context
                 imp = float(od.loc[p.client_ref, "sum"]) if p.client_ref in od.index else 0.0
                 if imp > 0:
-                    alertes.append(dict(niveau="info", texte=f"Client avec {od.loc[p.client_ref, 'count']} facture(s) impayée(s) échue(s) ({imp:,.0f} € TTC). Le bureau est prévenu — reste courtois, ne parle pas d'argent.".replace(",", " ")))
+                    alertes.append(dict(niveau="info", texte=f"Customer with {od.loc[p.client_ref, 'count']} overdue unpaid invoice(s) (€{imp:,.0f} incl. VAT). The office has been told — stay courteous, don't talk about money."))
                     stats["interventions_client_impaye"] += 1
                 echu = p.client_ref in expired.index and p.client_ref not in active_clients
                 if echu:
                     e = expired.loc[p.client_ref]
-                    alertes.append(dict(niveau="info", texte=f"Son contrat {e.formule} ({e.contrat_id}) a expiré le {e.d1:%d/%m/%Y} sans renouvellement. Propose de le reprendre."))
+                    alertes.append(dict(niveau="info", texte=f"Their {e.formule} contract ({e.contrat_id}) expired on {e.d1:%Y-%m-%d} without renewal. Offer to renew it."))
                     stats["contrats_echus"] += 1
                 # 5. parts to load
                 a_charger = []

@@ -24,8 +24,8 @@ def band_mid(s):
 
 
 def fr(n):
-    """French thousands separator (narrow no-break space)."""
-    return f"{int(round(n)):,}".replace(",", "\u202f")
+    """English thousands separator."""
+    return f"{int(round(n)):,}"
 
 
 def r0(x):
@@ -106,17 +106,17 @@ def leak_fgas(parc, ct, v, cl):
     ly = parc[(parc.agence == "Vénissieux") & parc.fluide.isin(GWP)]
     ly_missing = (ly.charge_kg == "").mean()
     return {
-        "id": "fgas", "title": "Contrôles d'étanchéité F-gas : obligation légale non vendue / non tenue",
-        "owner": "Responsable QHSE & commerciaux",
+        "id": "fgas", "title": "F-gas leak checks: legal obligation not sold / not met",
+        "owner": "QHSE manager & sales reps",
         "annual_eur": r0(annual), "now_eur": r0(now), "count": int(len(od_h) + len(od_s)),
-        "said": {"who": "Responsable QHSE", "quote": "Les clients hors contrat qui ont une grosse chambre froide au R404A sont obligés de faire un contrôle par an. On ne leur propose jamais."},
-        "data_says": (f"{fr(len(hors))} machines hors contrat sont soumises (≥ 5 t CO2e) dont {fr(len(od_h))} en retard de contrôle "
-                      f"({fr(r0(now))} € de forfaits à proposer maintenant), et {fr(len(od_s))} machines sous contrat sont en retard alors que c'est nous qui le devons "
-                      f"(risque DREAL). À Lyon, {ly_missing:.0%} des charges manquent : imputées par modèle."),
-        "method": ("tCO2e = charge_kg × PRG (memo_fluides_frigorigenes_2026) ; seuil 5 t → 12 mois, 50 t → 6 mois. Dernier contrôle = max(parc_equipements.dernier_controle_etancheite, "
-                   "dernière visite controle_etancheite terminée dans interventions_idf/lyon). Charges Lyon manquantes imputées par la médiane du même modèle. "
-                   "Contrat = contrat_id actif au 01/12/2026 (contrats_maintenance). Forfait grille_tarifaire_2026 : 145 € IDF / 135 € Lyon ; annuel = forfait × fréquence."),
-        "action_label": "Proposer le contrôle obligatoire aux clients hors contrat",
+        "said": {"who": "QHSE manager", "quote": "Out-of-contract customers who have a large R404A cold room are required to have an inspection once a year. We never offer it to them."},
+        "data_says": (f"{fr(len(hors))} out-of-contract machines are subject to checks (≥ 5 t CO2e), {fr(len(od_h))} of them overdue "
+                      f"(€{fr(r0(now))} in flat fees to offer now), and {fr(len(od_s))} machines under contract are overdue even though we owe the check "
+                      f"(DREAL risk). In Lyon, {ly_missing:.0%} of charges are missing: imputed by model."),
+        "method": ("tCO2e = charge_kg × GWP (memo_fluides_frigorigenes_2026); threshold 5 t → 12 months, 50 t → 6 months. Last check = max(parc_equipements.dernier_controle_etancheite, "
+                   "last completed controle_etancheite visit in interventions_idf/lyon). Missing Lyon charges imputed with the median of the same model. "
+                   "Contract = contrat_id active at 2026-12-01 (contrats_maintenance). Flat fee from grille_tarifaire_2026: €145 Paris / €135 Lyon; annual = fee × frequency."),
+        "action_label": "Offer the mandatory check to out-of-contract customers",
         "draft_kind": "proposition_controle_fgas",
         "items": items,
         "extra": {"soumises_hors_contrat": int(len(hors)), "en_retard_hors_contrat": int(len(od_h)),
@@ -177,19 +177,19 @@ def leak_kit(v, sal, cat):
               "idf": int(r.idf), "lyon": int(r.ly), "prix_achat": round(r.achat, 2), "dans_kit_2019": bool(r.in_kit),
               "retenu_kit_2027": ref in chosen} for ref, r in refs.sort_values("n", ascending=False).head(40).iterrows()]
     return {
-        "id": "kit_van", "title": "Revisites « pièce pas dans le camion » : le kit 2019 ne correspond plus aux pannes",
-        "owner": "Directeur des opérations & magasin",
+        "id": "kit_van", "title": "\"Part not in the van\" repeat visits: the 2019 kit no longer matches the breakdowns",
+        "owner": "Operations director & warehouse",
         "annual_eur": r0(annual), "now_eur": r0(dead.val.sum()), "count": int(n_year),
-        "said": {"who": "Directeur des opérations", "quote": "Notre taux de résolution au premier passage, je dirais 80 %, peut-être un peu moins l'été."},
-        "data_says": (f"Résolution au 1er passage réelle : {ftf['IDF']:.0%} à Paris, {ftf['LY']:.0%} à Lyon (pas 80 %, ni « 9 sur 10 »). "
-                      f"{fr(n_year)} pannes sur 12 mois finissent en « pièce à commander », dont {not_in_kit_share:.0%} sur des pièces absentes du kit 2019 ; "
-                      f"revisites/pannes = {ratio['IDF']:.0%} Paris vs {ratio['LY']:.0%} Lyon (Lyon n'a pas « deux fois moins de revisites »). "
-                      f"Ces revisites coûtent {fr(r0(annual))} € de temps technicien par an ; le kit 2027 proposé ({fr(r0(sel.cost_all_vans.sum()))} €, sous le plafond de 10 k€) en évite {int(avoided)} (≈ {fr(r0(avoided * cost_one))} €/an de temps rendu)."),
-        "method": (f"Pannes terminées avec resultat=piece_a_commander (interventions_idf + interventions_lyon), 12 derniers mois ; réf. extraite du compte rendu. "
-                   f"Coût d'une revisite = (trajet moyen {trav:.0f} min + {onsite:.0f} min sur site, revisites réelles) × {hourly:.0f} €/h chargé "
-                   f"(médiane des tranches rh/salaries techniciens / 1607 h) = {cost_one:.0f} €. Kit 2027 : pièces hors kit 2019 (stock_vehicules.quantite_cible_kit) "
-                   f"choisies par revisites évitées / € jusqu'au plafond de 10 k€ (1 unité × {nvans} camions, prix catalogue_pieces), sans accord du mandataire. now_eur = valeur d'achat du stock kit 2019 dormant (aucune sortie camion en 12 mois) à rapatrier au magasin."),
-        "action_label": "Générer le kit camion 2027 (< 10 k€)",
+        "said": {"who": "Operations director", "quote": "Our first-visit resolution rate, I'd say 80%, maybe a little less in summer."},
+        "data_says": (f"Actual first-visit resolution: {ftf['IDF']:.0%} in Paris, {ftf['LY']:.0%} in Lyon (not 80%, nor \"9 out of 10\"). "
+                      f"{fr(n_year)} breakdowns over 12 months end as \"part to order\", {not_in_kit_share:.0%} of them for parts missing from the 2019 kit; "
+                      f"repeat visits/breakdowns = {ratio['IDF']:.0%} Paris vs {ratio['LY']:.0%} Lyon (Lyon does not have \"half as many repeat visits\"). "
+                      f"These repeat visits cost €{fr(r0(annual))} of technician time per year; the proposed 2027 kit (€{fr(r0(sel.cost_all_vans.sum()))}, under the €10k cap) avoids {int(avoided)} of them (≈ €{fr(r0(avoided * cost_one))}/yr of time given back)."),
+        "method": (f"Breakdowns closed with resultat=piece_a_commander (interventions_idf + interventions_lyon), last 12 months; ref extracted from the job report. "
+                   f"Cost of a repeat visit = (average travel {trav:.0f} min + {onsite:.0f} min on site, actual repeat visits) × €{hourly:.0f}/h loaded "
+                   f"(median of technician salary bands in rh/salaries / 1,607 h) = €{cost_one:.0f}. 2027 kit: parts outside the 2019 kit (stock_vehicules.quantite_cible_kit) "
+                   f"ranked by repeat visits avoided per € up to the €10k cap (1 unit × {nvans} vans, catalogue_pieces prices), without the administrator's approval. now_eur = purchase value of dormant 2019 kit stock (no van usage in 12 months) to bring back to the warehouse."),
+        "action_label": "Generate the 2027 van kit (< €10k)",
         "draft_kind": "kit_van",
         "items": items,
         "extra": {"ftf_idf_pct": round(ftf["IDF"] * 100, 1), "ftf_lyon_pct": round(ftf["LY"] * 100, 1),
@@ -240,16 +240,16 @@ def leak_receivables(cl):
     bucket_eur = od.groupby(pd.cut(od.retard, [0, 30, 60, 90, 10000], labels=["0-30", "31-60", "61-90", "90+"]), observed=False).ttc.sum()
     chains = od[od.chaine != ""]
     return {
-        "id": "recouvrement", "title": "Factures échues non encaissées : les petites ne sont jamais relancées",
-        "owner": "Chargée de recouvrement & DAF",
+        "id": "recouvrement", "title": "Overdue invoices not collected: small ones are never chased",
+        "owner": "Collections officer & CFO",
         "annual_eur": r0(cash45), "now_eur": r0(od.ttc.sum()), "count": int(len(od)),
-        "said": {"who": "Chargée de recouvrement", "quote": "Je relance d'abord les gros montants. Les petites factures, je n'y arrive jamais."},
-        "data_says": (f"{fr(len(od))} factures échues impayées au 01/12/2026 = {fr(r0(od.ttc.sum()))} € TTC ; {fr(len(small))} d'entre elles (< 500 €) "
-                      f"n'ont jamais reçu une seule relance ({fr(r0(small.ttc.sum()))} €). DSO réel {dso:.0f} jours (le DAF dit « autour de 50 »)."),
-        "method": ("factures_idf_sage + factures_lyon_ebp (nombres/dates FR), émises ≤ 01/12/2026, sans date de règlement (ou réglées après) et échéance dépassée. "
-                   "DSO = encours TTC ouvert / CA TTC facturé des 12 derniers mois × 365. annual_eur = trésorerie libérée (one-shot) en ramenant le DSO à 45 jours contractuels. "
-                   "Priorité = montant × (1 + retard/90) × (1 + part jamais relancée), regroupé par enseigne (clients_idf_sellsy.enseigne_groupe)."),
-        "action_label": "Lancer les relances automatiques (petites factures d'abord)",
+        "said": {"who": "Collections officer", "quote": "I follow up on the large amounts first. The small invoices, I never get to them."},
+        "data_says": (f"{fr(len(od))} overdue unpaid invoices at 2026-12-01 = €{fr(r0(od.ttc.sum()))} incl. VAT; {fr(len(small))} of them (< €500) "
+                      f"never received a single reminder (€{fr(r0(small.ttc.sum()))}). Actual DSO {dso:.0f} days (the CFO says \"around 50\")."),
+        "method": ("factures_idf_sage + factures_lyon_ebp (French numbers/dates), issued ≤ 2026-12-01, with no payment date (or paid later) and past due date. "
+                   "DSO = open receivables incl. VAT / revenue incl. VAT invoiced over the last 12 months × 365. annual_eur = cash freed (one-off) by bringing DSO back to the contractual 45 days. "
+                   "Priority = amount × (1 + days late/90) × (1 + share never chased), grouped by chain (clients_idf_sellsy.enseigne_groupe)."),
+        "action_label": "Start automatic reminders (small invoices first)",
         "draft_kind": "relance_paiement",
         "items": items,
         "extra": {"dso_jours": round(dso, 1), "delai_paiement_median_j": int(days_pay.median()),
@@ -290,17 +290,17 @@ def leak_contracts(v, ct, parc, cl):
     df = df.sort_values(["pannes_12m", "paye_depannages_12m"], ascending=False)
     win = df[df.gagnant_client]
     return {
-        "id": "contrats_a_vendre", "title": "Clients sans contrat qui tombent en panne sans cesse : les meilleurs prospects, invisibles",
-        "owner": "Commerciaux terrain",
+        "id": "contrats_a_vendre", "title": "Customers without a contract who keep breaking down: the best prospects, invisible",
+        "owner": "Field sales reps",
         "annual_eur": r0(win.eur.sum()), "now_eur": r0(df.head(40).eur.sum()), "count": int(len(df)),
-        "said": {"who": "Commercial terrain", "quote": "Je ne sais pas quels clients ont trois pannes par an sans contrat. Ce sont mes meilleurs prospects et je ne les vois pas."},
-        "data_says": (f"{fr(len(df))} clients sans contrat actif ont eu ≥ 3 pannes sur 12 mois (Paris {int((df.site=='IDF').sum())}, Lyon {int((df.site=='LY').sum())}) ; "
-                      f"{fr(len(win))} clients à qui un contrat Confort ferait économiser : revenu récurrent sécurisé, pas du chiffre d'affaires en plus."),
-        "montant_unite": "revenu récurrent sécurisé / an", "note": f"{fr(len(win))} clients à qui un contrat Confort ferait économiser.",
-        "method": ("Pannes (type depannage, non annulées) des 12 derniers mois, clients sans contrat actif au 01/12/2026 (contrats_maintenance). "
-                   "Prix Confort = 890 € + 110 €/équipement (conditions_contrats_2026), équipements = parc_equipements du client. "
-                   "Déjà payé = factures nature intervention/réparation HT des 12 derniers mois (Sage + EBP). annual_eur = CA récurrent prépayé (facturé à la signature) des clients pour qui le Confort coûte moins que leurs dépannages ; il se substitue en partie à la facturation à l'acte."),
-        "action_label": "Envoyer la proposition de contrat Confort",
+        "said": {"who": "Field sales rep", "quote": "I don't know which customers have three breakdowns a year without a contract. Those are my best prospects and I don't see them."},
+        "data_says": (f"{fr(len(df))} customers with no active contract had ≥ 3 breakdowns in 12 months (Paris {int((df.site=='IDF').sum())}, Lyon {int((df.site=='LY').sum())}); "
+                      f"{fr(len(win))} customers would save money with a Confort contract: secured recurring revenue, not extra revenue."),
+        "montant_unite": "secured recurring revenue / yr", "note": f"{fr(len(win))} customers would save money with a Confort contract.",
+        "method": ("Breakdowns (type depannage, not cancelled) over the last 12 months, customers with no active contract at 2026-12-01 (contrats_maintenance). "
+                   "Confort price = €890 + €110/unit (conditions_contrats_2026), units = the customer's parc_equipements. "
+                   "Already paid = job/repair invoices excl. VAT over the last 12 months (Sage + EBP). annual_eur = prepaid recurring revenue (billed at signature) from customers for whom Confort costs less than their repair calls; it partly replaces pay-per-job billing."),
+        "action_label": "Send the Confort contract proposal",
         "draft_kind": "proposition_contrat",
         "items": df.head(40).to_dict("records"),
         "extra": {"prospects": int(len(df)), "gagnants_client": int(len(win)),
@@ -331,20 +331,20 @@ def leak_calls(sal):
     fte = hours / HOURS_YEAR
     by_q = sav.groupby("file").miss.mean()
     hourly = sav.groupby(sav.dt.dt.hour).miss.mean()
-    items = [{"label": f"{q} — appels manqués", "eur": 0, "taux_manque_pct": round(x * 100, 1)} for q, x in by_q.items()]
-    items += [{"label": f"Lundi 8h-10h — {q}", "eur": 0, "taux_manque_pct": round(x * 100, 1)} for q, x in mon.groupby("file").miss.mean().items()]
+    items = [{"label": f"{q} — missed calls", "eur": 0, "taux_manque_pct": round(x * 100, 1)} for q, x in by_q.items()]
+    items += [{"label": f"Monday 8-10 a.m. — {q}", "eur": 0, "taux_manque_pct": round(x * 100, 1)} for q, x in mon.groupby("file").miss.mean().items()]
     return {
-        "id": "appels_eta", "title": "« Quand passe le technicien ? » : le standard noyé par des appels qu'un SMS éviterait",
-        "owner": "Responsable service client",
+        "id": "appels_eta", "title": "\"When is the technician coming?\": the switchboard swamped by calls an SMS would prevent",
+        "owner": "Customer service manager",
         "annual_eur": r0(eur), "now_eur": r0(eur / 12), "count": int((last.motif == "suivi_intervention").sum()),
-        "said": {"who": "Responsable service client", "quote": "Le lundi entre 8 h et 10 h, on perd un appel sur trois. […] La moitié des appels, c'est pour savoir quand passe le technicien."},
-        "data_says": (f"Lundi 8h-10h : {mon.miss.mean():.0%} d'appels SAV perdus (contre {sav.miss.mean():.0%} en moyenne) ; « suivi d'intervention » = "
-                      f"{eta_share:.0%} des appels dont le motif est saisi (pas la moitié), et {1 - (last.motif != '').mean():.0%} des motifs ne sont pas saisis. "
-                      f"Un SMS d'heure d'arrivée libère ≈ {fr(hours)} h/an, soit {fte:.1f} ETP, sans embauche."),
-        "method": ("appels_aircall.csv, 12 derniers mois. Taux de perte = decroche=non sur les files SAV. Heures absorbables = durée des appels SAV décrochés motif=suivi_intervention, "
-                   "extrapolée aux appels sans motif au prorata (le motif n'est saisi que sur ~70 % des appels). Coût = heures × médiane tranche rh/salaries « Chargé(e) de clientèle SAV » / 1607 h. "
-                   "N'inclut pas les rappels au planificateur (3 min chacun selon l'entretien)."),
-        "action_label": "Activer le SMS « votre technicien arrive à … »",
+        "said": {"who": "Customer service manager", "quote": "On Mondays between 8 a.m. and 10 a.m., we lose one call out of three. […] Half of the calls are to find out when the technician is coming."},
+        "data_says": (f"Monday 8-10 a.m.: {mon.miss.mean():.0%} of service calls lost (vs {sav.miss.mean():.0%} on average); \"job follow-up\" = "
+                      f"{eta_share:.0%} of calls with a logged reason (not half), and {1 - (last.motif != '').mean():.0%} of reasons are not logged. "
+                      f"An arrival-time SMS frees ≈ {fr(hours)} h/yr, i.e. {fte:.1f} FTE, without hiring."),
+        "method": ("appels_aircall.csv, last 12 months. Loss rate = decroche=non on service queues. Absorbable hours = duration of answered service calls with motif=suivi_intervention, "
+                   "extrapolated pro rata to calls with no reason (the reason is only logged on ~70% of calls). Cost = hours × median rh/salaries band for \"Chargé(e) de clientèle SAV\" / 1,607 h. "
+                   "Excludes call-backs to the scheduler (3 min each per the interview)."),
+        "action_label": "Turn on the \"your technician arrives at …\" SMS",
         "draft_kind": "autre",
         "items": items,
         "extra": {"taux_manque_sav_pct": round(sav.miss.mean() * 100, 1), "taux_manque_lundi_8_10_pct": round(mon.miss.mean() * 100, 1),

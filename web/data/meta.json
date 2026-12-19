@@ -313,5 +313,97 @@
   "top5_pct": 71.8,
   "baseline_top3_pct": 15.2,
   "method": "Appris sur l'historique avant le 01/09/2026 : mots du symptôme décrit par le client → famille de pièce, puis pièces de cette famille pour la marque + type de machine, renforcées par l'historique du modèle et de la machine. Testé sur les dépannages du 01/09 au 30/11/2026 (non vus) : la pièce réellement posée ou commandée est-elle dans le top 3 / top 5 ? Référence : les 3 pièces les plus utilisées toutes machines confondues (logique « kit standard »)."
+ },
+ "reconciliation": {
+  "clients_doublons_paris": 106,
+  "clients_doublons_paris_siret": 53,
+  "clients_lyon_recrees_dans_sellsy": 37,
+  "dont_contrat_cote_lyon": 11,
+  "exemples_doublons": [
+   {
+    "paris": "CLI-30064",
+    "lyon": "411LY1204",
+    "nom_paris": "La des Halles Bis 28",
+    "nom_lyon": "La des Halles Bis 28",
+    "siret": "63850934386081",
+    "cree_dans_sellsy": "2020-06-07"
+   },
+   {
+    "paris": "CLI-30065",
+    "lyon": "411LY1650",
+    "nom_paris": "Le Crêpes & Co Nord 64",
+    "nom_lyon": "Le Crêpes & Co Nord 64",
+    "siret": "93686254078456",
+    "cree_dans_sellsy": "2019-11-06"
+   },
+   {
+    "paris": "CLI-30066",
+    "lyon": "411LY2306",
+    "nom_paris": "Pâtisserie du Quartier II 20",
+    "nom_lyon": "PÂTISSERIE DU QUARTIER II 20",
+    "siret": "83902498208912",
+    "cree_dans_sellsy": "2026-10-06"
+   },
+   {
+    "paris": "CLI-30067",
+    "lyon": "411LY1616",
+    "nom_paris": "Brasserie des Sports Centre 15",
+    "nom_lyon": "Brasserie des Sports Centre 15",
+    "siret": "11917118357431",
+    "cree_dans_sellsy": "2024-07-21"
+   },
+   {
+    "paris": "CLI-30069",
+    "lyon": "411LY0998",
+    "nom_paris": "Marché Coop Vert Bis 7",
+    "nom_lyon": "MARCHÉ COOP VERT BIS 7",
+    "siret": "53121395050959",
+    "cree_dans_sellsy": "2020-05-25"
+   },
+   {
+    "paris": "CLI-30071",
+    "lyon": "411LY0202",
+    "nom_paris": "Le Comptoir Lyonnais LYON 2e 6",
+    "nom_lyon": "LE COMPTOIR LYONNAIS LYON-2E 6",
+    "siret": "39600175536003",
+    "cree_dans_sellsy": "2021-05-02"
+   },
+   {
+    "paris": "CLI-30072",
+    "lyon": "411LY0760",
+    "nom_paris": "Hôtel Le Victoria II 42",
+    "nom_lyon": "Hôtel Le Victoria II 42",
+    "siret": "21056997296001",
+    "cree_dans_sellsy": "2024-03-09"
+   },
+   {
+    "paris": "CLI-30075",
+    "lyon": "411LY2340",
+    "nom_paris": "Supérette Fraîcheur Nord 99",
+    "nom_lyon": "SUPÉRETTE FRAÎCHEUR NORD 99",
+    "siret": "46293553254337",
+    "cree_dans_sellsy": "2023-07-22"
+   }
+  ],
+  "initiales_ambigues": [
+   {
+    "initiales": "DDE",
+    "techniciens": [
+     "David Deschamps (E094, Technicien frigoriste)",
+     "Dylan Deschamps (E101, Technicien frigoriste)"
+    ]
+   },
+   {
+    "initiales": "LMA",
+    "techniciens": [
+     "Lucas Maillard (E092, Technicien frigoriste)",
+     "Laurent Maillard (E097, Technicien cuisine professionnelle)"
+    ]
+   }
+  ],
+  "bons_lyon_ambigus": 2874,
+  "bons_lyon_total": 12942,
+  "bons_resolus": 1632,
+  "methode": "SIRET normalisé (espaces retirés) entre Sellsy et EBP ; initiales ambiguës levées par le planning RH (seul des deux au travail ce jour-là), puis par le métier (technicien cuisine vs frigoriste) d'après le matériel et la panne décrits sur le bon."
  }
 }

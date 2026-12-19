@@ -11,6 +11,8 @@ type Rep = {
   visite: { texte: string; statut: string } | null;
   offre: { pannes: number; paye: number; nb: number; formules: { formule: string; prix: number; inclus: string }[] } | null;
   ticket: Record<string, string>;
+  pieces_a_charger?: { ref: string; libelle: string; stock: number | null; magasin: string }[];
+  pieces_legende?: string | null;
   model: string;
 };
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -137,6 +139,21 @@ export default function DemandeClient({ exemples }: { exemples: Resume[] }) {
               <p className="mt-1 text-sm text-muted">{rep.prix.detail}</p>
             </div>
           </div>
+
+          {!!rep.pieces_a_charger?.length && (
+            <div className="rounded-sm border rule bg-card p-4">
+              <div className="text-xs uppercase tracking-wider text-muted">Le technicien part avec</div>
+              <ul className="mt-1 space-y-1 text-sm">
+                {rep.pieces_a_charger.map((p) => (
+                  <li key={p.ref} className="flex items-baseline justify-between gap-3">
+                    <span>{p.libelle} <span className="num text-xs text-muted">{p.ref}</span></span>
+                    <span className={`num shrink-0 text-xs ${p.stock ? "text-ok" : "text-warn"}`}>{p.stock == null ? "stock inconnu" : p.stock ? `${p.stock} en stock à ${p.magasin}` : `rupture à ${p.magasin}`}</span>
+                  </li>
+                ))}
+              </ul>
+              {rep.pieces_legende && <p className="mt-2 text-xs text-muted">{rep.pieces_legende}. Choix calculé à partir de vos mots et de votre machine, sans IA.</p>}
+            </div>
+          )}
 
           {rep.offre && (
             <div className="rounded-sm border-2 border-cold bg-card p-4">

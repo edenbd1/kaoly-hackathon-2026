@@ -3,6 +3,7 @@ import { z } from "zod";
 import { withModel } from "@/lib/ai";
 import { parRef } from "@/lib/clients";
 import { reponse } from "@/lib/demande";
+import { legendeBacktest, piecesACharger } from "@/lib/pieces";
 
 export const maxDuration = 60;
 
@@ -39,7 +40,9 @@ export async function POST(req: Request) {
       canal: "web", client_ref: c.ref, equipement_id: machine?.id ?? "", type: "depannage",
       priorite: output.priorite, symptome_client: texte.slice(0, 300), contrat_id: c.contrat?.id ?? "",
     };
-    return Response.json({ tri: { ...output, machine_id: machine?.id ?? "" }, machine, ...r, ticket, model });
+    // Pièces à charger : calcul déterministe (mots du client + marque/type de la machine), pas l'IA.
+    const pieces_a_charger = machine ? piecesACharger(texte, machine.marque, machine.type, c.site) : [];
+    return Response.json({ tri: { ...output, machine_id: machine?.id ?? "" }, machine, ...r, ticket, pieces_a_charger, pieces_legende: pieces_a_charger.length ? legendeBacktest() : null, model });
   } catch (e) {
     console.error("[/api/demande]", (e as Error).message);
     return Response.json({ error: `Échec de l'appel IA : ${(e as Error).message}` }, { status: 502 });

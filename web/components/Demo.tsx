@@ -4,10 +4,10 @@ import Link from "next/link";
 import type { Job, LeakItem } from "@/lib/types";
 import type { Facture } from "@/lib/billing";
 import type { LigneMontant } from "@/lib/montants";
-import type { Entrees } from "@/lib/offre";
+import { anneeUn, HYP_DEFAUT, type Entrees } from "@/lib/offre";
 import { csvCompta } from "@/lib/exportCompta";
 import { joliLabel } from "@/lib/format";
-import AvantDePartir from "./AvantDePartir";
+import { alertesTriees } from "./AvantDePartir";
 import { RoiAnneeUn } from "./Simulateur";
 import Logo from "./Logo";
 
@@ -61,10 +61,10 @@ export default function Demo(p: Props) {
             <span className="num ml-2 text-3xl font-bold text-ok">{e2(total)}</span>
           </summary>
           <div className="absolute right-0 mt-2 w-96 rounded-sm border rule bg-card p-3 text-sm shadow-lg">
-            {gains.length === 0 ? <p className="text-muted">Rien encore : le compteur n&apos;avance qu&apos;avec des montants réellement produits par les étapes (moteur de facturation).</p> : (
+            {gains.length === 0 ? <p className="text-muted">Rien encore : seuls les montants du moteur comptent.</p> : (
               <ul className="space-y-1">{gains.map((g) => <li key={g.cle} className="flex justify-between gap-3"><span>{g.libelle}</span><span className="num shrink-0">{e2(g.montant)}</span></li>)}</ul>
             )}
-            <p className="mt-2 text-xs text-muted">Montants HT calculés par le moteur (grille 2026, contrats, catalogue), jamais par l&apos;IA.</p>
+            <p className="mt-2 text-xs text-muted">Montants HT du moteur, jamais de l&apos;IA.</p>
           </div>
         </details>
       </div>
@@ -94,19 +94,20 @@ const Titre = ({ n, children }: { n: number; children: React.ReactNode }) => (
 );
 
 function Etape1({ une, perte, objectif }: Props) {
-  const [phrase] = une.data_says.split(/(?<=[.;])\s/);
+  const [phrase] = une.data_says.split(/(?<=[.;:])\s/);
+  const [citation] = une.said.quote.split(/(?<=[.!?])\s/);
   return (
     <section>
-      <p className="text-lg uppercase tracking-wider text-muted">{une.said.who}</p>
-      <blockquote className="display mt-1 text-3xl italic leading-snug sm:text-4xl">« {une.said.quote} »</blockquote>
-      <p className="mt-6 text-lg uppercase tracking-wider text-leak">Les données</p>
-      <p className="display mt-1 text-2xl font-semibold leading-snug sm:text-3xl">{phrase}</p>
+      <span className="chip">{une.said.who}</span>
+      <blockquote className="display mt-3 text-3xl leading-snug sm:text-4xl">«&nbsp;{citation}&nbsp;»</blockquote>
+      <span className="chip mt-8 text-leak">Les données</span>
+      <p className="display mt-3 text-2xl font-semibold leading-snug sm:text-3xl">{phrase.replace(/[;:]$/, ".")}</p>
       <div className="mt-8">
-        <div className="flex items-baseline justify-between"><span className="text-xl">Argent déjà gagné qui fuit chaque année</span><span className="num text-4xl font-semibold tracking-[-0.03em]">{e0(perte)} / an</span></div>
+        <div className="flex flex-wrap items-baseline justify-between gap-2"><span className="text-xl">Ce qui fuit chaque année</span><span className="num text-4xl font-semibold tracking-[-0.03em]">{e0(perte)} / an</span></div>
         {objectif > 0 && (
           <>
             <div className="mt-3 h-6 w-full rounded-sm bg-tint"><div className="h-6 rounded-sm bg-accent" style={{ width: `${Math.min(100, (perte / objectif) * 100)}%` }} /></div>
-            <p className="mt-2 text-muted">{Math.round((perte / objectif) * 100)} % de l&apos;objectif fixé par le tribunal ({e0(objectif)}).</p>
+            <p className="mt-2 text-muted">{Math.round((perte / objectif) * 100)} % de l&apos;objectif du tribunal.</p>
           </>
         )}
       </div>
@@ -148,7 +149,7 @@ function Etape2({ une, lignes, gagner }: Props & { gagner: (g: Gain) => void }) 
   return (
     <section>
       <Titre n={2}>L&apos;agent du lundi prépare les factures oubliées</Titre>
-      <p className="mt-3 text-xl text-muted">{une.title} — les 5 plus grosses lignes. Montants : moteur. Texte : IA. Envoi : jamais sans un humain.</p>
+      <p className="mt-3 text-xl text-muted">Les 5 plus grosses. Rien ne part sans un humain.</p>
       {!lance && <button onClick={lancer} className="btn btn-primary mt-6 px-6 py-4 text-2xl">▶ Lancer l&apos;agent sur 5 lignes</button>}
       <ul className="mt-6 divide-y divide-[var(--line)] border-y rule">
         {lignes.map((l, i) => {
@@ -180,15 +181,20 @@ function Etape2({ une, lignes, gagner }: Props & { gagner: (g: Gain) => void }) 
 }
 
 function Etape3({ job, tech }: Props) {
+  const alerte = alertesTriees(job.brief).find((a) => a.niveau !== "info");
+  const charger = (job.brief?.a_charger ?? []).slice(0, 3);
   return (
     <section>
       <Titre n={3}>Le brief de {tech.prenom}, avant de partir</Titre>
-      <p className="mt-3 text-xl">
-        <span className="num">{job.date.split("-").reverse().join("/")} · {job.creneau}</span> — {job.client.nom}, {job.client.ville}
-      </p>
-      <p className="text-lg text-muted">{job.equip.type} {job.equip.marque} · contrat {job.contrat.formule} · {job.planif_id}</p>
-      <div className="mt-6 text-lg"><AvantDePartir brief={job.brief} /></div>
-      <p className="mt-4"><Link href={`/tournee/${tech.matricule}/${job.planif_id}`} className="underline">Ouvrir la fiche dans l&apos;appli technicien →</Link></p>
+      <p className="mt-3 text-xl text-muted"><span className="num">{job.creneau.slice(0, 5)}</span> · {job.client.nom}, {job.equip.type} {job.equip.marque}.</p>
+      {alerte && <p className={`mt-6 rounded-[14px] border px-4 py-3 text-xl font-semibold leading-snug ${alerte.niveau === "rouge" ? "border-[#f3c4bd] bg-[#fdecec]" : "border-[#efd5a8] bg-[#fbf0dc]"}`}>{alerte.niveau === "rouge" ? "⛔" : "⚠️"} {alerte.texte}</p>}
+      {charger.length > 0 && (
+        <div className="card mt-4 p-5 text-lg">
+          <div className="font-semibold">📦 À charger</div>
+          <ul className="mt-1">{charger.map((p) => <li key={p.ref}>{p.libelle.trim()}</li>)}</ul>
+        </div>
+      )}
+      <p className="mt-4"><Link href={`/tournee/${tech.matricule}/${job.planif_id}`} className="underline">Ouvrir la fiche technicien →</Link></p>
     </section>
   );
 }
@@ -220,26 +226,26 @@ function Etape4({ job, dictee, gagner }: Props & { gagner: (g: Gain) => void }) 
     <section>
       <Titre n={4}>Il dicte. La facture est prête avant qu&apos;il remonte dans le camion.</Titre>
       <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={4} className="mt-6 w-full rounded-sm border rule bg-card p-4 text-xl leading-relaxed" />
-      <button onClick={go} disabled={etat === "run"} className="mt-3 rounded-sm bg-ink px-6 py-4 text-2xl font-bold text-paper disabled:opacity-50">{etat === "run" ? "Analyse de la dictée…" : "🎤 Envoyer la dictée"}</button>
+      <button onClick={go} disabled={etat === "run"} className="btn btn-primary mt-3 px-6 py-4 text-2xl disabled:opacity-50">{etat === "run" ? "Analyse de la dictée…" : "🎤 Envoyer la dictée"}</button>
       {err && <p className="mt-3 text-xl text-leak">{err}</p>}
       {rep && (
-        <div className="mt-6 grid gap-6 md:grid-cols-2">
-          <div>
-            <p className="text-xl">{rep.rapport.compte_rendu_propre}</p>
+        <div className="mt-6 grid gap-6 md:grid-cols-[1fr_1.1fr] md:items-start">
+          <details className="card p-4 md:order-2">
+            <summary className="cursor-pointer font-medium">Voir le compte rendu</summary>
+            <p className="mt-2 text-lg">{rep.rapport.compte_rendu_propre}</p>
             <p className="mt-2 text-sm text-muted">Structuré par {rep.model} · {rep.rapport.duree_min} min · pièces : {rep.rapport.pieces.map((p) => `${p.ref || "réf. ?"}${p.confirmee ? "" : " (à confirmer, non facturée)"}`).join(", ") || "aucune"}</p>
-          </div>
-          <div className="rounded-sm border-2 border-ink bg-card p-4">
+          </details>
+          <div className="card-m p-5 md:order-1">
             <div className="text-sm uppercase tracking-wider text-muted">Facture · {rep.facture.formule} · grille {rep.facture.site === "LY" ? "Lyon" : "IDF"} 2026</div>
             <table className="mt-2 w-full text-lg">
               <tbody>
                 {rep.facture.lignes.map((l, i) => (
                   <tr key={i} className="border-t rule"><td className="py-1 pr-2">{l.libelle}</td><td className={`num whitespace-nowrap text-right ${l.total_ht === 0 ? "text-muted line-through" : ""}`}>{e2(l.total_ht === 0 ? l.pu_ht * l.quantite : l.total_ht)}</td></tr>
                 ))}
-                <tr className="border-t-2 border-ink text-2xl font-bold"><td className="py-2">Total HT</td><td className="num whitespace-nowrap text-right">{e2(rep.facture.total_ht)}</td></tr>
+                <tr className="border-t-2 border-[var(--line-strong)] text-2xl font-bold"><td className="py-2">Total HT</td><td className="num whitespace-nowrap text-right">{e2(rep.facture.total_ht)}</td></tr>
               </tbody>
             </table>
-            {x && <button onClick={telecharger} className="mt-3 rounded-sm bg-ink px-4 py-2 font-semibold text-paper">Exporter vers {x.outil}</button>}
-            <p className="mt-2 text-xs text-muted">Calcul du moteur (grille 2026 + contrat), pas de l&apos;IA.</p>
+            {x && <button onClick={telecharger} className="btn btn-ghost mt-3">Exporter vers {x.outil}</button>}
           </div>
         </div>
       )}
@@ -266,25 +272,24 @@ function Etape5({ job, demandeClient }: Props) {
   return (
     <section>
       <Titre n={5}>Pendant ce temps, côté client</Titre>
-      <p className="mt-3 text-xl text-muted">{job.client.nom} écrit depuis son téléphone, sans compte.</p>
+      <p className="mt-3 text-xl text-muted">Le client écrit depuis son téléphone, sans compte.</p>
       <textarea value={texte} onChange={(e) => setTexte(e.target.value)} rows={2} className="mt-4 w-full rounded-sm border rule bg-card p-4 text-xl" />
-      <button onClick={go} disabled={run} className="mt-3 rounded-sm bg-ok px-6 py-4 text-2xl font-bold text-white disabled:opacity-50">{run ? "Analyse…" : "Voir ce que le client reçoit"}</button>
+      <button onClick={go} disabled={run} className="btn btn-primary mt-3 px-6 py-4 text-2xl disabled:opacity-50">{run ? "Analyse…" : "Voir ce que le client reçoit"}</button>
       {err && <p className="mt-3 text-xl text-leak">{err}</p>}
       {rep && (
         <div className="mt-6 space-y-4">
-          {rep.visite && <p className="display text-3xl font-semibold text-ok">🗓️ {rep.visite.texte}</p>}
-          <div className="grid gap-4 md:grid-cols-2">
-            <div className="rounded-sm border rule bg-card p-4"><div className="text-sm uppercase text-muted">Délai</div><div className="text-2xl font-bold">{rep.delai.titre}</div></div>
-            <div className="rounded-sm border rule bg-card p-4"><div className="text-sm uppercase text-muted">Ce qu&apos;il paiera</div><div className="text-2xl font-bold">{rep.prix.titre}</div></div>
+          <div className="card-m divide-y divide-[var(--line)]">
+            <div className="p-5"><div className="text-sm text-muted">Qui passe, quand</div><div className="mt-1 text-2xl font-semibold">{rep.visite ? `🗓️ ${rep.visite.texte}` : rep.delai.titre}</div></div>
+            <div className="p-5"><div className="text-sm text-muted">Ce qu&apos;il paiera</div><div className="mt-1 text-2xl font-semibold">{rep.prix.titre}</div></div>
           </div>
           {!!rep.pieces_a_charger?.length && (
-            <div className="rounded-sm border rule bg-card p-4 text-lg">
+            <details className="card p-4 text-lg"><summary className="cursor-pointer text-base font-medium">Voir le détail</summary>
               <div className="text-sm uppercase text-muted">Le technicien part avec</div>
               {rep.pieces_a_charger.map((x) => <div key={x.ref}>{x.libelle} <span className="num text-sm text-muted">{x.ref} · {x.stock == null ? "stock ?" : `${x.stock} à ${x.magasin}`}</span></div>)}
               {rep.pieces_legende && <p className="mt-1 text-sm text-muted">{rep.pieces_legende}.</p>}
-            </div>
+              <p className="mt-1 text-sm text-muted">Tri {rep.tri.priorite} par {rep.model}. Délai, prix et pièces : calculés par le code.</p>
+            </details>
           )}
-          <p className="text-sm text-muted">Tri {rep.tri.priorite} par {rep.model} ; délai, prix, rendez-vous et pièces calculés par le code.</p>
         </div>
       )}
     </section>
@@ -295,10 +300,12 @@ function Etape6({ offre, gains, total }: Props & { gains: Gain[]; total: number 
   return (
     <section>
       <Titre n={6}>Ce que ça rapporte</Titre>
-      <p className="mt-3 text-xl">
-        Pendant ces 3 minutes : <b className="num text-ok">{e2(total)} HT</b> préparés à facturer ({gains.length} document{gains.length > 1 ? "s" : ""}), sur un seul lundi et une seule visite.
-      </p>
-      <div className="mt-6"><RoiAnneeUn e={offre} /></div>
+      <p className="mt-3 text-xl text-muted">En 3 minutes, {gains.length} document{gains.length > 1 ? "s" : ""} prêt{gains.length > 1 ? "s" : ""} à facturer.</p>
+      <div className="card-m mt-6 grid gap-6 p-8 text-center sm:grid-cols-2">
+        <div><div className="text-sm text-muted">Préparé pendant la démo</div><div className="num mt-1 text-[2.6rem] font-semibold leading-none tracking-[-0.035em]">{e2(total)}</div><div className="mt-1 text-muted">HT</div></div>
+        <div><div className="text-sm text-muted">Résultat en année 1</div><div className="num mt-1 text-[2.6rem] font-semibold leading-none tracking-[-0.035em] text-accent">+{e0(anneeUn(offre, HYP_DEFAUT).resultatNet)}</div><div className="mt-1 text-muted">honoraires déduits</div></div>
+      </div>
+      <details className="card mt-4 p-5"><summary className="cursor-pointer font-medium">Voir le détail du calcul</summary><div className="mt-4"><RoiAnneeUn e={offre} /></div></details>
       <p className="mt-4"><Link href="/offre" className="text-lg underline">L&apos;offre complète →</Link></p>
     </section>
   );

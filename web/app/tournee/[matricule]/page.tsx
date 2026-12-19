@@ -6,6 +6,8 @@ import { getTech, tournee } from "@/lib/data";
 import { jourFr } from "@/lib/format";
 import PartagerWhatsApp from "@/components/PartagerWhatsApp";
 import { briefJournee } from "@/lib/partage";
+import Ecouter from "@/components/Ecouter";
+import { texteJournee, texteVisite } from "@/lib/lecture";
 
 export function generateStaticParams() {
   return tournee.techs.map((t) => ({ matricule: t.matricule }));
@@ -56,19 +58,21 @@ async function Journee({ params, searchParams }: P) {
         {jobs.length > 0 && <div className="no-print"><PartagerWhatsApp texte={briefJournee(tech.prenom, actif, jobs)} label="Envoyer la journée" compact /></div>}
       </div>
       {statut && statut !== "travail" && <p className="text-warn">Planning RH : {statut}</p>}
+      {jobs.length > 0 && <div className="no-print mt-3"><Ecouter texte={texteJournee(tech.prenom, jourFr(actif), jobs)} /></div>}
       {jobs.length ? (
         <ul className="card mt-3 divide-y divide-[var(--line)] overflow-hidden">
           {jobs.map((j) => {
             const al = alertesTriees(j.brief)[0];
             return (
-              <li key={j.planif_id}>
-                <Link href={`/tournee/${matricule}/${j.planif_id}`} className="flex items-center gap-3 px-4 py-3.5 hover:bg-tint">
+              <li key={j.planif_id} className="flex items-center gap-1 pr-3">
+                <Link href={`/tournee/${matricule}/${j.planif_id}`} className="flex min-w-0 flex-1 items-center gap-3 py-3.5 pl-4 pr-1 hover:bg-tint">
                   <span className="num w-12 shrink-0 font-semibold">{j.creneau.slice(0, 5)}</span>
                   <span className="line-clamp-2 min-w-0 flex-1 font-medium leading-snug">{j.client.nom}</span>
                   {j.priorite === "P1" && <span className="shrink-0 rounded-full bg-[#fdecec] px-2.5 py-0.5 text-xs font-semibold text-leak">Urgent</span>}
                   {al && al.niveau !== "info" && <span className="shrink-0" title={al.texte} aria-label="Alerte">{al.niveau === "rouge" ? "⛔" : "⚠️"}</span>}
                   <span aria-hidden className="shrink-0 text-muted">›</span>
                 </Link>
+                <Ecouter petit texte={texteVisite(j)} />
               </li>
             );
           })}

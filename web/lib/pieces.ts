@@ -60,14 +60,14 @@ export function foisSur(p: number) {
   const r = p / 100;
   const cands: [number, number][] = [[1, 2], [2, 3], [3, 4], [1, 3], [1, 4], [1, 5], [1, 6], [1, 7], [1, 8], [1, 10]];
   const [a, d] = cands.reduce((best, c) => (Math.abs(c[0] / c[1] - r) < Math.abs(best[0] / best[1] - r) ? c : best));
-  return `${a} fois sur ${d}`;
+  return `${a} time${a > 1 ? "s" : ""} out of ${d}`;
 }
 
 /** Légende lue dans le backtest (jamais codée en dur). */
 export function legendeBacktest() {
   const b = backtestPieces();
   if (!b) return null;
-  const nb = new Intl.NumberFormat("fr-FR").format(b.n_test);
+  const nb = new Intl.NumberFormat("en-GB").format(b.n_test);
   const fois = foisSur;
-  return `Modèle testé sur ${nb} pannes jamais vues : la bonne pièce est dans ces 3 suggestions ${fois(b.app_top3_pct ?? b.top3_pct)} (kit standard : ${fois(b.baseline_top3_pct)})`;
+  return `Model tested on ${nb} unseen faults: the right part is among these 3 suggestions ${fois(b.app_top3_pct ?? b.top3_pct)} (standard kit: ${fois(b.baseline_top3_pct)})`;
 }

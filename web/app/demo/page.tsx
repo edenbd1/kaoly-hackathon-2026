@@ -4,7 +4,7 @@ import { findJob, getBrain } from "@/lib/data";
 import { entreesOffre } from "@/lib/offreData";
 import { DEMANDE_CLIENT, PLAN_DEMO, clotureDemo } from "@/lib/scenarioDemo";
 
-export const metadata = { title: "Démo 3 minutes — frima" };
+export const metadata = { title: "3-minute demo — frima" };
 
 
 export default function DemoPage() {

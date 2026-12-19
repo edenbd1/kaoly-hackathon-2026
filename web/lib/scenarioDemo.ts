@@ -5,7 +5,7 @@ import type { Job } from "@/lib/types";
 // du client dans clients.json (même rendez-vous côté client).
 export const PLAN_DEMO = "PLAN-2026-0143";
 
-export const DEMANDE_CLIENT = "Bonjour, la machine à glaçons de la réserve ne fait plus de glaçons depuis ce matin et on a le service de midi.";
+export const DEMANDE_CLIENT = "Hi, the ice machine in the storeroom has stopped making ice since this morning and we have lunch service at noon.";
 
 /** Clôture de démonstration : Réparé, la première pièce suggérée, 1 h 30 sur place. */
 export function clotureDemo(job: Job) {

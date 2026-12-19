@@ -25,8 +25,8 @@ export function entreesOffre(): Entrees {
 function baseRelances(x: Record<string, unknown> | undefined, echu: number) {
   const n = (k: string) => (typeof x?.[k] === "number" ? (x[k] as number) : undefined);
   const union = n("jamais_relancees_ou_90j_eur");
-  if (union != null) return { echuBase: union, echuBaseLibelle: "factures échues jamais relancées ou en retard de plus de 90 jours" };
+  if (union != null) return { echuBase: union, echuBaseLibelle: "overdue invoices never chased or more than 90 days late" };
   const jamais = n("jamais_relancees_eur");
-  if (jamais != null) return { echuBase: jamais, echuBaseLibelle: "factures échues jamais relancées à ce jour" };
-  return { echuBase: echu, echuBaseLibelle: "ensemble de l'échu (base non détaillée)" };
+  if (jamais != null) return { echuBase: jamais, echuBaseLibelle: "overdue invoices never chased to date" };
+  return { echuBase: echu, echuBaseLibelle: "all overdue amounts (base not broken down)" };
 }

@@ -20,14 +20,14 @@ type Props = {
 };
 type Gain = { cle: string; libelle: string; montant: number };
 
-const e0 = (n: number) => `${new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 0 }).format(n)} €`;
-const e2 = (n: number) => `${new Intl.NumberFormat("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n)} €`;
-const ETAPES = ["Ce qu'on croit", "L'agent du lundi", "Le brief du technicien", "3 touches → la facture", "Le client", "Ce que ça rapporte"];
+const e0 = (n: number) => `€${new Intl.NumberFormat("en-GB", { maximumFractionDigits: 0 }).format(n)}`;
+const e2 = (n: number) => `${n < 0 ? "-" : ""}€${new Intl.NumberFormat("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Math.abs(n))}`;
+const ETAPES = ["What we believe", "The Monday agent", "The technician brief", "3 taps → the invoice", "The customer", "What it earns"];
 
 async function post<T>(url: string, body: unknown): Promise<T> {
   const r = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
   const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(j.error || `Erreur ${r.status}`);
+  if (!r.ok) throw new Error(j.error || `Error ${r.status}`);
   return j as T;
 }
 
@@ -58,14 +58,14 @@ export default function Demo(p: Props) {
         </ol>
         <details className="relative">
           <summary className="cursor-pointer list-none text-right">
-            <span className="text-xs uppercase tracking-wider text-muted">€ sécurisés pendant cette démo</span>
+            <span className="text-xs uppercase tracking-wider text-muted">€ secured during this demo</span>
             <span className="num ml-2 text-3xl font-bold text-accent">{e2(total)}</span>
           </summary>
           <div className="absolute right-0 mt-2 w-96 rounded-sm border rule bg-card p-3 text-sm shadow-lg">
-            {gains.length === 0 ? <p className="text-muted">Rien encore : seuls les montants du moteur comptent.</p> : (
+            {gains.length === 0 ? <p className="text-muted">Nothing yet: only engine-computed amounts count.</p> : (
               <ul className="space-y-1">{gains.map((g) => <li key={g.cle} className="flex justify-between gap-3"><span>{g.libelle}</span><span className="num shrink-0">{e2(g.montant)}</span></li>)}</ul>
             )}
-            <p className="mt-2 text-xs text-muted">Montants HT du moteur, jamais de l&apos;IA.</p>
+            <p className="mt-2 text-xs text-muted">Amounts excl. VAT from the engine, never from the AI.</p>
           </div>
         </details>
       </div>
@@ -81,9 +81,9 @@ export default function Demo(p: Props) {
 
       <div className="fixed inset-x-0 bottom-0 border-t rule bg-paper/95 backdrop-blur">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-5 py-3">
-          <button onClick={() => setEtape((s) => Math.max(0, s - 1))} disabled={etape === 0} className="rounded-sm border rule px-5 py-3 text-lg disabled:opacity-30">← Précédent</button>
-          <span className="text-sm text-muted">Étape {etape + 1} / {ETAPES.length} · flèches du clavier</span>
-          <button onClick={() => setEtape((s) => Math.min(ETAPES.length - 1, s + 1))} disabled={etape === ETAPES.length - 1} className="btn btn-primary px-6 text-lg disabled:opacity-30">Suivant →</button>
+          <button onClick={() => setEtape((s) => Math.max(0, s - 1))} disabled={etape === 0} className="rounded-sm border rule px-5 py-3 text-lg disabled:opacity-30">← Previous</button>
+          <span className="text-sm text-muted">Step {etape + 1} / {ETAPES.length} · arrow keys</span>
+          <button onClick={() => setEtape((s) => Math.min(ETAPES.length - 1, s + 1))} disabled={etape === ETAPES.length - 1} className="btn btn-primary px-6 text-lg disabled:opacity-30">Next →</button>
         </div>
       </div>
     </main>
@@ -100,14 +100,14 @@ function Etape1({ une, perte, objectif }: Props) {
   return (
     <section>
       <span className="chip">{une.said.who}</span>
-      <blockquote className="display mt-3 text-3xl leading-snug sm:text-4xl">«&nbsp;{citation}&nbsp;»</blockquote>
-      <span className="chip mt-8 text-leak">Les données</span>
+      <blockquote className="display mt-3 text-3xl leading-snug sm:text-4xl">“{citation}”</blockquote>
+      <span className="chip mt-8 text-leak">The data</span>
       <p className="display mt-3 text-2xl font-semibold leading-snug sm:text-3xl">{phrase.replace(/[;:]$/, ".")}</p>
       <div className="mt-8">
-        <div className="flex flex-wrap items-baseline justify-between gap-2"><span className="text-xl">Pertes repérées chaque année</span><span className="num text-4xl font-semibold tracking-[-0.03em]">{e0(perte)} / an</span></div>
+        <div className="flex flex-wrap items-baseline justify-between gap-2"><span className="text-xl">Losses found every year</span><span className="num text-4xl font-semibold tracking-[-0.03em]">{e0(perte)} / yr</span></div>
         {objectif > 0 && (
           <>
-            <p className="mt-3 text-muted">Le plan de sauvegarde demande ≈{e0(objectif)} de résultat en plus par an.</p>
+            <p className="mt-3 text-muted">The safeguard plan requires ≈{e0(objectif)} of extra profit per year.</p>
           </>
         )}
       </div>
@@ -135,10 +135,10 @@ function Etape2({ une, lignes, gagner }: Props & { gagner: (g: Gain) => void }) 
         // Le moteur fournit soit une ligne « Total HT », soit des lignes HT à additionner (jamais les deux comptés).
         const totalHT = j.montants.find((m) => m.unite === "HT" && /^total/i.test(m.libelle));
         const ht = totalHT ? totalHT.montant : j.montants.filter((m) => m.unite === "HT").reduce((s, m) => s + m.montant, 0);
-        if (ht > 0) gagner({ cle: `draft-${i}`, libelle: `Facture oubliée ${String(lignes[i].id ?? i + 1)}`, montant: Math.round(ht * 100) / 100 });
+        if (ht > 0) gagner({ cle: `draft-${i}`, libelle: `Forgotten invoice ${String(lignes[i].id ?? i + 1)}`, montant: Math.round(ht * 100) / 100 });
       } catch (e) {
         const m = (e as Error).message;
-        if (essai === 0 && /rate|limit|429|too many/i.test(m)) { maj(i, { etat: "en_cours", err: "limite de débit : nouvel essai dans 20 s" }); await new Promise((r) => setTimeout(r, 20000)); return une1(i, 1); }
+        if (essai === 0 && /rate|limit|429|too many/i.test(m)) { maj(i, { etat: "en_cours", err: "rate limit: retrying in 20 s" }); await new Promise((r) => setTimeout(r, 20000)); return une1(i, 1); }
         maj(i, { etat: "erreur", err: m });
       }
     };
@@ -148,9 +148,9 @@ function Etape2({ une, lignes, gagner }: Props & { gagner: (g: Gain) => void }) 
 
   return (
     <section>
-      <Titre n={2}>L&apos;agent du lundi prépare les factures oubliées</Titre>
-      <p className="mt-3 text-xl text-muted">Les 5 plus grosses. Rien ne part sans un humain.</p>
-      {!lance && <button onClick={lancer} className="btn btn-primary mt-6 px-6 py-4 text-2xl">▶ Lancer l&apos;agent sur 5 lignes</button>}
+      <Titre n={2}>The Monday agent prepares the forgotten invoices</Titre>
+      <p className="mt-3 text-xl text-muted">The 5 largest. Nothing goes out without a human.</p>
+      {!lance && <button onClick={lancer} className="btn btn-primary mt-6 px-6 py-4 text-2xl">▶ Run the agent on 5 rows</button>}
       <ul className="mt-6 divide-y divide-[var(--line)] border-y rule">
         {lignes.map((l, i) => {
           const r = rows[i];
@@ -159,17 +159,17 @@ function Etape2({ une, lignes, gagner }: Props & { gagner: (g: Gain) => void }) 
               <button onClick={() => r.texte && setOuvert(ouvert === i ? null : i)} className="flex w-full items-baseline justify-between gap-4 text-left text-lg">
                 <span>{joliLabel(l.label)}</span>
                 <span className="flex shrink-0 items-baseline gap-3">
-                  <span className="num font-semibold">{e2(l.eur)} HT</span>
+                  <span className="num font-semibold">{e2(l.eur)} excl. VAT</span>
                   <span className={`text-sm ${r.etat === "ok" ? "text-ok" : r.etat === "erreur" ? "text-leak" : "text-muted"}`}>
-                    {r.etat === "attente" ? "en attente" : r.etat === "en_cours" ? (r.err ?? "rédaction…") : r.etat === "ok" ? `✓ prêt (${(r.ms! / 1000).toFixed(1)} s)` : `✗ ${r.err}`}
+                    {r.etat === "attente" ? "waiting" : r.etat === "en_cours" ? (r.err ?? "drafting…") : r.etat === "ok" ? `✓ ready (${(r.ms! / 1000).toFixed(1)} s)` : `✗ ${r.err}`}
                   </span>
                 </span>
               </button>
               {ouvert === i && r.texte && (
                 <div className="mt-2 rounded-sm bg-card p-3 text-sm">
-                  {r.montants?.map((m, k) => <div key={k} className="flex justify-between"><span>{m.libelle}</span><span className="num">{e2(m.montant)} {m.unite}</span></div>)}
+                  {r.montants?.map((m, k) => <div key={k} className="flex justify-between"><span>{m.libelle}</span><span className="num">{e2(m.montant)} {m.unite === "HT" ? "excl. VAT" : m.unite === "TTC" ? "incl. VAT" : "VAT"}</span></div>)}
                   <pre className="mt-2 whitespace-pre-wrap font-sans">{r.texte}</pre>
-                  <p className="mt-1 text-xs text-muted">Rédigé par {r.model} — brouillon à valider.</p>
+                  <p className="mt-1 text-xs text-muted">Drafted by {r.model} — draft to approve.</p>
                 </div>
               )}
             </li>
@@ -185,16 +185,16 @@ function Etape3({ job, tech }: Props) {
   const charger = (job.brief?.a_charger ?? []).slice(0, 3);
   return (
     <section>
-      <Titre n={3}>Le brief de {tech.prenom}, avant de partir</Titre>
+      <Titre n={3}>{tech.prenom}'s brief, before heading out</Titre>
       <p className="mt-3 text-xl text-muted"><span className="num">{job.creneau.slice(0, 5)}</span> · {job.client.nom}, {job.equip.type} {job.equip.marque}.</p>
       {alerte && <p className={`mt-6 rounded-[14px] border px-4 py-3 text-xl font-semibold leading-snug ${alerte.niveau === "rouge" ? "border-[#f3c4bd] bg-[#fdecec]" : "border-[#efd5a8] bg-[#fbf0dc]"}`}>{alerte.niveau === "rouge" ? "⛔" : "⚠️"} {alerte.texte}</p>}
       {charger.length > 0 && (
         <div className="card mt-4 p-5 text-lg">
-          <div className="font-semibold">📦 À charger</div>
+          <div className="font-semibold">📦 To load</div>
           <ul className="mt-1">{charger.map((p) => <li key={p.ref}>{p.libelle.trim()}</li>)}</ul>
         </div>
       )}
-      <p className="mt-4"><Link href={`/tournee/${tech.matricule}/${job.planif_id}`} className="underline">Ouvrir la fiche technicien →</Link></p>
+      <p className="mt-4"><Link href={`/tournee/${tech.matricule}/${job.planif_id}`} className="underline">Open the technician sheet →</Link></p>
     </section>
   );
 }
@@ -206,7 +206,7 @@ function Etape4({ job, cloture, gagner }: Props & { gagner: (g: Gain) => void })
   const suggestions = job.pieces_probables.slice(0, 3).map((p) => ({ ref: p.ref, libelle: p.libelle.trim() }));
   function recu(j: RepRapport) {
     setRep(j);
-    if (j.facture.total_ht > 0) gagner({ cle: `facture-${job.planif_id}`, libelle: `Facture préparée ${job.planif_id}`, montant: j.facture.total_ht });
+    if (j.facture.total_ht > 0) gagner({ cle: `facture-${job.planif_id}`, libelle: `Invoice prepared ${job.planif_id}`, montant: j.facture.total_ht });
   }
   const x = rep && rep.facture.total_ht > 0 ? csvCompta(rep.facture, job.client.ref, job.planif_id) : null;
   function telecharger() {
@@ -217,22 +217,22 @@ function Etape4({ job, cloture, gagner }: Props & { gagner: (g: Gain) => void })
   }
   return (
     <section>
-      <Titre n={4}>3 touches. La facture est prête avant qu&apos;il remonte dans le camion.</Titre>
-      <p className="mt-3 text-xl text-muted">Ni texte, ni voix, ni IA : le moteur calcule.</p>
+      <Titre n={4}>3 taps. The invoice is ready before they are back in the van.</Titre>
+      <p className="mt-3 text-xl text-muted">No typing, no voice, no AI: the engine computes.</p>
       <div className="mt-6 grid gap-6 md:grid-cols-[1fr_1.1fr] md:items-start">
         <div className="card p-4"><Cloture planifId={job.planif_id} suggestions={suggestions} auto={cloture} onFacture={(j) => recu(j as unknown as RepRapport)} compact /></div>
       {rep && (
           <div className="card-m p-5">
-            <div className="text-sm uppercase tracking-wider text-muted">Facture · {rep.facture.formule} · grille {rep.facture.site === "LY" ? "Lyon" : "IDF"} 2026</div>
+            <div className="text-sm uppercase tracking-wider text-muted">Invoice · {rep.facture.formule} · {rep.facture.site === "LY" ? "Lyon" : "IDF"} 2026 rate card</div>
             <table className="mt-2 w-full text-lg">
               <tbody>
                 {rep.facture.lignes.map((l, i) => (
                   <tr key={i} className="border-t rule"><td className="py-1 pr-2">{l.libelle}</td><td className={`num whitespace-nowrap text-right ${l.total_ht === 0 ? "text-muted line-through" : ""}`}>{e2(l.total_ht === 0 ? l.pu_ht * l.quantite : l.total_ht)}</td></tr>
                 ))}
-                <tr className="border-t-2 border-[var(--line-strong)] text-2xl font-bold"><td className="py-2">Total HT</td><td className="num whitespace-nowrap text-right">{e2(rep.facture.total_ht)}</td></tr>
+                <tr className="border-t-2 border-[var(--line-strong)] text-2xl font-bold"><td className="py-2">Total excl. VAT</td><td className="num whitespace-nowrap text-right">{e2(rep.facture.total_ht)}</td></tr>
               </tbody>
             </table>
-            {x && <button onClick={telecharger} className="btn btn-ghost mt-3">Exporter vers {x.outil}</button>}
+            {x && <button onClick={telecharger} className="btn btn-ghost mt-3">Export to {x.outil}</button>}
           </div>
         )}
       </div>
@@ -258,23 +258,23 @@ function Etape5({ job, demandeClient }: Props) {
   }
   return (
     <section>
-      <Titre n={5}>Pendant ce temps, côté client</Titre>
-      <p className="mt-3 text-xl text-muted">Le client écrit depuis son téléphone, sans compte.</p>
+      <Titre n={5}>Meanwhile, on the customer side</Titre>
+      <p className="mt-3 text-xl text-muted">The customer writes from their phone, no account.</p>
       <textarea value={texte} onChange={(e) => setTexte(e.target.value)} rows={2} className="mt-4 w-full rounded-sm border rule bg-card p-4 text-xl" />
-      <button onClick={go} disabled={run} className="btn btn-primary mt-3 px-6 py-4 text-2xl disabled:opacity-50">{run ? "Analyse…" : "Voir ce que le client reçoit"}</button>
+      <button onClick={go} disabled={run} className="btn btn-primary mt-3 px-6 py-4 text-2xl disabled:opacity-50">{run ? "Analysing…" : "See what the customer gets"}</button>
       {err && <p className="mt-3 text-xl text-leak">{err}</p>}
       {rep && (
         <div className="mt-6 space-y-4">
           <div className="card-m divide-y divide-[var(--line)]">
-            <div className="p-5"><div className="text-sm text-muted">Qui passe, quand</div><div className="mt-1 text-2xl font-semibold">{rep.visite ? `🗓️ ${rep.visite.texte}` : rep.delai.titre}</div></div>
-            <div className="p-5"><div className="text-sm text-muted">Ce qu&apos;il paiera</div><div className="mt-1 text-2xl font-semibold">{rep.prix.titre}</div></div>
+            <div className="p-5"><div className="text-sm text-muted">Who comes, and when</div><div className="mt-1 text-2xl font-semibold">{rep.visite ? `🗓️ ${rep.visite.texte}` : rep.delai.titre}</div></div>
+            <div className="p-5"><div className="text-sm text-muted">What they will pay</div><div className="mt-1 text-2xl font-semibold">{rep.prix.titre}</div></div>
           </div>
           {!!rep.pieces_a_charger?.length && (
-            <details className="card p-4 text-lg"><summary className="cursor-pointer text-base font-medium">Voir le détail</summary>
-              <div className="text-sm uppercase text-muted">Le technicien part avec</div>
-              {rep.pieces_a_charger.map((x) => <div key={x.ref}>{x.libelle} <span className="num text-sm text-muted">{x.ref} · {x.stock == null ? "stock ?" : `${x.stock} à ${x.magasin}`}</span></div>)}
+            <details className="card p-4 text-lg"><summary className="cursor-pointer text-base font-medium">See details</summary>
+              <div className="text-sm uppercase text-muted">The technician leaves with</div>
+              {rep.pieces_a_charger.map((x) => <div key={x.ref}>{x.libelle} <span className="num text-sm text-muted">{x.ref} · {x.stock == null ? "stock ?" : `${x.stock} at ${x.magasin}`}</span></div>)}
               {rep.pieces_legende && <p className="mt-1 text-sm text-muted">{rep.pieces_legende}.</p>}
-              <p className="mt-1 text-sm text-muted">Tri {rep.tri.priorite} par {rep.model}. Délai, prix et pièces : calculés par le code.</p>
+              <p className="mt-1 text-sm text-muted">Triage {rep.tri.priorite} by {rep.model}. Lead time, price and parts: computed by code.</p>
             </details>
           )}
         </div>
@@ -286,14 +286,14 @@ function Etape5({ job, demandeClient }: Props) {
 function Etape6({ offre, gains, total }: Props & { gains: Gain[]; total: number }) {
   return (
     <section>
-      <Titre n={6}>Ce que ça rapporte</Titre>
-      <p className="mt-3 text-xl text-muted">En 3 minutes, {gains.length} document{gains.length > 1 ? "s" : ""} prêt{gains.length > 1 ? "s" : ""} à facturer.</p>
+      <Titre n={6}>What it earns</Titre>
+      <p className="mt-3 text-xl text-muted">In 3 minutes, {gains.length} document{gains.length !== 1 ? "s" : ""} ready to invoice.</p>
       <div className="card-m mt-6 grid gap-6 p-8 text-center sm:grid-cols-2">
-        <div><div className="text-sm text-muted">Préparé pendant la démo</div><div className="num mt-1 text-[2.6rem] font-semibold leading-none tracking-[-0.035em]">{e2(total)}</div><div className="mt-1 text-muted">HT</div></div>
-        <div><div className="text-sm text-muted">Résultat en année 1</div><div className="num mt-1 text-[2.6rem] font-semibold leading-none tracking-[-0.035em] text-accent">+{e0(anneeUn(offre, HYP_DEFAUT).resultatNet)}</div><div className="mt-1 text-muted">honoraires déduits</div></div>
+        <div><div className="text-sm text-muted">Prepared during the demo</div><div className="num mt-1 text-[2.6rem] font-semibold leading-none tracking-[-0.035em]">{e2(total)}</div><div className="mt-1 text-muted">excl. VAT</div></div>
+        <div><div className="text-sm text-muted">Year 1 profit</div><div className="num mt-1 text-[2.6rem] font-semibold leading-none tracking-[-0.035em] text-accent">+{e0(anneeUn(offre, HYP_DEFAUT).resultatNet)}</div><div className="mt-1 text-muted">after fees</div></div>
       </div>
-      <details className="card mt-4 p-5"><summary className="cursor-pointer font-medium">Voir le détail du calcul</summary><div className="mt-4"><RoiAnneeUn e={offre} /></div></details>
-      <p className="mt-4 flex flex-wrap gap-6"><Link href="/demo/live" className="text-lg underline">Toute la chaîne en direct →</Link><Link href="/offre" className="text-lg underline">L&apos;offre complète →</Link></p>
+      <details className="card mt-4 p-5"><summary className="cursor-pointer font-medium">See the calculation details</summary><div className="mt-4"><RoiAnneeUn e={offre} /></div></details>
+      <p className="mt-4 flex flex-wrap gap-6"><Link href="/demo/live" className="text-lg underline">The whole chain, live →</Link><Link href="/offre" className="text-lg underline">The full offer →</Link></p>
     </section>
   );
 }

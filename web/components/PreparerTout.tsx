@@ -16,11 +16,11 @@ export default function PreparerTout({ ids, documents, total }: { ids: string[];
   return (
     <div className="card-m mx-auto mb-12 flex max-w-4xl flex-wrap items-center justify-between gap-4 p-6">
       <div>
-        <div className="text-sm text-muted">Pertes repérées</div>
-        <div className="num text-[2rem] font-semibold leading-none tracking-[-0.03em]">{eur(total)} <span className="text-base font-normal text-muted">/ an</span></div>
+        <div className="text-sm text-muted">Leaks identified</div>
+        <div className="num text-[2rem] font-semibold leading-none tracking-[-0.03em]">{eur(total)} <span className="text-base font-normal text-muted">/ yr</span></div>
       </div>
       <button onClick={go} disabled={enCours} className="btn btn-primary disabled:opacity-60">
-        {fait === null ? `Préparer tout (${documents} documents)` : enCours ? `Préparation… ${fait}/${ids.length} fuites` : "Tout est prêt ✓"}
+        {fait === null ? `Prepare all (${documents} documents)` : enCours ? `Preparing… ${fait}/${ids.length} leaks` : "All ready ✓"}
       </button>
     </div>
   );

@@ -3,9 +3,9 @@ import Logo, { MARQUE } from "./Logo";
 import { MODELS } from "@/lib/ai";
 
 const COLONNES = [
-  { titre: "L'outil", liens: [["/lundi", "Lundi matin"], ["/tournee", "Technicien"], ["/client", "Demande de dépannage"], ["/demo", "Démo 3 minutes"], ["/demo/live", "La chaîne en direct"]] },
-  { titre: "L'offre", liens: [["/offre", "Offre et ROI"], ["/administrateur", "Note à l'administrateur"]] },
-  { titre: "Preuves", liens: [["/sources", "Sources et méthode"], ["/sources#tests", "Tests pièges en direct"], ["/sources#garde-fous", "Garde-fous des agents"]] },
+  { titre: "The tool", liens: [["/lundi", "Monday morning"], ["/tournee", "Technician"], ["/client", "Breakdown request"], ["/demo", "3-minute demo"], ["/demo/live", "The live chain"]] },
+  { titre: "The offer", liens: [["/offre", "Offer and ROI"], ["/administrateur", "Note to the administrator"]] },
+  { titre: "Proof", liens: [["/sources", "Sources and method"], ["/sources#tests", "Live trap tests"], ["/sources#garde-fous", "Agent guardrails"]] },
 ];
 
 export default function SiteFooter() {
@@ -14,7 +14,7 @@ export default function SiteFooter() {
       <div className="wrap grid gap-10 py-14 md:grid-cols-[1.4fr_repeat(3,1fr)]">
         <div className="grid content-start gap-3">
           <Logo />
-          <p className="max-w-xs text-sm text-muted">{MARQUE.signature[0].toUpperCase() + MARQUE.signature.slice(1)} : les exports de Paris et de Lyon relus ensemble, chaque euro sourcé.</p>
+          <p className="max-w-xs text-sm text-muted">{MARQUE.signature[0].toUpperCase() + MARQUE.signature.slice(1)}: Paris and Lyon exports read together, every euro sourced.</p>
         </div>
         {COLONNES.map((c) => (
           <div key={c.titre}>
@@ -26,8 +26,8 @@ export default function SiteFooter() {
         ))}
       </div>
       <div className="wrap border-t rule py-5 text-xs text-muted">
-        <p>Données 100 % synthétiques (Kaoly Hackathon 2026) — Brévane Froid &amp; Cuisine n&apos;existe pas.</p>
-        <p className="mt-1">IA : {MODELS.length} modèles en relais via Vercel AI Gateway. Aucun montant n&apos;est calculé par l&apos;IA.</p>
+        <p>100% synthetic data (Kaoly Hackathon 2026) — Brévane Froid &amp; Cuisine does not exist.</p>
+        <p className="mt-1">AI: {MODELS.length} models relayed via Vercel AI Gateway. No amount is ever computed by AI.</p>
       </div>
     </footer>
   );

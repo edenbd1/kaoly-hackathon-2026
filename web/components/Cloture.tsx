@@ -37,7 +37,7 @@ export default function Cloture({ planifId, suggestions, auto, onFacture, compac
     try {
       const r = await fetch("/api/cloture", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ planif_id: planifId, ...e, duree_min: e.duree_min ?? 0 }) });
       const j = await r.json();
-      if (!r.ok) throw new Error(j.error || `Erreur ${r.status}`);
+      if (!r.ok) throw new Error(j.error || `Error ${r.status}`);
       setRep(j); onFacture?.(j);
       if (!compact && !e.resultat?.startsWith("client_absent")) setEcranOuvert(true);
     } catch (x) { setErr((x as Error).message); }
@@ -64,9 +64,9 @@ export default function Cloture({ planifId, suggestions, auto, onFacture, compac
 
   return (
     <section className={compact ? "" : "card-m mt-6 p-5"}>
-      {!compact && <h2 className="text-xl font-semibold">Clôturer l&apos;intervention</h2>}
+      {!compact && <h2 className="text-xl font-semibold">Close the job</h2>}
 
-      <h3 className="mt-4 text-sm text-muted">1 · Résultat</h3>
+      <h3 className="mt-4 text-sm text-muted">1 · Outcome</h3>
       <div className="mt-2 grid grid-cols-3 gap-2">
         {RESULTATS.map((r) => (
           <button key={r.id} onClick={() => setResultat(r.id)} className={`${tuile(resultat === r.id)} grid min-h-24 place-items-center text-center`}>
@@ -77,7 +77,7 @@ export default function Cloture({ planifId, suggestions, auto, onFacture, compac
 
       {!absent && (
         <>
-          <h3 className="mt-5 text-sm text-muted">2 · Pièces posées</h3>
+          <h3 className="mt-5 text-sm text-muted">2 · Parts fitted</h3>
           <div className="mt-2 grid gap-2">
             {tout.map((p) => (
               <button key={p.ref} onClick={() => toggle(p.ref)} className={`${tuile(pieces.includes(p.ref))} flex items-center gap-3`}>
@@ -88,20 +88,20 @@ export default function Cloture({ planifId, suggestions, auto, onFacture, compac
           </div>
           {!compact && (
             <details className="mt-2">
-              <summary className="cursor-pointer text-sm text-muted">+ Autre pièce</summary>
-              <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Chercher : compresseur, VENT-POL…" className="mt-2 w-full rounded-[12px] border rule bg-card p-3" />
+              <summary className="cursor-pointer text-sm text-muted">+ Other part</summary>
+              <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search: compressor, VENT-POL…" className="mt-2 w-full rounded-[12px] border rule bg-card p-3" />
               {q.trim().length >= 2 && (
                 <ul className="mt-1 divide-y divide-[var(--line)] rounded-[12px] border rule bg-card text-sm">
                   {res.map((p) => (
                     <li key={p.ref}><button onClick={() => { setAutres((a) => (a.some((x) => x.ref === p.ref) ? a : [...a, p])); setPieces((x) => (x.includes(p.ref) ? x : [...x, p.ref])); setQ(""); }} className="w-full px-3 py-2 text-left hover:bg-tint">{p.libelle} <span className="num text-xs text-muted">{p.ref}</span></button></li>
                   ))}
-                  {res.length === 0 && <li className="px-3 py-2 text-muted">Aucune pièce trouvée.</li>}
+                  {res.length === 0 && <li className="px-3 py-2 text-muted">No parts found.</li>}
                 </ul>
               )}
             </details>
           )}
 
-          <h3 className="mt-5 text-sm text-muted">3 · Temps sur place</h3>
+          <h3 className="mt-5 text-sm text-muted">3 · Time on site</h3>
           <div className="mt-2 flex flex-wrap gap-2">
             {DUREES.map((m) => (
               <button key={m} onClick={() => setDuree(m)} className={`${tuile(duree === m)} min-w-[4.5rem] px-4 py-3 text-center`}>{m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60}` : ""}`}</button>
@@ -115,11 +115,11 @@ export default function Cloture({ planifId, suggestions, auto, onFacture, compac
 
       <button onClick={() => valider()} disabled={!resultat || (!absent && !duree) || etat === "envoi"}
         className="mt-6 w-full rounded-[20px] bg-accent py-5 text-2xl font-bold text-white shadow-[var(--shadow-m)] disabled:opacity-40">
-        {etat === "envoi" ? "Calcul…" : "Valider"}
+        {etat === "envoi" ? "Calculating…" : "Confirm"}
       </button>
       {err && <p className="mt-3 rounded-sm border border-leak p-3 text-leak">{err}</p>}
       {rep && !compact && rep.ecran && (
-        <button onClick={() => setEcranOuvert(true)} className="btn btn-ghost mt-4 w-full py-4 text-lg">📱 Montrer l&apos;écran au client</button>
+        <button onClick={() => setEcranOuvert(true)} className="btn btn-ghost mt-4 w-full py-4 text-lg">📱 Show the screen to the customer</button>
       )}
       {rep && !compact && <Resultat rep={rep} />}
       {rep?.ecran && ecranOuvert && <EcranClient facture={rep.facture} ecran={rep.ecran} client={rep.job.client.nom} onFermer={() => setEcranOuvert(false)} />}

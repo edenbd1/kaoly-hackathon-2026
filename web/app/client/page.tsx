@@ -2,7 +2,7 @@ import DemandeClient from "@/components/DemandeClient";
 import { Tuile } from "@/components/Logo";
 import { parRef } from "@/lib/clients";
 
-export const metadata = { title: "Une panne ? — Brévane Froid & Cuisine" };
+export const metadata = { title: "Breakdown? — Brévane Froid & Cuisine" };
 
 // Exemples de démonstration tirés des données : une boulangerie sans contrat (7 pannes en 12 mois),
 // puis deux clients sous contrat avec un rendez-vous déjà planifié (aucune boulangerie n'en a un dans les données).
@@ -14,9 +14,9 @@ export default function ClientPage() {
     <main className="mx-auto max-w-xl px-4 py-8">
       <div className="grid justify-items-center gap-4 text-center">
         <Tuile size={52} className="rise" />
-        <span className="chip">Samedi, 7 h · votre froid est en panne</span>
-        <h1 className="display text-[clamp(2.1rem,1.5rem+2.4vw,3rem)] leading-[1.02]">Dites-nous la panne. On vous dit quand, et combien.</h1>
-        <p className="lead">Sans compte, sans mot de passe.</p>
+        <span className="chip">Saturday, 7 am · your fridge is down</span>
+        <h1 className="display text-[clamp(2.1rem,1.5rem+2.4vw,3rem)] leading-[1.02]">Tell us what broke. We tell you when, and how much.</h1>
+        <p className="lead">No account, no password.</p>
       </div>
       <DemandeClient exemples={exemples} />
     </main>

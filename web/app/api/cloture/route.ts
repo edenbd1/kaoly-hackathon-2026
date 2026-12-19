@@ -6,10 +6,10 @@ import { OFFRES } from "@/lib/demande";
 
 export async function POST(req: Request) {
   let body: Partial<EntreeCloture> & { planif_id?: string };
-  try { body = await req.json(); } catch { return Response.json({ error: "JSON invalide" }, { status: 400 }); }
+  try { body = await req.json(); } catch { return Response.json({ error: "Invalid JSON" }, { status: 400 }); }
   const found = body.planif_id ? findJob(body.planif_id) : null;
-  if (!found) return Response.json({ error: `Intervention ${body.planif_id ?? "?"} introuvable` }, { status: 404 });
-  if (!["resolu", "piece_a_commander", "client_absent"].includes(String(body.resultat))) return Response.json({ error: "Résultat requis" }, { status: 400 });
+  if (!found) return Response.json({ error: `Job ${body.planif_id ?? "?"} not found` }, { status: 404 });
+  if (!["resolu", "piece_a_commander", "client_absent"].includes(String(body.resultat))) return Response.json({ error: "Result required" }, { status: 400 });
   const job = found.job;
   const t0 = performance.now();
   const r = cloturer(job, { resultat: body.resultat!, pieces: Array.isArray(body.pieces) ? body.pieces.map(String) : [], duree_min: Number(body.duree_min) || 0 }, catalogueByRef);

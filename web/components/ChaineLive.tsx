@@ -7,10 +7,10 @@ import { eur } from "@/lib/format";
 
 type Qui = "client" | "ia" | "code" | "humain";
 const CHIP: Record<Qui, [string, string]> = {
-  client: ["Client : décrit", "bg-tint text-ink"],
-  ia: ["IA : lit et rédige seulement", "bg-[#fbf0dc] text-warn"],
-  code: ["Code : calcule", "bg-accent-light text-accent"],
-  humain: ["Humain : valide", "bg-[#e7f3ec] text-ok"],
+  client: ["Customer: describes", "bg-tint text-ink"],
+  ia: ["AI: reads and drafts only", "bg-[#fbf0dc] text-warn"],
+  code: ["Code: computes", "bg-accent-light text-accent"],
+  humain: ["Human: approves", "bg-[#e7f3ec] text-ok"],
 };
 
 type Etat = "attente" | "encours" | "ok" | "erreur";
@@ -25,13 +25,13 @@ type RepCloture = { rapport: { compte_rendu_propre: string; duree_min: number };
 async function post<T>(url: string, body: unknown): Promise<T> {
   const r = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
   const j = await r.json();
-  if (!r.ok) throw new Error(j.error || `Erreur ${r.status}`);
+  if (!r.ok) throw new Error(j.error || `Error ${r.status}`);
   return j as T;
 }
 
 const TITRES: [string, Qui][] = [
-  ["Appel client", "client"], ["Tri par l'IA", "ia"], ["Moteur de prix", "code"], ["Pièces à charger", "code"],
-  ["Brief du technicien", "code"], ["Clôture en 3 touches", "code"], ["Facture", "code"], ["Export Sage", "humain"],
+  ["Customer call", "client"], ["AI triage", "ia"], ["Pricing engine", "code"], ["Parts to load", "code"],
+  ["Technician brief", "code"], ["3-tap close-out", "code"], ["Invoice", "code"], ["Sage export", "humain"],
 ];
 const depart = (): Pas[] => TITRES.map(([titre, qui]) => ({ titre, qui, etat: "attente" }));
 
@@ -47,27 +47,27 @@ export default function ChaineLive({ job, prenom, demande, cloture }: { job: Job
     setRun(true); setTotal(null); setCsv(null); setPas(depart());
     const t0 = performance.now();
     try {
-      maj(0, { etat: "ok", sortie: <>« {demande} »</>, ms: "—" });
+      maj(0, { etat: "ok", sortie: <>“{demande}”</>, ms: "—" });
       [1, 2, 3].forEach((i) => maj(i, { etat: "encours" }));
       const d = await post<RepDemande>("/api/demande", { ref: job.client.ref, texte: demande });
       maj(1, { etat: "ok", sortie: <><b>{d.tri.priorite}</b> · {d.tri.resume} <span className="text-muted">({d.model})</span></>, ms: `${d.ms.tri} ms` });
       maj(2, { etat: "ok", sortie: <>{d.visite?.texte ?? d.delai.titre} · <b>{d.prix.titre}</b></>, ms: `${d.ms.prix} ms` });
-      maj(3, { etat: "ok", sortie: d.pieces_a_charger?.length ? d.pieces_a_charger.slice(0, 3).map((p) => p.libelle.trim()).join(", ") : "Aucune pièce identifiée", ms: `${d.ms.pieces} ms` });
+      maj(3, { etat: "ok", sortie: d.pieces_a_charger?.length ? d.pieces_a_charger.slice(0, 3).map((p) => p.libelle.trim()).join(", ") : "No parts identified", ms: `${d.ms.pieces} ms` });
 
       const al = job.brief?.alertes?.find((a) => a.niveau !== "info");
-      maj(4, { etat: "ok", sortie: <>{prenom} : {al ? al.texte : "rien à signaler"} · {job.brief?.a_charger?.length ?? 0} pièce(s) au magasin</>, ms: "calculé la nuit" });
+      maj(4, { etat: "ok", sortie: <>{prenom}: {al ? al.texte : "nothing to report"} · {job.brief?.a_charger?.length ?? 0} part(s) at the stores</>, ms: "computed overnight" });
 
       maj(5, { etat: "encours" });
       const t5 = performance.now();
       const r = await post<RepCloture>("/api/cloture", { planif_id: job.planif_id, ...cloture });
-      maj(5, { etat: "ok", sortie: <>Réparé · {cloture.pieces.join(", ") || "aucune pièce"} · {cloture.duree_min} min. Aucun texte, aucune IA.</>, ms: `${Math.round(performance.now() - t5)} ms aller-retour` });
-      maj(6, { etat: "ok", sortie: <>Total <b className="num">{eur(r.facture.total_ht, 2)} HT</b> · {r.facture.lignes.length} lignes, grille 2026</>, ms: `${r.ms.facture} ms` });
+      maj(5, { etat: "ok", sortie: <>Repaired · {cloture.pieces.join(", ") || "no parts"} · {cloture.duree_min} min. No typing, no AI.</>, ms: `${Math.round(performance.now() - t5)} ms round trip` });
+      maj(6, { etat: "ok", sortie: <>Total <b className="num">{eur(r.facture.total_ht, 2)} excl. VAT</b> · {r.facture.lignes.length} lines, 2026 rate card</>, ms: `${r.ms.facture} ms` });
 
       const t1 = performance.now();
       const x = r.facture.total_ht > 0 ? csvCompta(r.facture, job.client.ref, job.planif_id, new Date(`${job.date}T12:00:00Z`)) : null;
       const t2 = performance.now();
       setCsv(x);
-      maj(7, { etat: "ok", sortie: x ? <>{x.nom} prêt. Rien n&apos;est importé sans vous.</> : "Rien à facturer, rien à exporter.", ms: `${Math.round((t2 - t1) * 10) / 10} ms` });
+      maj(7, { etat: "ok", sortie: x ? <>{x.nom} ready. Nothing is imported without you.</> : "Nothing to invoice, nothing to export.", ms: `${Math.round((t2 - t1) * 10) / 10} ms` });
     } catch (e) {
       setPas((all) => all.map((x) => (x.etat === "encours" ? { ...x, etat: "erreur", sortie: (e as Error).message } : x)));
     }
@@ -85,8 +85,8 @@ export default function ChaineLive({ job, prenom, demande, cloture }: { job: Job
   return (
     <div>
       <div className="flex flex-wrap items-center justify-center gap-4">
-        <button onClick={lancer} disabled={run} className="btn btn-primary px-6 py-4 text-xl disabled:opacity-60">{run ? "La chaîne tourne…" : "▶ Lancer la chaîne"}</button>
-        {total !== null && <span className="num text-lg text-muted">Bout en bout : {(total / 1000).toFixed(1)} s</span>}
+        <button onClick={lancer} disabled={run} className="btn btn-primary px-6 py-4 text-xl disabled:opacity-60">{run ? "Chain running…" : "▶ Run the chain"}</button>
+        {total !== null && <span className="num text-lg text-muted">End to end: {(total / 1000).toFixed(1)} s</span>}
       </div>
       <ol className="relative mx-auto mt-10 max-w-3xl">
         {pas.map((p, i) => (
@@ -104,7 +104,7 @@ export default function ChaineLive({ job, prenom, demande, cloture }: { job: Job
                 </span>
               </div>
               {p.sortie && <div className={`mt-2 ${p.etat === "erreur" ? "text-leak" : ""}`}>{p.sortie}</div>}
-              {i === 7 && csv && <button onClick={telecharger} className="btn btn-ghost mt-3 min-h-0 px-3 py-1.5 text-sm">Télécharger le fichier</button>}
+              {i === 7 && csv && <button onClick={telecharger} className="btn btn-ghost mt-3 min-h-0 px-3 py-1.5 text-sm">Download the file</button>}
             </div>
           </li>
         ))}

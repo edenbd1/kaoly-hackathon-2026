@@ -5,14 +5,14 @@ import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import "./globals.css";
 export const metadata: Metadata = {
-  title: "frima — le cerveau de Brévane Froid & Cuisine",
-  description: "frima : où Brévane Froid & Cuisine perd de l'argent, chiffré ligne par ligne sur ses propres exports, et l'outil terrain qui l'arrête.",
+  title: "frima — the brain of Brévane Froid & Cuisine",
+  description: "frima: where Brévane Froid & Cuisine loses money, priced line by line from its own exports, and the field tool that stops it.",
 };
 export const viewport: Viewport = { themeColor: "#f8f9fb", width: "device-width", initialScale: 1 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="fr">
+    <html lang="en">
       <body className="min-h-screen overflow-x-hidden">
         <SiteHeader />
         {children}

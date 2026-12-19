@@ -37,22 +37,22 @@ export function calculerFacture(
   const lignes: Ligne[] = [];
   const inconnues: string[] = [];
   const add = (libelle: string, quantite: number, pu: number, facturable: boolean, note?: string) =>
-    lignes.push({ libelle, quantite, pu_ht: r2(pu), total_ht: facturable ? r2(quantite * pu) : 0, note: facturable ? note : note ?? `inclus ${formule}` });
+    lignes.push({ libelle, quantite, pu_ht: r2(pu), total_ht: facturable ? r2(quantite * pu) : 0, note: facturable ? note : note ?? `included in ${formule}` });
 
   const t = job.type;
   if (rapport.client_absent) {
-    add("Déplacement (client absent)", 1, R.deplacement, !f, f ? "client sous contrat : rien à facturer" : undefined);
+    add("Call-out (customer absent)", 1, R.deplacement, !f, f ? "customer under contract: nothing to invoice" : undefined);
   } else if (t === "controle_etancheite") {
-    add("Contrôle d'étanchéité réglementaire (forfait)", 1, R.controle, !f);
+    add("Regulatory leak check (flat rate)", 1, R.controle, !f);
   } else if (t === "preventive" || t === "installation") {
-    add("Visite préventive contractuelle", 1, 0, false);
+    add("Contractual preventive visit", 1, 0, false);
   } else {
     const isRetour = t === "revisite";
-    if (isRetour) add("Déplacement (retour)", 1, R.deplacement, false, "jamais refacturé sur un retour");
-    else add("Déplacement", 1, R.deplacement, !f);
+    if (isRetour) add("Call-out (return visit)", 1, R.deplacement, false, "never re-invoiced on a return visit");
+    else add("Call-out", 1, R.deplacement, !f);
     const mo = mainOeuvre(rapport.duree_min || 0, R.heure);
     const moFact = isRetour ? !f : !f || f === "Essentiel";
-    add(`Main-d'œuvre (${mo.heures.toString().replace(".", ",")} h, demi-heure entamée)`, mo.heures, R.heure, moFact);
+    add(`Labour (${mo.heures} h, per started half-hour)`, mo.heures, R.heure, moFact);
     for (const p of rapport.pieces) {
       const c = catalogue.get(p.ref);
       if (!c) { inconnues.push(p.ref); continue; }
@@ -70,7 +70,7 @@ export function calculerFacture(
   const limite = new Date(today.getTime() + 60 * 86400000).toISOString().slice(0, 10);
 
   const regle = rapport.client_absent
-    ? f ? "Client sous contrat absent : rien à facturer." : "Client hors contrat absent : déplacement facturé."
+    ? f ? "Customer under contract absent: nothing to invoice." : "Customer without contract absent: call-out invoiced."
     : job.contrat?.regle_facturation || "";
   return {
     site, formule, lignes, total_ht, tva, total_ttc: r2(total_ht + tva), regle, inconnues,

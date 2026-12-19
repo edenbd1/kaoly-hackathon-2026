@@ -11,18 +11,18 @@ import Brouillon from "./Brouillon";
 import type { LigneMontant } from "@/lib/montants";
 
 const CAT: Record<string, { tag: string; color: string; unit: (l: Leak) => [number, string]; nowLabel: string }> = {
-  perte: { tag: "Perte récurrente", color: "text-leak", unit: (l) => [l.annual_eur, "par an"], nowLabel: "récupérable tout de suite" },
-  cash: { tag: "Trésorerie (une fois)", color: "text-cold", unit: (l) => [l.now_eur, "échus à encaisser"], nowLabel: "" },
-  croissance: { tag: "Ventes à proposer", color: "text-ok", unit: (l) => [l.annual_eur, "de ventes à proposer / an"], nowLabel: "signable maintenant" },
-  risque: { tag: "Litiges qu'on crée", color: "text-warn", unit: (l) => [l.annual_eur, "facturés à tort / an"], nowLabel: "à rembourser maintenant" },
-  capacite: { tag: "Temps rendu aux équipes", color: "text-cold", unit: (l) => [l.annual_eur, "d'équivalent temps / an — pas du cash"], nowLabel: "" },
+  perte: { tag: "Recurring leak", color: "text-leak", unit: (l) => [l.annual_eur, "per year"], nowLabel: "recoverable right now" },
+  cash: { tag: "Cash (one-off)", color: "text-cold", unit: (l) => [l.now_eur, "overdue to collect"], nowLabel: "" },
+  croissance: { tag: "Sales to offer", color: "text-ok", unit: (l) => [l.annual_eur, "of sales to offer / yr"], nowLabel: "signable now" },
+  risque: { tag: "Disputes we create", color: "text-warn", unit: (l) => [l.annual_eur, "wrongly invoiced / yr"], nowLabel: "to refund now" },
+  capacite: { tag: "Time given back to teams", color: "text-cold", unit: (l) => [l.annual_eur, "time-equivalent / yr — not cash"], nowLabel: "" },
 };
 
 /** Catégorie inconnue : on reste prudent (montant ponctuel si one_shot, sinon « par an »). */
 function catInconnue(key: string, info?: Category) {
   return {
     tag: info?.label ?? key, color: "text-ink", nowLabel: "",
-    unit: (l: Leak): [number, string] => (info?.one_shot ? [l.now_eur, "une fois"] : [l.annual_eur, "par an"]),
+    unit: (l: Leak): [number, string] => (info?.one_shot ? [l.now_eur, "one-off"] : [l.annual_eur, "per year"]),
   };
 }
 
@@ -31,7 +31,7 @@ export default function LeakCard({ leak, info }: { leak: Leak; rank?: number; in
   const key = leak.category ?? "perte";
   const c = CAT[key] ?? catInconnue(key, info);
   // Un montant « stock » (annual_eur = 0, now_eur > 0) ne s'affiche jamais comme « 0 € / an ».
-  const [big, unite0] = leak.annual_eur === 0 && leak.now_eur > 0 && !info?.one_shot && key !== "cash" ? [leak.now_eur, "en jeu aujourd'hui — un stock, pas par an"] as [number, string] : c.unit(leak);
+  const [big, unite0] = leak.annual_eur === 0 && leak.now_eur > 0 && !info?.one_shot && key !== "cash" ? [leak.now_eur, "at stake today — a stock, not per year"] as [number, string] : c.unit(leak);
   const unit = leak.montant_unite ?? unite0;
   const [shown, setShown] = useState(8);
   const [open, setOpen] = useState<number | null>(null);
@@ -75,17 +75,17 @@ export default function LeakCard({ leak, info }: { leak: Leak; rank?: number; in
 
       <details className="group border-t rule">
         <summary className="cursor-pointer list-none px-5 py-3 text-sm text-muted hover:text-ink sm:px-6">
-          <span className="group-open:hidden">Voir le détail ▾</span><span className="hidden group-open:inline">Masquer le détail ▴</span>
+          <span className="group-open:hidden">See details ▾</span><span className="hidden group-open:inline">Hide details ▴</span>
         </summary>
       <div className="grid border-t rule md:grid-cols-2">
         {leak.said && (
           <div className="border-b rule p-5 sm:p-6 md:border-b-0 md:border-r">
-            <div className="text-xs uppercase tracking-wider text-muted">Ce qu&apos;on nous a dit — {leak.said.who}</div>
+            <div className="text-xs uppercase tracking-wider text-muted">What we were told — {leak.said.who}</div>
             <p className="mt-2 text-lg leading-snug">« {leak.said.quote} »</p>
           </div>
         )}
         <div className={`p-5 sm:p-6 ${leak.said ? "" : "md:col-span-2"}`}>
-          <div className="text-xs uppercase tracking-wider text-muted">Ce que disent les données</div>
+          <div className="text-xs uppercase tracking-wider text-muted">What the data says</div>
           <p className="mt-2 leading-relaxed">{leak.data_says}</p>
           {c.nowLabel && leak.now_eur > 0 && <p className="mt-2 text-sm"><span className="num font-semibold">{eur(leak.now_eur)}</span> {c.nowLabel}</p>}
           {extra.length > 0 && (
@@ -98,7 +98,7 @@ export default function LeakCard({ leak, info }: { leak: Leak; rank?: number; in
               ))}
             </dl>
           )}
-          <p className="mt-3 text-xs text-muted">{leak.owner} · <a href="/sources#methodes" className="underline">méthode</a></p>
+          <p className="mt-3 text-xs text-muted">{leak.owner} · <a href="/sources#methodes" className="underline">method</a></p>
         </div>
       </div>
 
@@ -106,8 +106,8 @@ export default function LeakCard({ leak, info }: { leak: Leak; rank?: number; in
       {leak.items.length > 0 && (
         <div className="border-t rule">
           <div className="flex items-center justify-between px-5 pt-4 sm:px-7">
-            <h4 className="font-semibold">À traiter en premier</h4>
-            <span className="text-xs text-muted">{leak.items.length} premières lignes sur {nb(leak.count)}</span>
+            <h4 className="font-semibold">Handle first</h4>
+            <span className="text-xs text-muted">first {leak.items.length} lines of {nb(leak.count)}</span>
           </div>
           <ul className="divide-y divide-[var(--line)] px-5 pb-2 sm:px-7">
             {leak.items.slice(0, shown).map((it, i) => {
@@ -119,7 +119,7 @@ export default function LeakCard({ leak, info }: { leak: Leak; rank?: number; in
                 <li key={i} className="py-3">
                   <div className="flex flex-wrap items-start gap-3">
                     <div className="min-w-0 flex-1">
-                      <div className="font-medium">{joliLabel(it.label) || <span className="italic text-muted">Client sans nom dans le CRM</span>}{it.a_verifier === true && <span className="ml-2 rounded-full bg-[#fbf0dc] px-2 py-0.5 text-xs font-semibold text-warn">à vérifier avant facturation</span>}</div>
+                      <div className="font-medium">{joliLabel(it.label) || <span className="italic text-muted">Customer with no name in the CRM</span>}{it.a_verifier === true && <span className="ml-2 rounded-full bg-[#fbf0dc] px-2 py-0.5 text-xs font-semibold text-warn">check before invoicing</span>}</div>
                       <div className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-muted">
                         {fields.map((f) => (
                           <span key={f.key} className="max-w-full break-words">
@@ -137,18 +137,18 @@ export default function LeakCard({ leak, info }: { leak: Leak; rank?: number; in
                       onClick={() => (open === i && d?.text ? setOpen(null) : prepare(i, it))}
                       className="btn btn-ghost min-h-0 px-3 py-1.5 text-sm"
                     >
-                      {open === i && d?.text ? "Fermer" : leak.action_label.length < 28 ? leak.action_label : "Préparer"}
+                      {open === i && d?.text ? "Close" : leak.action_label.length < 28 ? leak.action_label : "Prepare"}
                     </button>
                   </div>
                   {open === i && d && (
                     <div className="mt-3 rounded-sm border rule bg-paper p-4">
-                      {d.loading && <p className="text-sm text-muted">Rédaction en cours à partir de cette ligne…</p>}
+                      {d.loading && <p className="text-sm text-muted">Drafting from this line…</p>}
                       {d.error && <p className="text-sm text-leak">{d.error}</p>}
                       {d.text && (
                         <>
                           <Brouillon texte={d.text} montants={d.montants} modele={d.model} />
                           <button onClick={() => navigator.clipboard.writeText(d.text!)} className="mt-3 rounded-sm border rule px-3 py-1 text-xs hover:bg-card">
-                            Copier
+                            Copy
                           </button>
                         </>
                       )}
@@ -160,7 +160,7 @@ export default function LeakCard({ leak, info }: { leak: Leak; rank?: number; in
           </ul>
           {shown < leak.items.length && (
             <button onClick={() => setShown(leak.items.length)} className="w-full border-t rule py-2 text-sm text-muted hover:bg-paper">
-              Voir les {leak.items.length - shown} suivantes
+              See the next {leak.items.length - shown}
             </button>
           )}
         </div>

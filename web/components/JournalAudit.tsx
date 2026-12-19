@@ -10,19 +10,19 @@ export default function JournalAudit() {
   return (
     <div className="rounded-sm border rule bg-card p-4">
       <div className="flex items-baseline justify-between">
-        <h3 className="font-semibold">Journal des agents (cette session, ce navigateur)</h3>
+        <h3 className="font-semibold">Agent log (this session, this browser)</h3>
         {liste.length > 0 && <button onClick={vider} className="text-xs text-muted underline">Vider</button>}
       </div>
-      <p className="text-xs text-muted">Stocké localement pour la démonstration ; en production, journal serveur horodaté et nominatif.</p>
+      <p className="text-xs text-muted">Stored locally for the demo; in production, a timestamped, named server log.</p>
       {liste.length === 0 ? (
-        <p className="mt-3 text-sm text-muted">Aucun document préparé pour l&apos;instant. Lancez un agent depuis « Lundi matin ».</p>
+        <p className="mt-3 text-sm text-muted">No documents prepared yet. Run an agent from “Monday morning”.</p>
       ) : (
         <table className="mt-3 w-full text-sm">
-          <thead className="text-left text-xs text-muted"><tr><th>Heure</th><th>Agent</th><th>Fuite</th><th className="text-right">Docs</th><th className="text-right">Montant</th><th>Envoyé</th></tr></thead>
+          <thead className="text-left text-xs text-muted"><tr><th>Time</th><th>Agent</th><th>Leak</th><th className="text-right">Docs</th><th className="text-right">Montant</th><th>Envoyé</th></tr></thead>
           <tbody>
             {liste.map((e, i) => (
               <tr key={i} className="border-t rule align-top">
-                <td className="num py-1.5 pr-2">{new Date(e.t).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}</td>
+                <td className="num py-1.5 pr-2">{new Date(e.t).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}</td>
                 <td className="pr-2">{e.agent}<div className="num text-[10px] text-muted">{e.modeles.join(", ")}</div></td>
                 <td className="pr-2">{e.fuite}</td>
                 <td className="num text-right">{e.documents}{e.erreurs ? <span className="text-leak"> (+{e.erreurs} err.)</span> : ""}</td>

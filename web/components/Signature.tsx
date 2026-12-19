@@ -42,10 +42,10 @@ export default function Signature({ onChange }: { onChange: (png: string | null)
   return (
     <div>
       <canvas ref={ref} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
-        className="h-40 w-full touch-none rounded-sm border-2 border-dashed border-ink/40 bg-white" aria-label="Zone de signature" />
+        className="h-40 w-full touch-none rounded-sm border-2 border-dashed border-ink/40 bg-white" aria-label="Signature area" />
       <div className="mt-1 flex items-center justify-between text-sm text-muted">
-        <span>{vide ? "Signez ici avec le doigt" : "Signature enregistrée sur le bon"}</span>
-        {!vide && <button onClick={effacer} className="underline">Effacer</button>}
+        <span>{vide ? "Sign here with your finger" : "Signature saved on the job sheet"}</span>
+        {!vide && <button onClick={effacer} className="underline">Clear</button>}
       </div>
     </div>
   );

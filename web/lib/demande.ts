@@ -9,36 +9,36 @@ type C = {
 };
 
 export const OFFRES = [
-  { formule: "Essentiel", base: 480, parEquipement: 60, inclus: "déplacement inclus, 1 préventive/an, 48 h ouvrées" },
-  { formule: "Confort", base: 890, parEquipement: 110, inclus: "déplacement et main-d'œuvre inclus, 2 préventives/an, 24 h ouvrées" },
-  { formule: "Premium", base: 1450, parEquipement: 190, inclus: "tout inclus (pièces comprises), 4 h en urgence, portail client" },
+  { formule: "Essentiel", base: 480, parEquipement: 60, inclus: "call-out included, 1 preventive visit/yr, 48 working hours" },
+  { formule: "Confort", base: 890, parEquipement: 110, inclus: "call-out and labour included, 2 preventive visits/yr, 24 working hours" },
+  { formule: "Premium", base: 1450, parEquipement: 190, inclus: "all-inclusive (parts included), 4 h emergency response, customer portal" },
 ];
 
-const e0 = (n: number) => `${new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 0 }).format(n)} €`;
-const e2 = (n: number) => `${new Intl.NumberFormat("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n)} €`;
+const e0 = (n: number) => `€${new Intl.NumberFormat("en-GB", { maximumFractionDigits: 0 }).format(n)}`;
+const e2 = (n: number) => `€${new Intl.NumberFormat("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n)}`;
 
 export function reponse(c: C, priorite: string) {
   const R = RATES[c.site === "Lyon" ? "LY" : "IDF"];
   const f = c.contrat?.formule ?? "";
-  const majoration = "Le samedi et en astreinte, la main-d'œuvre est majorée de 50 %.";
+  const majoration = "On Saturdays and on-call, labour is charged at +50%.";
 
   const prix =
-    f === "Premium" ? { titre: "Vous ne payez rien", detail: "Contrat Premium : déplacement, main-d'œuvre et pièces inclus." }
-    : f === "Confort" ? { titre: "Seules les pièces sont facturées", detail: "Contrat Confort : déplacement et main-d'œuvre inclus ; pièces au prix catalogue." }
-    : f === "Essentiel" ? { titre: `Main-d'œuvre ${e0(R.heure)} HT/h + pièces`, detail: `Contrat Essentiel : déplacement inclus ; main-d'œuvre par demi-heure entamée, 1 h minimum ; pièces au prix catalogue. ${majoration}` }
-    : { titre: `Déplacement ${e0(R.deplacement)} HT + ${e0(R.heure)} HT/h + pièces`, detail: `Sans contrat : main-d'œuvre par demi-heure entamée, 1 h minimum ; pièces au prix catalogue. Exemple, 1 h sans pièce : ${e2(R.deplacement + R.heure)} HT (${e2((R.deplacement + R.heure) * 1.2)} TTC). ${majoration}` };
+    f === "Premium" ? { titre: "You pay nothing", detail: "Premium contract: call-out, labour and parts included." }
+    : f === "Confort" ? { titre: "Only parts are charged", detail: "Confort contract: call-out and labour included; parts at list price." }
+    : f === "Essentiel" ? { titre: `Labour ${e0(R.heure)}/h excl. VAT + parts`, detail: `Essentiel contract: call-out included; labour billed per half-hour started, 1 h minimum; parts at list price. ${majoration}` }
+    : { titre: `Call-out ${e0(R.deplacement)} + ${e0(R.heure)}/h excl. VAT + parts`, detail: `No contract: labour billed per half-hour started, 1 h minimum; parts at list price. Example, 1 h with no parts: ${e2(R.deplacement + R.heure)} excl. VAT (${e2((R.deplacement + R.heure) * 1.2)} incl. VAT). ${majoration}` };
 
   const delai =
-    f === "Premium" ? (priorite === "P1" ? { titre: "Intervention garantie sous 4 heures", garanti: true } : { titre: "Traitée en priorité Premium (garantie 4 h réservée aux urgences)", garanti: true })
-    : f === "Confort" ? { titre: "Intervention garantie sous 24 heures ouvrées", garanti: true }
-    : f === "Essentiel" ? { titre: "Intervention garantie sous 48 heures ouvrées", garanti: true }
-    : { titre: priorite === "P1" ? "Objectif : le jour même (sans garantie hors contrat)" : priorite === "P2" ? "Objectif : sous 24 heures (sans garantie hors contrat)" : "Rendez-vous planifié (sans garantie hors contrat)", garanti: false };
+    f === "Premium" ? (priorite === "P1" ? { titre: "Guaranteed visit within 4 hours", garanti: true } : { titre: "Handled with Premium priority (4 h guarantee reserved for emergencies)", garanti: true })
+    : f === "Confort" ? { titre: "Guaranteed visit within 24 working hours", garanti: true }
+    : f === "Essentiel" ? { titre: "Guaranteed visit within 48 working hours", garanti: true }
+    : { titre: priorite === "P1" ? "Target: same day (not guaranteed without a contract)" : priorite === "P2" ? "Target: within 24 hours (not guaranteed without a contract)" : "Scheduled appointment (not guaranteed without a contract)", garanti: false };
 
   const v = c.prochaine_visite;
   const visite = v
     ? {
-        texte: `Votre technicien ${v.tech_prenom} passe déjà le ${v.date.split("-").reverse().slice(0, 2).join("/")} entre ${v.creneau.replace("-", " et ")}.`,
-        statut: v.statut === "en_attente_piece" ? "La pièce est commandée : le rendez-vous sera confirmé dès sa réception." : v.statut === "en_cours" ? "Il est en route ou déjà sur place." : "Rendez-vous confirmé.",
+        texte: `Your technician ${v.tech_prenom} is already coming on ${v.date.split("-").reverse().slice(0, 2).join("/")} between ${v.creneau.replace("-", " and ")}.`,
+        statut: v.statut === "en_attente_piece" ? "The part is on order: the appointment will be confirmed as soon as it arrives." : v.statut === "en_cours" ? "They are on the way or already on site." : "Appointment confirmed.",
       }
     : null;
 

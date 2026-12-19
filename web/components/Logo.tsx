@@ -1,6 +1,6 @@
 // Identité frima : tuile bleue (hexagone + point) et mot-symbole minuscule, comme l'en-tête Noya.
 // Fichiers de marque : public/brand/frima-tile.svg et app/icon.svg (favicon).
-export const MARQUE = { nom: "frima", signature: "le cerveau de l'entreprise" };
+export const MARQUE = { nom: "frima", signature: "the company's brain" };
 
 /** Tuile frima (même dessin que public/brand/frima-tile.svg), à la taille voulue. */
 export function Tuile({ size = 28, className = "", ombre = true }: { size?: number; className?: string; ombre?: boolean }) {

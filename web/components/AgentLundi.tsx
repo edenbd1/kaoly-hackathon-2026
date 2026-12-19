@@ -48,7 +48,7 @@ export default function AgentLundi({ leak }: { leak: Leak }) {
           try {
             const r = await fetch("/api/draft", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ leak_id: leak.id, item: lignes[i] }) });
             const j = await r.json();
-            if (!r.ok) throw new Error(j.error || `Erreur ${r.status}`);
+            if (!r.ok) throw new Error(j.error || `Error ${r.status}`);
             noterModele(j.model);
             maj(i, { statut: "pret", texte: j.draft, modele: j.model, montants: j.montants, ms: maintenant() - debut });
             bilan.ok++; bilan.montant += Number(lignes[i].eur) || 0; if (j.model) bilan.modeles.add(j.model);
@@ -57,7 +57,7 @@ export default function AgentLundi({ leak }: { leak: Leak }) {
             const msg = (e as Error).message;
             // Limite de débit du Gateway (free tier) : une seule nouvelle tentative, affichée comme telle.
             if (essai === 0 && /rate limit|limite/i.test(msg)) {
-              maj(i, { statut: "encours", note: "limite de débit IA — nouvel essai dans 20 s" });
+              maj(i, { statut: "encours", note: "AI rate limit — retrying in 20 s" });
               await attendre(20_000);
               continue;
             }
@@ -107,16 +107,16 @@ export default function AgentLundi({ leak }: { leak: Leak }) {
   }
 
   const libStatut = (e: Etat) =>
-    e.statut === "attente" ? "en attente" : e.statut === "encours" ? (e.note ? "nouvel essai…" : "rédaction…") : e.statut === "pret" ? `prêt · ${((e.ms ?? 0) / 1000).toFixed(1)} s` : "erreur";
+    e.statut === "attente" ? "waiting" : e.statut === "encours" ? (e.note ? "retrying…" : "drafting…") : e.statut === "pret" ? `ready · ${((e.ms ?? 0) / 1000).toFixed(1)} s` : "error";
 
   return (
     <div className="px-5 pb-5 sm:px-6">
       <div className="flex flex-wrap items-center gap-3">
         <button onClick={lancer} disabled={!!etats && !fini} className="btn btn-primary">
-          {etats && !fini ? `Préparation… ${faits}/${lignes.length}` : fini ? "Documents prêts ✓" : `Préparer les ${lignes.length} documents`}
+          {etats && !fini ? `Preparing… ${faits}/${lignes.length}` : fini ? "Documents ready ✓" : `Prepare ${lignes.length} documents`}
         </button>
         <span className="text-sm text-muted">
-          Rien ne part sans vous · <Link href="/sources#garde-fous" className="underline">garde-fous</Link>
+          Nothing goes out without you · <Link href="/sources#garde-fous" className="underline">guardrails</Link>
         </span>
       </div>
 
@@ -133,7 +133,7 @@ export default function AgentLundi({ leak }: { leak: Leak }) {
                   <span className={`w-4 ${e.statut === "pret" ? "text-ok" : e.statut === "erreur" ? "text-leak" : "text-muted"}`}>
                     {e.statut === "pret" ? "✓" : e.statut === "erreur" ? "✕" : e.statut === "encours" ? "…" : "·"}
                   </span>
-                  <span className="min-w-0 flex-1 truncate">{lignes[i].a_verifier === true && <span className="mr-2 rounded-full bg-[#fbf0dc] px-2 py-0.5 text-xs font-semibold text-warn">à vérifier avant facturation</span>}{lignes[i].label || "Ligne sans nom"}{e.note && <span className="ml-2 text-xs text-warn">{e.note}</span>}</span>
+                  <span className="min-w-0 flex-1 truncate">{lignes[i].a_verifier === true && <span className="mr-2 rounded-full bg-[#fbf0dc] px-2 py-0.5 text-xs font-semibold text-warn">check before invoicing</span>}{lignes[i].label || "Unnamed line"}{e.note && <span className="ml-2 text-xs text-warn">{e.note}</span>}</span>
                   <span className="num text-xs">{lignes[i].eur ? eur(Number(lignes[i].eur)) : ""}</span>
                   <span className={`w-24 text-right text-xs ${e.statut === "erreur" ? "text-leak" : "text-muted"}`}>{libStatut(e)}</span>
                 </button>
@@ -150,20 +150,20 @@ export default function AgentLundi({ leak }: { leak: Leak }) {
           {fini && (
             <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
               <p className="font-semibold">
-                {prets.length} document{prets.length > 1 ? "s" : ""} prêt{prets.length > 1 ? "s" : ""}
-                {montant > 0 && <> · <span className="num">{eur(montant)}</span> concernés</>}
-                {" "}· temps humain économisé ≈ <span className="num">{minutes >= 60 ? `${Math.floor(minutes / 60)} h ${String(minutes % 60).padStart(2, "0")}` : `${minutes} min`}</span>
-                <span className="font-normal text-muted"> (agent : {(duree / 1000).toFixed(0)} s{erreurs ? ` · ${erreurs} erreur${erreurs > 1 ? "s" : ""}` : ""})</span>
+                {prets.length} document{prets.length > 1 ? "s" : ""} ready
+                {montant > 0 && <> · <span className="num">{eur(montant)}</span> concerned</>}
+                {" "}· human time saved ≈ <span className="num">{minutes >= 60 ? `${Math.floor(minutes / 60)} h ${String(minutes % 60).padStart(2, "0")}` : `${minutes} min`}</span>
+                <span className="font-normal text-muted"> (agent: {(duree / 1000).toFixed(0)} s{erreurs ? ` · ${erreurs} error${erreurs > 1 ? "s" : ""}` : ""})</span>
               </p>
               {prets.length > 0 && (
                 <span className="flex gap-2">
-                  <button onClick={() => navigator.clipboard.writeText(tout())} className="rounded-sm border rule px-3 py-1 text-sm hover:bg-card">Tout copier</button>
-                  <button onClick={telecharger} className="rounded-sm border rule px-3 py-1 text-sm hover:bg-card">Télécharger .txt</button>
+                  <button onClick={() => navigator.clipboard.writeText(tout())} className="rounded-sm border rule px-3 py-1 text-sm hover:bg-card">Copy all</button>
+                  <button onClick={telecharger} className="rounded-sm border rule px-3 py-1 text-sm hover:bg-card">Download .txt</button>
                 </span>
               )}
             </div>
           )}
-          <p className="mt-2 text-xs text-muted">Brouillons — montants calculés par le moteur, texte rédigé par IA, à valider par un humain avant envoi. L&apos;agent ne contacte personne.</p>
+          <p className="mt-2 text-xs text-muted">Drafts — amounts computed by the engine, text drafted by AI, to be approved by a human before sending. The agent contacts no one.</p>
         </div>
       )}
     </div>

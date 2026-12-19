@@ -19,13 +19,13 @@ export function Alertes({ job }: { job: Job }) {
   const manquantes = job.pieces_probables.filter((p) => !p.dans_van);
   return (
     <ul className="space-y-1.5 text-base">
-      {job.piece_attendue && <li>{job.statut === "en_attente_piece" ? "⏳" : "📦"} Pièce attendue : <span className="num font-semibold">{job.piece_attendue}</span>{job.statut === "en_attente_piece" ? " — pas encore livrée" : " — reçue"}</li>}
+      {job.piece_attendue && <li>{job.statut === "en_attente_piece" ? "⏳" : "📦"} Awaited part: <span className="num font-semibold">{job.piece_attendue}</span>{job.statut === "en_attente_piece" ? " — not yet delivered" : " — received"}</li>}
       {job.garantie.sous_garantie && (
-        <li className="font-semibold text-cold">🛡️ Sous garantie {job.garantie.fabricant} jusqu&apos;au {job.garantie.jusqu_au?.split("-").reverse().join("/")} — garde l&apos;ancienne pièce</li>
+        <li className="font-semibold text-cold">🛡️ Under {job.garantie.fabricant} warranty until {job.garantie.jusqu_au?.split("-").reverse().join("/")} — keep the old part</li>
       )}
-      {job.equip.controle_du && <li className="font-semibold text-warn">🧪 Contrôle d&apos;étanchéité à faire ({job.equip.fluide}, {job.equip.tco2} t CO₂e)</li>}
+      {job.equip.controle_du && <li className="font-semibold text-warn">🧪 Leak check due ({job.equip.fluide}, {job.equip.tco2} t CO₂e)</li>}
       {manquantes.length > 0 && !job.piece_attendue && (
-        <li className="text-muted">🚐 {manquantes.length} pièce{manquantes.length > 1 ? "s" : ""} probable{manquantes.length > 1 ? "s" : ""} pas dans le camion</li>
+        <li className="text-muted">🚐 {manquantes.length} likely part{manquantes.length > 1 ? "s" : ""} not in the van</li>
       )}
     </ul>
   );

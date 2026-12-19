@@ -7,15 +7,15 @@ import { entreesOffre } from "@/lib/offreData";
 import { anneeUn, BASE_HONORAIRES, HYP_DEFAUT, TARIF } from "@/lib/offre";
 import { dateFr, eur } from "@/lib/format";
 
-export const metadata = { title: "Proposition commerciale — frima pour Brévane" };
+export const metadata = { title: "Commercial proposal — frima for Brévane" };
 
 const PERIMETRE: [string, string][] = [
-  ["Présidente", "« Lundi matin » : où l'argent fuit, chiffré ligne par ligne, et l'agent qui prépare les documents à valider."],
-  ["Facturation / assistante d'exploitation Lyon", "Interventions jamais facturées détectées avant la coupure des 6 semaines, facture pré-calculée avec la grille 2026."],
-  ["Recouvrement / DAF", "Relances priorisées (y compris les petites factures jamais relancées), avoirs pour les clients sous contrat facturés à tort."],
-  ["Achats & garanties", "Pièces sous garantie repérées à la pose, demande fabricant pré-remplie avant les 60 jours."],
-  ["Gestionnaire des contrats", "Propositions de renouvellement envoyées un mois avant l'échéance (reconduction expresse)."],
-  ["Techniciens Paris et Lyon", "« Ma tournée » sur leur téléphone : facturer ou pas, garantie, pièces au camion ; clôture en 3 touches au lieu du bon papier."],
+  ["CEO", "“Monday morning”: where money leaks, costed line by line, and the agent that drafts documents for approval."],
+  ["Billing / Lyon operations assistant", "Never-invoiced jobs caught before the 6-week cut-off, invoice pre-calculated with the 2026 rate card."],
+  ["Collections / CFO", "Prioritised reminders (including small invoices never chased), credit notes for contract customers billed in error."],
+  ["Purchasing & warranties", "Parts under warranty spotted when fitted, manufacturer claim pre-filled before the 60-day limit."],
+  ["Contract manager", "Renewal proposals sent one month before expiry (express renewal)."],
+  ["Paris and Lyon technicians", "“My round” on their phone: bill or not, warranty, parts for the van; 3-tap close-out instead of the paper job sheet."],
 ];
 
 export default function Offre() {
@@ -24,16 +24,16 @@ export default function Offre() {
   const an1 = anneeUn(e, HYP_DEFAUT);
   return (
     <main className="mx-auto max-w-4xl px-4 pb-16">
-      <EnTete chip={<>Proposition commerciale · données du {dateFr(b.export_date)}</>} titre="frima pour Brévane Froid & Cuisine"
-        sous="Pour la Présidente, copie à Maître Claire Dorval.">
-        <BoutonImprimer /><Link href="/administrateur" className="btn btn-ghost">Version administrateur →</Link>
+      <EnTete chip={<>Commercial proposal · data as of {dateFr(b.export_date)}</>} titre="frima for Brévane Froid & Cuisine"
+        sous="For the CEO, copy to Maître Claire Dorval.">
+        <BoutonImprimer /><Link href="/administrateur" className="btn btn-ghost">Administrator version →</Link>
       </EnTete>
 
       <section className="mt-10 grid gap-4 sm:grid-cols-3">
         {[
-          ["Mise en place", eur(TARIF.installation), "Aucun matériel, aucun investissement."],
-          ["30 premiers jours", "Gratuit", "On mesure les euros récupérés."],
-          ["Ensuite", `${TARIF.successFee * 100} % des pertes récupérées`, `${TARIF.moisSuccessFee} mois, puis ${eur(TARIF.forfaitMensuel)} / mois.`],
+          ["Set-up", eur(TARIF.installation), "No hardware, no investment."],
+          ["First 30 days", "Free", "We measure the euros recovered."],
+          ["Then", `${TARIF.successFee * 100}% of losses recovered`, `${TARIF.moisSuccessFee} months, then ${eur(TARIF.forfaitMensuel)} / month.`],
         ].map(([t, v, d]) => (
           <div key={t} className="card p-6 text-center">
             <div className="text-sm text-muted">{t}</div>
@@ -44,59 +44,59 @@ export default function Offre() {
       </section>
 
       <section className="card-m mt-8 p-8 text-center sm:p-10">
-        <div className="text-sm text-muted">Année 1, honoraires déduits</div>
+        <div className="text-sm text-muted">Year 1, net of fees</div>
         <div className="num mt-2 text-[clamp(2.6rem,1.8rem+3vw,4rem)] font-semibold leading-none tracking-[-0.04em] text-accent">+{eur(an1.resultatNet)}</div>
-        <div className="mt-2 text-lg font-medium">de résultat en année 1</div>
-        <p className="mt-2 text-sm text-muted">Si la moitié des pertes est récupérée. Réglable dans le détail.</p>
+        <div className="mt-2 text-lg font-medium">profit in year 1</div>
+        <p className="mt-2 text-sm text-muted">If half the losses are recovered. Adjustable in the breakdown.</p>
       </section>
 
       <details className="card mt-6 p-5">
-        <summary className="cursor-pointer font-medium">Voir le détail du calcul</summary>
+        <summary className="cursor-pointer font-medium">See the calculation</summary>
         <p className="mt-3 text-sm text-muted">
-          Exports du {dateFr(b.export_date)} : <b className="num text-ink">{eur(e.perteAnnuelle)}</b> de pertes récurrentes par an ;{" "}
-          <b className="num text-ink">{eur(e.echu)}</b> d&apos;échu non encaissé, dont <b className="num text-ink">{eur(e.echuBase)}</b> de {e.echuBaseLibelle} crédités à l&apos;outil.
-          Honoraires : {BASE_HONORAIRES} Constaté dans Sage / EBP.
+          Exports dated {dateFr(b.export_date)}: <b className="num text-ink">{eur(e.perteAnnuelle)}</b> of recurring losses per year;{" "}
+          <b className="num text-ink">{eur(e.echu)}</b> overdue and uncollected, of which <b className="num text-ink">{eur(e.echuBase)}</b> ({e.echuBaseLibelle}) credited to the tool.
+          Fees: {BASE_HONORAIRES} As recorded in Sage / EBP.
         </p>
         <div className="mt-4"><RoiAnneeUn e={e} /></div>
       </details>
 
       <details className="card mt-4 p-5">
-        <summary className="cursor-pointer font-medium">Qui l&apos;utilise, et ce que nous ne faisons pas</summary>
+        <summary className="cursor-pointer font-medium">Who uses it, and what we don&apos;t do</summary>
         <ul className="mt-3 divide-y divide-[var(--line)]">
           {PERIMETRE.map(([qui, quoi]) => <li key={qui} className="grid gap-1 py-3 sm:grid-cols-[220px_1fr]"><b>{qui}</b><span>{quoi}</span></li>)}
         </ul>
         <div className="mt-4 grid gap-6 sm:grid-cols-2">
           <div>
-            <h2 className="font-semibold">Ce que nous ne faisons pas</h2>
+            <h2 className="font-semibold">What we don&apos;t do</h2>
             <ul className="mt-2 list-disc space-y-1.5 pl-5 text-sm">
-              <li>Aucun envoi sans validation d&apos;un salarié Brévane.</li>
-              <li>Aucun poste supprimé : on rend du temps aux équipes.</li>
-              <li>Aucun montant calculé par l&apos;IA.</li>
-              <li>On lit Sage, EBP, Sellsy et l&apos;appli terrain, sans les remplacer.</li>
+              <li>Nothing is sent without approval from a Brévane employee.</li>
+              <li>No jobs cut: we give time back to the teams.</li>
+              <li>No amount is calculated by AI.</li>
+              <li>We read Sage, EBP, Sellsy and the field app, without replacing them.</li>
             </ul>
           </div>
           <div>
-            <h2 className="font-semibold">Données et RGPD</h2>
+            <h2 className="font-semibold">Data and GDPR</h2>
             <ul className="mt-2 list-disc space-y-1.5 pl-5 text-sm">
-              <li>Démo sur données 100 % synthétiques.</li>
-              <li>En production : noms et contacts masqués avant l&apos;IA.</li>
-              <li>Hébergement UE, accès nominatifs, journal complet.</li>
-              <li>Fin de contrat : export puis suppression sous 30 jours.</li>
+              <li>Demo on 100% synthetic data.</li>
+              <li>In production: names and contact details masked before AI.</li>
+              <li>EU hosting, named access, full audit log.</li>
+              <li>End of contract: export, then deletion within 30 days.</li>
             </ul>
           </div>
         </div>
       </details>
 
       <section className="mt-14 grid gap-8 border-t rule pt-8 sm:grid-cols-2">
-        {["Pour Brévane Froid & Cuisine SAS", "Pour frima"].map((qui) => (
+        {["For Brévane Froid & Cuisine SAS", "For frima"].map((qui) => (
           <div key={qui}>
             <div className="font-semibold">{qui}</div>
             <div className="mt-8 border-b border-ink" />
-            <div className="mt-1 text-xs text-muted">Nom, qualité, date et signature</div>
+            <div className="mt-1 text-xs text-muted">Name, title, date and signature</div>
           </div>
         ))}
         <div className="sm:col-span-2">
-          <div className="font-semibold">Vu par l&apos;administratrice judiciaire (procédure de sauvegarde du 14/10/2026)</div>
+          <div className="font-semibold">Seen by the court-appointed administrator (safeguard proceedings of 14/10/2026)</div>
           <div className="mt-8 border-b border-ink sm:w-1/2" />
         </div>
       </section>

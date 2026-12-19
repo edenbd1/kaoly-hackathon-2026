@@ -24,12 +24,12 @@ export type Entrees = {
 export type Hyp = { recup: number; partEchu: number };
 
 /** Base des honoraires, identique partout (offre, note administrateur). */
-export const BASE_HONORAIRES = "15 % des pertes récurrentes récupérées (HT) et 10 % des relances payées (HT), du 2e au 7e mois, puis forfait mensuel. Le rattrapage ponctuel n'est pas facturé.";
+export const BASE_HONORAIRES = "15% of recurring losses recovered (excl. VAT) and 10% of reminders paid (excl. VAT), from month 2 to month 7, then a flat monthly fee. One-off catch-up is not charged.";
 
 /** Hypothèses par défaut des curseurs (réglables à l'écran). */
 export const HYP_DEFAUT: Hyp = { recup: 0.5, partEchu: 0.25 };
 
-const MOIS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
+const MOIS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 const HT = (ttc: number) => ttc / 1.2;
 
@@ -80,11 +80,11 @@ export function semestreUn(e: Entrees, h: Hyp) {
   for (let m = 3; m < 6; m++) put(renouv, m + lag, (h.recup * e.renouvellementsAn * TTC) / 12);
 
   const sources = [
-    { libelle: "Factures oubliées encore facturables (rattrapage)", hyp: `facturées en janvier, payées à M+${lag} (délai médian ${e.delaiPaiementJ} j)`, v: rattrapage, ttc: true, relance: false },
-    { libelle: "Interventions facturées le jour même au lieu d'être perdues", hyp: `flux mensuel, payé à M+${lag}`, v: courant, ttc: true, relance: false },
-    { libelle: "Relances outillées", hyp: `base : ${e.echuBaseLibelle}, étalée sur 6 mois`, v: relances, ttc: true, relance: true },
-    { libelle: "Avoirs garantie fabricant (HT)", hyp: "réclamés sous 60 jours, avoir reçu à M+1 (moins à payer aux fournisseurs)", v: garanties, ttc: false, relance: false },
-    { libelle: "Contrats renouvelés à temps", hyp: `facturés à la signature, payés à M+${lag}`, v: renouv, ttc: true, relance: false },
+    { libelle: "Forgotten invoices still billable (catch-up)", hyp: `invoiced in January, paid at M+${lag} (median delay ${e.delaiPaiementJ} days)`, v: rattrapage, ttc: true, relance: false },
+    { libelle: "Jobs invoiced same day instead of being lost", hyp: `monthly flow, paid at M+${lag}`, v: courant, ttc: true, relance: false },
+    { libelle: "Tool-assisted payment reminders", hyp: `base: ${e.echuBaseLibelle}, spread over 6 months`, v: relances, ttc: true, relance: true },
+    { libelle: "Manufacturer warranty credits (excl. VAT)", hyp: "claimed within 60 days, credit received at M+1 (less owed to suppliers)", v: garanties, ttc: false, relance: false },
+    { libelle: "Contracts renewed on time", hyp: `invoiced at signature, paid at M+${lag}`, v: renouv, ttc: true, relance: false },
   ];
   const brut = z().map((_, m) => sources.reduce((s, x) => s + x.v[m], 0));
   // Honoraires : exactement ceux de l'offre (anneeUn), mois 1 à 6 — une seule logique de facturation.

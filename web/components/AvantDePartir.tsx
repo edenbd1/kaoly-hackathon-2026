@@ -21,8 +21,8 @@ export function AvantDePartirCourt({ brief }: { brief?: Brief }) {
       {al.slice(0, 2).map((a, i) => (
         <div key={i} className={`rounded-sm border px-3 py-2 text-base font-semibold leading-snug ${STYLE[a.niveau] ?? STYLE.info}`}>{ICONE[a.niveau] ?? "•"} {a.texte}</div>
       ))}
-      {al.length > 2 && <div className="text-sm text-muted">+ {al.length - 2} autre{al.length > 3 ? "s" : ""} alerte{al.length > 3 ? "s" : ""}</div>}
-      {n > 0 && <div className="text-base">📦 {n} pièce{n > 1 ? "s" : ""} à prendre au magasin avant de partir</div>}
+      {al.length > 2 && <div className="text-sm text-muted">+ {al.length - 2} more alert{al.length > 3 ? "s" : ""}</div>}
+      {n > 0 && <div className="text-base">📦 {n} part{n > 1 ? "s" : ""} to pick up at the warehouse before leaving</div>}
     </div>
   );
 }
@@ -37,7 +37,7 @@ export default function AvantDePartir({ brief }: { brief?: Brief }) {
   if (rien) return null;
   return (
     <section className="mt-4 rounded-sm border-2 border-ink bg-card p-4">
-      <h2 className="text-xl font-bold">Avant de partir</h2>
+      <h2 className="text-xl font-bold">Before you leave</h2>
       {al.length > 0 && (
         <ul className="mt-3 space-y-2">
           {al.map((a, i) => (
@@ -47,12 +47,12 @@ export default function AvantDePartir({ brief }: { brief?: Brief }) {
       )}
       {charger.length > 0 && (
         <div className="mt-4">
-          <h3 className="font-semibold">📦 À charger dans le camion</h3>
+          <h3 className="font-semibold">📦 Load into the van</h3>
           <ul className="mt-1 divide-y divide-[var(--line)] rounded-sm border rule bg-paper">
             {charger.map((p) => (
               <li key={p.ref} className="flex items-center justify-between gap-2 px-3 py-2">
                 <span><span className="num text-sm font-semibold">{p.ref}</span><br /><span className="text-sm text-muted">{p.libelle.trim()}</span></span>
-                <span className="shrink-0 text-right text-sm">{p.source}{p.qte_magasin != null && <><br /><span className="num text-muted">{p.qte_magasin} en stock</span></>}</span>
+                <span className="shrink-0 text-right text-sm">{p.source}{p.qte_magasin != null && <><br /><span className="num text-muted">{p.qte_magasin} in stock</span></>}</span>
               </li>
             ))}
           </ul>
@@ -60,16 +60,16 @@ export default function AvantDePartir({ brief }: { brief?: Brief }) {
       )}
       {autres.length > 0 && (
         <div className="mt-4">
-          <h3 className="font-semibold">🔧 Sur place, profites-en pour</h3>
+          <h3 className="font-semibold">🔧 While on site, also</h3>
           <ul className="mt-1 space-y-1 text-base">
             {autres.map((m) => <li key={m.id}><span className="num text-sm">{m.id}</span> {m.type} — <span className="text-muted">{m.raison}</span></li>)}
           </ul>
         </div>
       )}
       {(brief.impayes_client_eur ?? 0) > 0 && (
-        <p className="mt-4 text-base">💶 Ce client nous doit <b className="num">{eur(brief.impayes_client_eur!)}</b> d&apos;échu : pas de remise, le bureau est prévenu.</p>
+        <p className="mt-4 text-base">💶 This customer owes us <b className="num">{eur(brief.impayes_client_eur!)}</b> overdue: no discount, the office has been notified.</p>
       )}
-      {brief.contrat_echu && <p className="mt-2 text-base">📄 Son contrat est échu : propose le renouvellement, le commercial est prévenu.</p>}
+      {brief.contrat_echu && <p className="mt-2 text-base">📄 Their contract has expired: offer a renewal, sales has been notified.</p>}
     </section>
   );
 }

@@ -32,6 +32,8 @@ def write_meta():
     sites = dict(re.findall(r"(IDF|LY): n=[\d,]+ median=[\d.]+ exact=([\d.]+)%", out))
     meta = dict(row_counts=counts, validation=dict(n=int(m[1].replace(",", "")), median=float(m[2]), exact_pct=float(m[3]),
                 exact_idf=float(sites["IDF"]), exact_ly=float(sites["LY"])))
+    meta["validation"]["definition"] = "facture réelle = montant recalculé (grille 2026 + contrat actif) à 1 % près"
+    meta["validation"]["ecarts"] = json.loads((OUT / "ecarts.json").read_text())
     (WEB / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1))
 
 def main():
@@ -50,6 +52,8 @@ def main():
     WEB.mkdir(parents=True, exist_ok=True)
     write_meta()
     (WEB / "brain.json").write_text(json.dumps(brain, ensure_ascii=False, default=str))
+    for m in ("tournee.py", "brief.py"):
+        subprocess.run([sys.executable, str(HERE / m)], check=True, stdout=subprocess.DEVNULL)
     for c, v in cats.items(): print(f"{c:11} {v['annual_eur']:>12,} /an   {v['now_eur']:>12,} maintenant")
 
 if __name__ == "__main__":

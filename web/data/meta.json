@@ -26,6 +26,284 @@
   "median": 1.0,
   "exact_pct": 95.9,
   "exact_idf": 98.3,
-  "exact_ly": 85.8
+  "exact_ly": 85.8,
+  "definition": "facture réelle = montant recalculé (grille 2026 + contrat actif) à 1 % près",
+  "ecarts": [
+   {
+    "id": "LY25-0646",
+    "site": "Lyon",
+    "client": "411LY1880",
+    "nom": "Grand Hôtel Ambre Nord 3",
+    "type": "revisite",
+    "formule": "hors contrat",
+    "facture_ht": 86.0,
+    "attendu_ht": 1244.52,
+    "ecart": -1158.52
+   },
+   {
+    "id": "LY25-6081",
+    "site": "Lyon",
+    "client": "411LY2282",
+    "nom": "Chez du Coin Sud 82",
+    "type": "revisite",
+    "formule": "hors contrat",
+    "facture_ht": 129.0,
+    "attendu_ht": 1287.52,
+    "ecart": -1158.52
+   },
+   {
+    "id": "LY25-3991",
+    "site": "Lyon",
+    "client": "411LY1416",
+    "nom": "Brasserie Le Balto Centre 42",
+    "type": "revisite",
+    "formule": "hors contrat",
+    "facture_ht": 86.0,
+    "attendu_ht": 1244.52,
+    "ecart": -1158.52
+   },
+   {
+    "id": "LY25-3773",
+    "site": "Lyon",
+    "client": "411LY1232",
+    "nom": "PÂTISSERIE D'ANTAN SUD 28",
+    "type": "revisite",
+    "formule": "hors contrat",
+    "facture_ht": 86.0,
+    "attendu_ht": 1244.52,
+    "ecart": -1158.52
+   },
+   {
+    "id": "LY26-2095",
+    "site": "Lyon",
+    "client": "411LY1936",
+    "nom": "L'AUBERGE DE LILI II 61",
+    "type": "revisite",
+    "formule": "hors contrat",
+    "facture_ht": 86.0,
+    "attendu_ht": 1244.52,
+    "ecart": -1158.52
+   },
+   {
+    "id": "LY26-0879",
+    "site": "Lyon",
+    "client": "411LY1496",
+    "nom": "HÔTEL MERCURE-NORD CENTRE 52",
+    "type": "revisite",
+    "formule": "hors contrat",
+    "facture_ht": 172.0,
+    "attendu_ht": 1330.52,
+    "ecart": -1158.52
+   },
+   {
+    "id": "LY26-4054",
+    "site": "Lyon",
+    "client": "411LY1490",
+    "nom": "Cantine Parc Tertiaire Bis 40",
+    "type": "revisite",
+    "formule": "hors contrat",
+    "facture_ht": 172.0,
+    "attendu_ht": 1330.52,
+    "ecart": -1158.52
+   },
+   {
+    "id": "LY24-0266",
+    "site": "Lyon",
+    "client": "411LY2434",
+    "nom": "Snack Tacos City Bis 20",
+    "type": "revisite",
+    "formule": "hors contrat",
+    "facture_ht": 86.0,
+    "attendu_ht": 1171.64,
+    "ecart": -1085.64
+   },
+   {
+    "id": "LY26-5932",
+    "site": "Lyon",
+    "client": "411LY0926",
+    "nom": "LE COMPTOIR NONNA BIS 55",
+    "type": "revisite",
+    "formule": "Essentiel",
+    "facture_ht": 86.0,
+    "attendu_ht": 1158.52,
+    "ecart": -1072.52
+   },
+   {
+    "id": "LY26-2667",
+    "site": "Lyon",
+    "client": "411LY1736",
+    "nom": "Primeur Express II 95",
+    "type": "revisite",
+    "formule": "hors contrat",
+    "facture_ht": 86.0,
+    "attendu_ht": 1146.42,
+    "ecart": -1060.42
+   },
+   {
+    "id": "LY25-1136",
+    "site": "Lyon",
+    "client": "411LY1908",
+    "nom": "L'Atelier Sauvage Bis 60",
+    "type": "revisite",
+    "formule": "hors contrat",
+    "facture_ht": 86.0,
+    "attendu_ht": 1105.48,
+    "ecart": -1019.48
+   },
+   {
+    "id": "LY26-3341",
+    "site": "Lyon",
+    "client": "411LY1608",
+    "nom": "CHEZ RITAL GARE 64",
+    "type": "revisite",
+    "formule": "hors contrat",
+    "facture_ht": 86.0,
+    "attendu_ht": 1105.48,
+    "ecart": -1019.48
+   },
+   {
+    "id": "LY26-4932",
+    "site": "Lyon",
+    "client": "411LY0232",
+    "nom": "COLLECTIVIA LYON-9E",
+    "type": "revisite",
+    "formule": "hors contrat",
+    "facture_ht": 129.0,
+    "attendu_ht": 1148.48,
+    "ecart": -1019.48
+   },
+   {
+    "id": "LY25-4473",
+    "site": "Lyon",
+    "client": "411LY1582",
+    "nom": "CANTINE TOUR HORIZON BIS 49",
+    "type": "revisite",
+    "formule": "hors contrat",
+    "facture_ht": 86.0,
+    "attendu_ht": 1105.48,
+    "ecart": -1019.48
+   },
+   {
+    "id": "LY25-2593",
+    "site": "Lyon",
+    "client": "411LY0174",
+    "nom": "Poké Rivage Lyon-5e",
+    "type": "revisite",
+    "formule": "hors contrat",
+    "facture_ht": 172.0,
+    "attendu_ht": 1191.48,
+    "ecart": -1019.48
+   },
+   {
+    "id": "LY25-0296",
+    "site": "Lyon",
+    "client": "411LY2282",
+    "nom": "Chez du Coin Sud 82",
+    "type": "revisite",
+    "formule": "hors contrat",
+    "facture_ht": 172.0,
+    "attendu_ht": 1191.48,
+    "ecart": -1019.48
+   },
+   {
+    "id": "INT-IDF-2025-16621",
+    "site": "Paris",
+    "client": "CLI-17871",
+    "nom": "Hôtel Le Bellevue Sud 22",
+    "type": "revisite",
+    "formule": "hors contrat",
+    "facture_ht": 1097.38,
+    "attendu_ht": 2102.76,
+    "ecart": -1005.38
+   },
+   {
+    "id": "LY25-0158",
+    "site": "Lyon",
+    "client": "411LY1540",
+    "nom": "Chez Basilic Nord 45",
+    "type": "revisite",
+    "formule": "hors contrat",
+    "facture_ht": 86.0,
+    "attendu_ht": 1091.38,
+    "ecart": -1005.38
+   },
+   {
+    "id": "LY26-0493",
+    "site": "Lyon",
+    "client": "411LY2142",
+    "nom": "LE COMPTOIR DU COIN SUD 93",
+    "type": "revisite",
+    "formule": "hors contrat",
+    "facture_ht": 172.0,
+    "attendu_ht": 1177.38,
+    "ecart": -1005.38
+   },
+   {
+    "id": "LY25-0532",
+    "site": "Lyon",
+    "client": "411LY0514",
+    "nom": "GRAND HÔTEL VICTORIA BIS 85",
+    "type": "revisite",
+    "formule": "hors contrat",
+    "facture_ht": 86.0,
+    "attendu_ht": 1091.38,
+    "ecart": -1005.38
+   },
+   {
+    "id": "LY26-3007",
+    "site": "Lyon",
+    "client": "411LY1040",
+    "nom": "La Table Gourmand Bis 89",
+    "type": "revisite",
+    "formule": "hors contrat",
+    "facture_ht": 86.0,
+    "attendu_ht": 1091.38,
+    "ecart": -1005.38
+   },
+   {
+    "id": "LY26-4553",
+    "site": "Lyon",
+    "client": "411LY1022",
+    "nom": "Hôtel Le Saint-Paul Gare 6",
+    "type": "revisite",
+    "formule": "hors contrat",
+    "facture_ht": 86.0,
+    "attendu_ht": 1091.38,
+    "ecart": -1005.38
+   },
+   {
+    "id": "LY26-2756",
+    "site": "Lyon",
+    "client": "411LY2004",
+    "nom": "LE COMPTOIR BELLE ÉPOQUE GARE 5",
+    "type": "revisite",
+    "formule": "hors contrat",
+    "facture_ht": 86.0,
+    "attendu_ht": 1091.38,
+    "ecart": -1005.38
+   },
+   {
+    "id": "INT-IDF-2026-13756",
+    "site": "Paris",
+    "client": "CLI-15756",
+    "nom": "Pâtisserie des Lilas Gare 79",
+    "type": "revisite",
+    "formule": "hors contrat",
+    "facture_ht": 1097.38,
+    "attendu_ht": 2102.76,
+    "ecart": -1005.38
+   },
+   {
+    "id": "LY25-2283",
+    "site": "Lyon",
+    "client": "411LY0920",
+    "nom": "Restaurant d'entreprise Parc Tertiaire Centre 35",
+    "type": "revisite",
+    "formule": "hors contrat",
+    "facture_ht": 172.0,
+    "attendu_ht": 1177.38,
+    "ecart": -1005.38
+   }
+  ]
  }
 }

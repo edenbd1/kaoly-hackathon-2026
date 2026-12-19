@@ -15,7 +15,7 @@ const PERIMETRE: [string, string][] = [
   ["Recouvrement / DAF", "Relances priorisées (y compris les petites factures jamais relancées), avoirs pour les clients sous contrat facturés à tort."],
   ["Achats & garanties", "Pièces sous garantie repérées à la pose, demande fabricant pré-remplie avant les 60 jours."],
   ["Gestionnaire des contrats", "Propositions de renouvellement envoyées un mois avant l'échéance (reconduction expresse)."],
-  ["Techniciens Paris et Lyon", "« Ma tournée » sur leur téléphone : facturer ou pas, garantie, pièces au camion ; compte rendu dicté au lieu du bon papier."],
+  ["Techniciens Paris et Lyon", "« Ma tournée » sur leur téléphone : facturer ou pas, garantie, pièces au camion ; clôture en 3 touches au lieu du bon papier."],
 ];
 
 export default function Offre() {

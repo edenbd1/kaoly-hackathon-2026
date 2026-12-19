@@ -9,7 +9,7 @@ export default function TourneeIndex() {
   return (
     <main className="mx-auto max-w-3xl px-4 pb-16">
       <EnTete chip="Sur le téléphone du technicien · semaine du 1er au 5 décembre 2026" titre="C'est qui ?"
-        sous="Un seul écran par client : facturer ou pas, garantie, pièces dans le camion. Et on dicte le compte rendu au lieu de l'écrire. Paris et Lyon, même outil — fini les bons papier." />
+        sous="Un seul écran par client : facturer ou pas, garantie, pièces dans le camion. Et on clôture en 3 touches, sans rien écrire. Paris et Lyon, même outil — fini les bons papier." />
       {tournee.brief_stats && (
         <section className="mt-6 rounded-sm border-2 border-ink bg-card p-4">
           <div className="text-xs uppercase tracking-wider text-muted">Pour le dispatch · semaine du 1er au 5 décembre</div>

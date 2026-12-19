@@ -7,7 +7,7 @@ export const AGENTS: { agent: string; kinds: string[]; documents: string; lit: s
   { agent: "Agent commercial", kinds: ["renouvellement", "proposition_contrat", "proposition_controle_fgas"], documents: "Propositions de renouvellement, de contrat, de contrôle F-gas ; devis en attente", lit: "contrats, parc, historique de pannes" },
   { agent: "Agent magasin", kinds: ["kit_van"], documents: "Note interne : pièces à ajouter au camion", lit: "retours, stock camions, catalogue" },
   { agent: "Agent service client", kinds: ["autre"], documents: "Note interne", lit: "appels Aircall" },
-  { agent: "Assistant terrain (dictée)", kinds: ["rapport"], documents: "Bon d'intervention, SMS client, facture pré-calculée", lit: "visite planifiée, contrat, catalogue" },
+  { agent: "Clôture terrain (sans IA)", kinds: ["rapport"], documents: "Bon d'intervention, SMS client, facture calculée", lit: "visite planifiée, contrat, catalogue" },
 ];
 
 export const agentPour = (kind: string, devis = false) =>

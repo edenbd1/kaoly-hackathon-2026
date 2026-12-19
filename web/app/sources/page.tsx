@@ -78,7 +78,7 @@ export default function Sources() {
       <details className="card mt-3 p-4"><summary className="cursor-pointer font-medium">Voir le détail</summary>
       <ul className="mt-3 list-disc space-y-2 pl-5 leading-relaxed">
         <li><b>Chiffres, rapprochements, factures, montants des brouillons :</b> code déterministe (pandas côté pipeline, TypeScript côté serveur). Aucun montant n&apos;est calculé par un modèle.</li>
-        <li><b>Dictée du technicien → bon structuré :</b> un modèle de langage extrait résultat, pièces, durée et SMS client. Une pièce n&apos;est facturée que si sa référence a été dite ou est la pièce attendue ; sinon elle reste « à confirmer ».</li>
+        <li><b>Clôture du technicien :</b> 3 touches (résultat, pièces du catalogue, temps). Aucune IA : la facture et le SMS client sortent du moteur.</li>
         <li><b>Brouillons d&apos;action</b> (garantie, avoir, relance, renouvellement…) : texte rédigé à partir des champs de la ligne choisie, montants fournis par le moteur, à relire avant envoi.</li>
         <li>Modèles via Vercel AI Gateway : <span className="num">{MODELS.join(" → ")}</span> (bascule automatique en cas d&apos;accès refusé ou de limite de débit ; le modèle utilisé est affiché sous chaque résultat).</li>
       </ul>

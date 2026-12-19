@@ -17,6 +17,6 @@ export function briefJournee(prenom: string, jour: string, jobs: Job[]) {
     for (const p of j.brief?.a_charger ?? []) if (p.source?.toLowerCase().includes("magasin")) magasin.set(p.ref, `${p.ref} ${p.libelle}`);
   }
   if (magasin.size) l.push("", "Pièces à prendre au magasin :", ...[...magasin.values()].map((p) => `• ${p}`));
-  l.push("", "Détail et dictée du rapport dans l'appli Brévane.");
+  l.push("", "Détail de chaque visite dans l'appli Brévane.");
   return l.join("\n");
 }

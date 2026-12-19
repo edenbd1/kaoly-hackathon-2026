@@ -68,15 +68,23 @@ export default function Home() {
           </div>
           <div className="grid gap-4 md:grid-cols-3">
             {[
-              ["01", "Le technicien dicte", "Le bon se remplit tout seul, au camion.", "M12 4a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V7a3 3 0 0 1 3-3zM6 11a6 6 0 0 0 12 0M12 17v3"],
+              ["01", "Le technicien touche 3 fois", "Réparé, pièces, temps. Ni texte, ni voix.", "M12 4a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V7a3 3 0 0 1 3-3zM6 11a6 6 0 0 0 12 0M12 17v3"],
               ["02", "Le moteur calcule", "La facture est prête avant de repartir.", "M7 3h10v18l-2.5-1.5L12 21l-2.5-1.5L7 21zM10 8h4M10 12h4M10 16h2"],
               ["03", "L'agent prépare", "Le lundi, tout est rédigé. Vous validez.", "M4 6h16v12H4zM4 7l8 6 8-6"],
             ].map(([n, t, d, ico]) => (
               <article key={n} className="card p-2">
                 <div className="panel-tint grid h-40 place-items-center" aria-hidden>
+                  {n === "01" ? (
+                    <span className="grid grid-cols-3 gap-2 px-4">
+                      {[["✅", "Réparé"], ["📦", "Pièce"], ["🚪", "Absent"]].map(([i, l], k) => (
+                        <span key={l} className={`grid h-20 w-20 place-items-center rounded-[14px] border-2 bg-white text-xs font-semibold ${k === 0 ? "border-accent" : "border-line"}`}><span className="text-2xl">{i}</span>{l}</span>
+                      ))}
+                    </span>
+                  ) : (
                   <span className="grid size-16 place-items-center rounded-[18px] bg-white shadow-[var(--shadow-m)]">
                     <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="var(--accent)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={ico} /></svg>
                   </span>
+                  )}
                 </div>
                 <div className="p-4 pt-5">
                   <span className="chip">Étape {n}</span>

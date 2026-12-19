@@ -145,9 +145,9 @@ export default function DemandeClient({ exemples }: { exemples: Resume[] }) {
               <div className="text-xs uppercase tracking-wider text-muted">Le technicien part avec</div>
               <ul className="mt-1 space-y-1 text-sm">
                 {rep.pieces_a_charger.map((p) => (
-                  <li key={p.ref} className="flex items-baseline justify-between gap-3">
+                  <li key={p.ref} className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between sm:gap-3">
                     <span>{p.libelle} <span className="num text-xs text-muted">{p.ref}</span></span>
-                    <span className={`num shrink-0 text-xs ${p.stock ? "text-ok" : "text-warn"}`}>{p.stock == null ? "stock inconnu" : p.stock ? `${p.stock} en stock à ${p.magasin}` : `rupture à ${p.magasin}`}</span>
+                    <span className={`num text-xs sm:shrink-0 ${p.stock ? "text-ok" : "text-warn"}`}>{p.stock == null ? "stock inconnu" : p.stock ? `${p.stock} en stock à ${p.magasin}` : `rupture à ${p.magasin}`}</span>
                   </li>
                 ))}
               </ul>

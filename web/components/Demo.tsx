@@ -6,6 +6,7 @@ import type { Facture } from "@/lib/billing";
 import type { LigneMontant } from "@/lib/montants";
 import type { Entrees } from "@/lib/offre";
 import { csvCompta } from "@/lib/exportCompta";
+import { joliLabel } from "@/lib/format";
 import AvantDePartir from "./AvantDePartir";
 import { RoiAnneeUn } from "./Simulateur";
 
@@ -153,7 +154,7 @@ function Etape2({ une, lignes, gagner }: Props & { gagner: (g: Gain) => void }) 
           return (
             <li key={i} className="py-3">
               <button onClick={() => r.texte && setOuvert(ouvert === i ? null : i)} className="flex w-full items-baseline justify-between gap-4 text-left text-lg">
-                <span>{l.label}</span>
+                <span>{joliLabel(l.label)}</span>
                 <span className="flex shrink-0 items-baseline gap-3">
                   <span className="num font-semibold">{e2(l.eur)} HT</span>
                   <span className={`text-sm ${r.etat === "ok" ? "text-ok" : r.etat === "erreur" ? "text-leak" : "text-muted"}`}>
@@ -230,9 +231,9 @@ function Etape4({ job, dictee, gagner }: Props & { gagner: (g: Gain) => void }) 
             <table className="mt-2 w-full text-lg">
               <tbody>
                 {rep.facture.lignes.map((l, i) => (
-                  <tr key={i} className="border-t rule"><td className="py-1 pr-2">{l.libelle}</td><td className={`num text-right ${l.total_ht === 0 ? "text-muted line-through" : ""}`}>{e2(l.total_ht === 0 ? l.pu_ht * l.quantite : l.total_ht)}</td></tr>
+                  <tr key={i} className="border-t rule"><td className="py-1 pr-2">{l.libelle}</td><td className={`num whitespace-nowrap text-right ${l.total_ht === 0 ? "text-muted line-through" : ""}`}>{e2(l.total_ht === 0 ? l.pu_ht * l.quantite : l.total_ht)}</td></tr>
                 ))}
-                <tr className="border-t-2 border-ink text-2xl font-bold"><td className="py-2">Total HT</td><td className="num text-right">{e2(rep.facture.total_ht)}</td></tr>
+                <tr className="border-t-2 border-ink text-2xl font-bold"><td className="py-2">Total HT</td><td className="num whitespace-nowrap text-right">{e2(rep.facture.total_ht)}</td></tr>
               </tbody>
             </table>
             {x && <button onClick={telecharger} className="mt-3 rounded-sm bg-ink px-4 py-2 font-semibold text-paper">Exporter vers {x.outil}</button>}

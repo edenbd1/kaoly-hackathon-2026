@@ -15,27 +15,27 @@ export default function Administrateur() {
   return (
     <main className="mx-auto max-w-5xl px-4 pb-16">
       <EnTete chip="Note d'une page · procédure de sauvegarde ouverte le 14/10/2026" titre="Trésorerie générée au 1er semestre 2027"
-        sous={<>À l&apos;attention de Maître Claire Dorval. Le plan doit montrer de la trésorerie dès le premier semestre : voici ce que l&apos;outil peut faire entrer, mois par mois, à partir des exports Brévane du {dateFr(b.export_date)}.</>}>
+        sous={<>Pour Maître Claire Dorval. Exports Brévane du {dateFr(b.export_date)}.</>}>
         <BoutonImprimer /><Link href="/offre" className="btn btn-ghost">← Offre complète</Link>
       </EnTete>
 
       <ul className="mt-6 grid gap-3 text-sm sm:grid-cols-3">
-        <li className="rounded-sm border rule bg-card p-3"><b>Aucun investissement</b> : {eur(TARIF.installation)} de mise en place, rien à autoriser au titre du seuil de 10 k€.</li>
-        <li className="rounded-sm border rule bg-card p-3"><b>Aucune embauche, aucun licenciement</b> : les documents sont préparés pour les équipes en place.</li>
-        <li className="rounded-sm border rule bg-card p-3"><b>Rémunération sur l&apos;encaissé</b> : 0 € en janvier (mode ombre), puis {TARIF.successFee * 100} % du HT effectivement encaissé ({TARIF.successFeeRelances * 100} % sur les relances).</li>
+        <li className="card p-4 text-center"><b>{eur(TARIF.installation)} d&apos;investissement</b><br /><span className="text-muted">Sous le seuil des 10 k€.</span></li>
+        <li className="card p-4 text-center"><b>Aucun poste touché</b><br /><span className="text-muted">Ni embauche, ni licenciement.</span></li>
+        <li className="card p-4 text-center"><b>Payé sur l&apos;encaissé</b><br /><span className="text-muted">{TARIF.successFee * 100} % du HT, après un mois gratuit.</span></li>
       </ul>
 
       <section className="mt-8"><TresorerieS1 e={e} /></section>
 
-      <section className="mt-8 text-sm text-muted">
-        <h2 className="text-base font-semibold text-ink">Hypothèses et limites</h2>
+      <details className="card mt-8 p-4 text-sm text-muted">
+        <summary className="cursor-pointer text-base font-medium text-ink">Hypothèses et limites</summary>
         <ul className="mt-2 list-disc space-y-1 pl-5">
           <li>Démarrage au 1er janvier 2027 ; délai de paiement = médiane observée dans les exports ({e.delaiPaiementJ} jours).</li>
           <li>Montants d&apos;entrée calculés par le pipeline sur les exports bruts (voir « Sources ») : factures oubliées encore facturables {eur(e.facturesOublieesNow)} HT, échu non encaissé {eur(e.echu)} TTC dont {eur(e.echuBase)} crédités à l&apos;outil ({e.echuBaseLibelle}), garanties encore réclamables {eur(e.garantiesNow)}, contrats à renouveler sous 90 jours {eur(e.renouvellementsNow)} HT.</li>
           <li>Les pourcentages de récupération sont des hypothèses réglables, pas des engagements ; le mode « ombre » de janvier sert justement à les mesurer.</li>
           <li>Les relances accélèrent l&apos;encaissement de créances existantes (trésorerie) ; seules les fuites récurrentes améliorent le résultat.</li>
         </ul>
-      </section>
+      </details>
     </main>
   );
 }

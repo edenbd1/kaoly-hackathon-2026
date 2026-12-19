@@ -34,17 +34,18 @@ export default function Sources() {
   return (
     <main className="mx-auto max-w-3xl px-4 pb-16">
       <EnTete chip={<>Calcul du {b.generated_at ? dateFr(b.generated_at) : "—"} · exports du {dateFr(b.export_date)}</>} titre="Sources et méthode"
-        sous="Rien n'est saisi à la main : un pipeline Python relit les exports bruts et écrit les fichiers que cette application affiche." />
+        sous="Rien n'est saisi à la main. Tout vient des exports bruts." />
 
       <div><Confiance /></div>
       {!v && <p className="mt-2 text-muted">Validation indisponible (meta.json absent).</p>}
 
       <div className="mt-20" id="methodes"><TitreSection titre="Chaque chiffre, d'où il vient" sous="La méthode de chaque fuite, telle que le pipeline l'applique." /></div>
+      <details className="card mt-3 p-4"><summary className="cursor-pointer font-medium">Voir le détail</summary>
       <ul className="mt-3 space-y-4">
         {b.leaks.map((l) => (
           <li key={l.id} className="rounded-sm border rule bg-card p-4">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <a href={`/#${l.id}`} className="font-semibold underline">{l.title}</a>
+              <a href={`/lundi#${l.id}`} className="font-semibold underline">{l.title}</a>
               <span className="num shrink-0 whitespace-nowrap text-sm">{l.annual_eur === 0 && l.now_eur > 0 ? `${eur(l.now_eur)} (stock)` : `${eur(l.annual_eur)} / an`} · {nb(l.count)} lignes</span>
             </div>
             <p className="mt-1 text-sm leading-relaxed text-muted">{l.method}</p>
@@ -52,7 +53,10 @@ export default function Sources() {
         ))}
       </ul>
 
+      </details>
+
       <div className="mt-20"><TitreSection titre="Fichiers utilisés" sous="Les exports bruts de Paris et de Lyon, avec leur nombre de lignes." /></div>
+      <details className="card mt-3 p-4"><summary className="cursor-pointer font-medium">Voir le détail</summary>
       <ul className="mt-3 divide-y divide-[var(--line)] rounded-sm border rule bg-card">
         {GROUPES.map((g) => (
           <li key={g.fichiers[0]} className="px-4 py-2.5">
@@ -68,13 +72,18 @@ export default function Sources() {
         <li className="px-4 py-2.5 text-sm"><span className="num">documents/* · entretiens/*</span><div className="text-muted">grille tarifaire, conditions de contrat, mémo F-gas, garanties fabricants, 15 entretiens</div></li>
       </ul>
 
+      </details>
+
       <div className="mt-20"><TitreSection titre="Où l'IA intervient, et où elle n'intervient pas" /></div>
+      <details className="card mt-3 p-4"><summary className="cursor-pointer font-medium">Voir le détail</summary>
       <ul className="mt-3 list-disc space-y-2 pl-5 leading-relaxed">
         <li><b>Chiffres, rapprochements, factures, montants des brouillons :</b> code déterministe (pandas côté pipeline, TypeScript côté serveur). Aucun montant n&apos;est calculé par un modèle.</li>
         <li><b>Dictée du technicien → bon structuré :</b> un modèle de langage extrait résultat, pièces, durée et SMS client. Une pièce n&apos;est facturée que si sa référence a été dite ou est la pièce attendue ; sinon elle reste « à confirmer ».</li>
         <li><b>Brouillons d&apos;action</b> (garantie, avoir, relance, renouvellement…) : texte rédigé à partir des champs de la ligne choisie, montants fournis par le moteur, à relire avant envoi.</li>
         <li>Modèles via Vercel AI Gateway : <span className="num">{MODELS.join(" → ")}</span> (bascule automatique en cas d&apos;accès refusé ou de limite de débit ; le modèle utilisé est affiché sous chaque résultat).</li>
       </ul>
+      </details>
+
       <section id="garde-fous" className="mt-20 scroll-mt-24">
         <TitreSection titre="Garde-fous des agents" sous="Aucun agent n'envoie quoi que ce soit, et aucun ne calcule un montant." />
         <ul className="mt-3 list-disc space-y-1.5 pl-5 leading-relaxed">

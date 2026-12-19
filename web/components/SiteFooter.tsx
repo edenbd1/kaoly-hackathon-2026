@@ -3,7 +3,7 @@ import Logo, { MARQUE } from "./Logo";
 import { MODELS } from "@/lib/ai";
 
 const COLONNES = [
-  { titre: "L'outil", liens: [["/lundi", "Lundi matin"], ["/tournee", "Technicien"], ["/client", "Demande de dépannage"], ["/demo", "Démo 3 minutes"]] },
+  { titre: "L'outil", liens: [["/lundi", "Lundi matin"], ["/tournee", "Technicien"], ["/client", "Demande de dépannage"], ["/demo", "Démo 3 minutes"], ["/demo/live", "La chaîne en direct"]] },
   { titre: "L'offre", liens: [["/offre", "Offre et ROI"], ["/administrateur", "Note à l'administrateur"]] },
   { titre: "Preuves", liens: [["/sources", "Sources et méthode"], ["/sources#tests", "Tests pièges en direct"], ["/sources#garde-fous", "Garde-fous des agents"]] },
 ];

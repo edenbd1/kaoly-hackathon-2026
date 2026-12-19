@@ -305,7 +305,7 @@ function Etape6({ offre, gains, total }: Props & { gains: Gain[]; total: number 
         <div><div className="text-sm text-muted">Résultat en année 1</div><div className="num mt-1 text-[2.6rem] font-semibold leading-none tracking-[-0.035em] text-accent">+{e0(anneeUn(offre, HYP_DEFAUT).resultatNet)}</div><div className="mt-1 text-muted">honoraires déduits</div></div>
       </div>
       <details className="card mt-4 p-5"><summary className="cursor-pointer font-medium">Voir le détail du calcul</summary><div className="mt-4"><RoiAnneeUn e={offre} /></div></details>
-      <p className="mt-4"><Link href="/offre" className="text-lg underline">L&apos;offre complète →</Link></p>
+      <p className="mt-4 flex flex-wrap gap-6"><Link href="/demo/live" className="text-lg underline">Toute la chaîne en direct →</Link><Link href="/offre" className="text-lg underline">L&apos;offre complète →</Link></p>
     </section>
   );
 }

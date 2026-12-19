@@ -44,12 +44,13 @@ export default function Offre() {
         </div>
         <div className="rounded-sm border-2 border-ink bg-card p-5">
           <div className="text-sm text-muted">Ensuite</div>
-          <div className="text-3xl font-semibold"><span className="num">{TARIF.successFee * 100} %</span> du récupéré</div>
-          <p className="mt-1 text-sm">pendant {TARIF.moisSuccessFee} mois, uniquement sur l&apos;encaissé, puis <b className="num">{eur(TARIF.forfaitMensuel)}</b>/mois résiliable chaque mois.</p>
+          <div className="text-3xl font-semibold"><span className="num">{TARIF.successFee * 100} %</span> du HT encaissé</div>
+          <p className="mt-1 text-sm"><span className="num">{TARIF.successFeeRelances * 100} %</span> sur les relances, pendant {TARIF.moisSuccessFee} mois, puis <b className="num">{eur(TARIF.forfaitMensuel)}</b>/mois résiliable chaque mois.</p>
         </div>
       </section>
       <p className="mt-3 text-sm text-muted">
-        Base des 15 % : factures rattrapées et payées, avoirs garantie reçus, contrats renouvelés et payés, relances payées — constatés dans Sage / EBP, pas estimés.
+        Base des 15 % : HT des factures rattrapées et payées, avoirs garantie reçus, contrats renouvelés et payés. Base des 10 % : HT des factures
+        jamais relancées avant l&apos;outil puis payées après sa relance. Tout est constaté dans Sage / EBP, pas estimé ; rien n&apos;est dû sur ce qui aurait été payé sans nous.
       </p>
 
       <section className="mt-12">

@@ -28,7 +28,7 @@ export default function Administrateur() {
       <ul className="mt-6 grid gap-3 text-sm sm:grid-cols-3">
         <li className="rounded-sm border rule bg-card p-3"><b>Aucun investissement</b> : {eur(TARIF.installation)} de mise en place, rien à autoriser au titre du seuil de 10 k€.</li>
         <li className="rounded-sm border rule bg-card p-3"><b>Aucune embauche, aucun licenciement</b> : les documents sont préparés pour les équipes en place.</li>
-        <li className="rounded-sm border rule bg-card p-3"><b>Rémunération sur l&apos;encaissé</b> : 0 € en janvier (mode ombre), puis {TARIF.successFee * 100} % de ce qui est effectivement payé.</li>
+        <li className="rounded-sm border rule bg-card p-3"><b>Rémunération sur l&apos;encaissé</b> : 0 € en janvier (mode ombre), puis {TARIF.successFee * 100} % du HT effectivement encaissé ({TARIF.successFeeRelances * 100} % sur les relances).</li>
       </ul>
 
       <section className="mt-8"><TresorerieS1 e={e} /></section>
@@ -37,7 +37,7 @@ export default function Administrateur() {
         <h2 className="text-base font-semibold text-ink">Hypothèses et limites</h2>
         <ul className="mt-2 list-disc space-y-1 pl-5">
           <li>Démarrage au 1er janvier 2027 ; délai de paiement = médiane observée dans les exports ({e.delaiPaiementJ} jours).</li>
-          <li>Montants d&apos;entrée calculés par le pipeline sur les exports bruts (voir « Sources ») : factures oubliées encore facturables {eur(e.facturesOublieesNow)} HT, échu non encaissé {eur(e.echu)} TTC, garanties encore réclamables {eur(e.garantiesNow)}, contrats à renouveler sous 90 jours {eur(e.renouvellementsNow)} HT.</li>
+          <li>Montants d&apos;entrée calculés par le pipeline sur les exports bruts (voir « Sources ») : factures oubliées encore facturables {eur(e.facturesOublieesNow)} HT, échu non encaissé {eur(e.echu)} TTC dont {eur(e.echuBase)} crédités à l&apos;outil ({e.echuBaseLibelle}), garanties encore réclamables {eur(e.garantiesNow)}, contrats à renouveler sous 90 jours {eur(e.renouvellementsNow)} HT.</li>
           <li>Les pourcentages de récupération sont des hypothèses réglables, pas des engagements ; le mode « ombre » de janvier sert justement à les mesurer.</li>
           <li>Les relances accélèrent l&apos;encaissement de créances existantes (trésorerie) ; seules les fuites récurrentes améliorent le résultat.</li>
         </ul>

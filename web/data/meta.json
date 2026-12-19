@@ -1,0 +1,31 @@
+{
+ "row_counts": {
+  "commerce/devis.csv": 4864,
+  "contrats/contrats_maintenance.csv": 1675,
+  "crm/clients_idf_sellsy.csv": 4152,
+  "crm/clients_lyon_ebp.csv": 1229,
+  "finance/factures_idf_sage.csv": 31663,
+  "finance/factures_lyon_ebp.csv": 9661,
+  "interventions/interventions_idf.csv": 41277,
+  "interventions/interventions_lyon.csv": 12942,
+  "interventions/interventions_planifiees.csv": 190,
+  "interventions/pieces_utilisees.csv": 9128,
+  "messagerie/courriels.jsonl": 37462,
+  "messagerie/teams.jsonl": 10830,
+  "parc/parc_equipements.csv": 28580,
+  "rh/planning_techniciens.csv": 30817,
+  "rh/salaries.csv": 160,
+  "stock/catalogue_pieces.csv": 571,
+  "stock/garanties_constructeur.csv": 84,
+  "stock/stock_magasins.csv": 571,
+  "stock/stock_vehicules.csv": 2480,
+  "telephonie/appels_aircall.csv": 93113
+ },
+ "validation": {
+  "n": 34863,
+  "median": 1.0,
+  "exact_pct": 95.9,
+  "exact_idf": 98.3,
+  "exact_ly": 85.8
+ }
+}

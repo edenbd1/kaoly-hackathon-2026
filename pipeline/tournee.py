@@ -86,10 +86,10 @@ def main():
         modele = marque = etype = None
         if j.equipement_id in parcx.index:
             e = parcx.loc[j.equipement_id]; eq_ct = e.contrat_id; modele, marque, etype = e.modele, e.marque, e.type
-            mes = pd.to_datetime(e.date_mise_en_service, errors="coerce")
+            mes = frdate(e.date_mise_en_service)
             charge = f(e.charge_kg)
             tco2 = round(charge * GWP.get(e.fluide, 0) / 1000, 1) if charge is not None and e.fluide in GWP else None
-            last = pd.to_datetime(e.dernier_controle_etancheite, errors="coerce")
+            last = frdate(e.dernier_controle_etancheite)
             period = 6 if (tco2 or 0) >= 50 else 12
             due = bool(tco2 is not None and tco2 >= 5 and (pd.isna(last) or last + pd.DateOffset(months=period) <= d))
             equip.update({"type": e.type, "marque": e.marque, "modele": e.modele, "localisation": e.localisation,

@@ -111,7 +111,7 @@ def leak_fgas(parc, ct, v, cl):
         "annual_eur": r0(annual), "now_eur": r0(now), "count": int(len(od_h) + len(od_s)),
         "said": {"who": "Responsable QHSE", "quote": "Les clients hors contrat qui ont une grosse chambre froide au R404A sont obligés de faire un contrôle par an. On ne leur propose jamais."},
         "data_says": (f"{fr(len(hors))} machines hors contrat sont soumises (≥ 5 t CO2e) dont {fr(len(od_h))} en retard de contrôle "
-                      f"({fr(r0(now))} € de forfaits jamais proposés), et {fr(len(od_s))} machines sous contrat sont en retard alors que c'est nous qui le devons "
+                      f"({fr(r0(now))} € de forfaits à proposer maintenant), et {fr(len(od_s))} machines sous contrat sont en retard alors que c'est nous qui le devons "
                       f"(risque DREAL). À Lyon, {ly_missing:.0%} des charges manquent : imputées par modèle."),
         "method": ("tCO2e = charge_kg × PRG (memo_fluides_frigorigenes_2026) ; seuil 5 t → 12 mois, 50 t → 6 mois. Dernier contrôle = max(parc_equipements.dernier_controle_etancheite, "
                    "dernière visite controle_etancheite terminée dans interventions_idf/lyon). Charges Lyon manquantes imputées par la médiane du même modèle. "
@@ -183,7 +183,8 @@ def leak_kit(v, sal, cat):
         "said": {"who": "Directeur des opérations", "quote": "Notre taux de résolution au premier passage, je dirais 80 %, peut-être un peu moins l'été."},
         "data_says": (f"Résolution au 1er passage réelle : {ftf['IDF']:.0%} à Paris, {ftf['LY']:.0%} à Lyon (pas 80 %, ni « 9 sur 10 »). "
                       f"{fr(n_year)} pannes sur 12 mois finissent en « pièce à commander », dont {not_in_kit_share:.0%} sur des pièces absentes du kit 2019 ; "
-                      f"revisites/pannes = {ratio['IDF']:.0%} Paris vs {ratio['LY']:.0%} Lyon (Lyon n'a pas « deux fois moins de revisites »)."),
+                      f"revisites/pannes = {ratio['IDF']:.0%} Paris vs {ratio['LY']:.0%} Lyon (Lyon n'a pas « deux fois moins de revisites »). "
+                      f"Ces revisites coûtent {fr(r0(annual))} € de temps technicien par an ; le kit 2027 proposé ({fr(r0(sel.cost_all_vans.sum()))} €, sous le plafond de 10 k€) en évite {int(avoided)} (≈ {fr(r0(avoided * cost_one))} €/an de temps rendu)."),
         "method": (f"Pannes terminées avec resultat=piece_a_commander (interventions_idf + interventions_lyon), 12 derniers mois ; réf. extraite du compte rendu. "
                    f"Coût d'une revisite = (trajet moyen {trav:.0f} min + {onsite:.0f} min sur site, revisites réelles) × {hourly:.0f} €/h chargé "
                    f"(médiane des tranches rh/salaries techniciens / 1607 h) = {cost_one:.0f} €. Kit 2027 : pièces hors kit 2019 (stock_vehicules.quantite_cible_kit) "

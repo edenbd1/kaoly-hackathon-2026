@@ -1,0 +1,79 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import Dictee from "@/components/Dictee";
+import { Alertes, Bandeau } from "@/components/JobCard";
+import { findJob, tournee } from "@/lib/data";
+import { dateFr } from "@/lib/format";
+import { RESULTAT_FR, TYPE_FR } from "@/lib/terrain";
+import type { Job } from "@/lib/types";
+
+export function generateStaticParams() {
+  return tournee.techs.flatMap((t) => Object.values(t.days).flat().map((j) => ({ matricule: t.matricule, planif: j.planif_id })));
+}
+
+function exemple(job: Job): string {
+  const p = job.piece_attendue
+    ? job.pieces_probables.find((x) => x.ref === job.piece_attendue) ?? { ref: job.piece_attendue, libelle: "la pièce" }
+    : job.pieces_probables[0];
+  const lib = p?.libelle?.trim().toLowerCase() ?? "la pièce";
+  if (job.type === "preventive") return "Bon la préventive c'est fait, nettoyage du condenseur, contrôle des pressions et des températures, joint de porte un peu fatigué mais ça tient. Tout est ok, j'ai mis trois quarts d'heure.";
+  if (job.type === "revisite") return `Alors c'est bon j'ai posé ${lib}, la ${p?.ref ?? ""}, essais ok ça redescend bien en température. J'ai mis une heure dix sur place. Le gérant est content.`;
+  return `Arrivé sur place la machine ne refroidit plus, j'ai trouvé ${lib} HS, je l'avais dans le camion donc je l'ai changé, ${p?.ref ?? ""}. Recharge de fluide 1 kilo aussi. Essais ok, 1h20 sur place.`;
+}
+
+export default async function JobPage({ params }: { params: Promise<{ matricule: string; planif: string }> }) {
+  const { matricule, planif } = await params;
+  const found = findJob(planif);
+  if (!found || found.tech.matricule !== matricule) notFound();
+  const { job } = found;
+  const e = job.equip;
+
+  return (
+    <main className="mx-auto max-w-xl px-4 py-6">
+      <Link href={`/tournee/${matricule}?jour=${job.date}`} className="text-muted">← Ma journée</Link>
+      <div className="mt-2 flex items-baseline justify-between">
+        <span className="num text-lg">{dateFr(job.date)} · {job.creneau}</span>
+        {job.priorite === "P1" && <span className="rounded-sm bg-leak px-2 py-0.5 text-sm font-bold text-white">URGENT</span>}
+      </div>
+      <h1 className="display mt-1 text-3xl font-semibold leading-tight">{job.client.nom}</h1>
+      <a className="text-lg text-cold underline" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${job.client.adresse}, ${job.client.ville}`)}`} target="_blank" rel="noreferrer">
+        📍 {job.client.adresse}, {job.client.ville}
+      </a>
+      <p className="mt-2 text-lg">{TYPE_FR[job.type] ?? job.type} — {e.type ?? "machine"} {e.marque} <span className="num text-sm text-muted">{e.modele} · {e.id}</span></p>
+      {e.localisation && <p className="text-muted">Emplacement : {e.localisation}{e.age_ans ? ` · ${e.age_ans} ans` : ""}{e.fluide ? ` · ${e.fluide}` : ""}{e.charge_kg ? ` ${e.charge_kg} kg` : ""}</p>}
+
+      <div className="mt-4"><Bandeau job={job} big /></div>
+      <div className="mt-4"><Alertes job={job} /></div>
+      {job.garantie.rappel && <p className="mt-2 text-sm text-cold">{job.garantie.rappel}</p>}
+      {e.controle_rappel && <p className="mt-1 text-sm text-warn">{e.controle_rappel}</p>}
+      {job.notes && <p className="mt-3 rounded-sm bg-card p-3 text-sm">💬 Dispatch : {job.notes}</p>}
+
+      {job.pieces_probables.length > 0 && (
+        <section className="mt-5">
+          <h2 className="font-semibold">Pièces probables (historique de cette machine et de ce modèle)</h2>
+          <ul className="mt-2 divide-y divide-[var(--line)] rounded-sm border rule bg-card">
+            {job.pieces_probables.map((p) => (
+              <li key={p.ref} className="flex items-center justify-between gap-2 px-3 py-2">
+                <span><span className="num text-sm">{p.ref}</span><br /><span className="text-sm text-muted">{p.libelle}</span></span>
+                <span className={`shrink-0 text-sm font-semibold ${p.dans_van ? "text-ok" : "text-leak"}`}>{p.dans_van ? `✔ ${p.dans_van} dans le camion` : "✘ pas dans le camion"}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {job.historique.length > 0 && (
+        <details className="mt-5 rounded-sm border rule bg-card p-3">
+          <summary className="cursor-pointer font-semibold">Dernières visites ({job.historique.length})</summary>
+          <ul className="mt-2 space-y-2 text-sm">
+            {job.historique.map((h, i) => (
+              <li key={i}><span className="num">{dateFr(h.date)}</span> · {TYPE_FR[h.type] ?? h.type} · <b>{RESULTAT_FR[h.resultat] ?? h.resultat}</b><br /><span className="text-muted">{h.compte_rendu}</span></li>
+            ))}
+          </ul>
+        </details>
+      )}
+
+      <Dictee planifId={job.planif_id} exemple={exemple(job)} />
+    </main>
+  );
+}

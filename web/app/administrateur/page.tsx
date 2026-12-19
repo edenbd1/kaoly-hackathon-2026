@@ -6,7 +6,7 @@ import { entreesOffre } from "@/lib/offreData";
 import { TARIF } from "@/lib/offre";
 import { dateFr, eur } from "@/lib/format";
 
-export const metadata = { title: "Note à l'administratrice judiciaire — Brévane 2.0" };
+export const metadata = { title: "Note à l'administratrice judiciaire — frima" };
 
 export default function Administrateur() {
   const b = getBrain();

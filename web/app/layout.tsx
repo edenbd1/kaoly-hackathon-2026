@@ -5,8 +5,8 @@ import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import "./globals.css";
 export const metadata: Metadata = {
-  title: "Brévane 2.0 — Le Cerveau",
-  description: "Où Brévane Froid & Cuisine perd de l'argent, chiffré ligne par ligne sur ses propres exports, et l'outil terrain qui l'arrête.",
+  title: "frima — le cerveau de Brévane Froid & Cuisine",
+  description: "frima : où Brévane Froid & Cuisine perd de l'argent, chiffré ligne par ligne sur ses propres exports, et l'outil terrain qui l'arrête.",
 };
 export const viewport: Viewport = { themeColor: "#f8f9fb", width: "device-width", initialScale: 1 };
 

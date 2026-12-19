@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { tournee } from "@/lib/data";
 
-export const metadata = { title: "Ma tournée — Brévane 2.0" };
+export const metadata = { title: "Ma tournée — frima" };
 
 export default function TourneeIndex() {
   const sites = ["Gennevilliers", "Vénissieux"];

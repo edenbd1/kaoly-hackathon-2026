@@ -3,7 +3,7 @@ import Demo from "@/components/Demo";
 import { findJob, getBrain } from "@/lib/data";
 import { entreesOffre } from "@/lib/offreData";
 
-export const metadata = { title: "Démo 3 minutes — Brévane 2.0" };
+export const metadata = { title: "Démo 3 minutes — frima" };
 
 // Visite de démonstration, choisie par un script sur tournee.json : dépannage sous contrat (Essentiel, donc
 // main-d'œuvre et pièces réellement facturables), alerte orange au brief, et c'est la prochaine visite

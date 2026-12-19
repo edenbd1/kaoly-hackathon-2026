@@ -8,7 +8,7 @@ import TestsPieges from "@/components/TestsPieges";
 import CerveauUnifie from "@/components/CerveauUnifie";
 import { backtestPieces, legendeBacktest } from "@/lib/pieces";
 
-export const metadata = { title: "Sources et méthode — Brévane 2.0" };
+export const metadata = { title: "Sources et méthode — frima" };
 
 // Fichiers regroupés par usage ; les nombres de lignes viennent de web/data/meta.json (écrit par le pipeline).
 const GROUPES: { fichiers: string[]; role: string }[] = [

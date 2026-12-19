@@ -68,7 +68,7 @@ export default function Home() {
           </div>
           <div className="grid gap-4 md:grid-cols-3">
             {[
-              ["01", "Le technicien touche 3 fois", "Réparé, pièces, temps. Ni texte, ni voix.", "M12 4a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V7a3 3 0 0 1 3-3zM6 11a6 6 0 0 0 12 0M12 17v3"],
+              ["01", "Le technicien écoute, touche 3 fois", "Sa journée lue à voix haute. Puis réparé, pièces, temps.", "M12 4a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V7a3 3 0 0 1 3-3zM6 11a6 6 0 0 0 12 0M12 17v3"],
               ["02", "Le moteur calcule", "La facture est prête avant de repartir.", "M7 3h10v18l-2.5-1.5L12 21l-2.5-1.5L7 21zM10 8h4M10 12h4M10 16h2"],
               ["03", "L'agent prépare", "Le lundi, tout est rédigé. Vous validez.", "M4 6h16v12H4zM4 7l8 6 8-6"],
             ].map(([n, t, d, ico]) => (

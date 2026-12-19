@@ -1,20 +1,53 @@
 @import "tailwindcss";
 
+/*
+ * Direction artistique : celle de noyaloyalty.com (même propriétaire).
+ * Papier calme et aéré, un seul accent bleu, sections sombres pour les moments forts.
+ * Instrument Sans pour tout ce qu'on lit, DM Mono pour les petites étiquettes d'interface.
+ * Les anciens noms (paper, card, cold…) restent : tous les écrans héritent de la nouvelle palette.
+ */
 :root {
-  --paper: #f3eee4;
-  --card: #fbf8f2;
-  --ink: #1b1813;
-  --muted: #6b6357;
-  --line: #d9d0c1;
-  --leak: #b4401a;
-  --cold: #12476f;
-  --ok: #2f6b3a;
-  --warn: #a5650b;
+  --accent: #2c6aa8;
+  --accent-hover: #245b92;
+  --accent-light: #dbe8f5;
+  --accent-subtle: #eef4fa;
+
+  --bg: #f8f9fb;
+  --surface: #ffffff;
+  --tint: #eef1f4;
+  --line: #dfe4ea;
+  --line-strong: #cdd4dd;
+  --ink: #1b2430;
+  --ink-soft: #5b6675;
+
+  --dark-bg: #0f1622;
+  --dark-card: #161f2d;
+  --dark-border: #2a3646;
+  --dark-fg: #e8edf3;
+  --dark-accent: #86b5e8;
+
+  /* Noms historiques de l'appli */
+  --paper: var(--bg);
+  --card: var(--surface);
+  --muted: var(--ink-soft);
+  --cold: var(--accent);
+  /* Couleurs de sens, réservées aux montants (perte / à risque / gagné) */
+  --leak: #b3412e;
+  --warn: #a8660b;
+  --ok: #2f7a4f;
+
+  --shadow-s: 0 1px 2px rgb(16 24 40 / 0.06), 0 0 0 1px var(--line);
+  --shadow-m: 0 1px 2px rgb(16 24 40 / 0.05), 0 8px 24px -12px rgb(16 24 40 / 0.14), 0 0 0 1px var(--line);
+  --shadow-l: 0 0 0 0.5px rgb(16 24 40 / 0.2), 0 2px 4px rgb(16 24 40 / 0.06), 0 28px 56px -16px rgb(16 24 40 / 0.4);
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --section: clamp(4.5rem, 9vw, 7.5rem);
 }
 
 @theme inline {
   --color-paper: var(--paper);
   --color-card: var(--card);
+  --color-surface: var(--surface);
+  --color-tint: var(--tint);
   --color-ink: var(--ink);
   --color-muted: var(--muted);
   --color-line: var(--line);
@@ -22,22 +55,95 @@
   --color-cold: var(--cold);
   --color-ok: var(--ok);
   --color-warn: var(--warn);
-  --font-sans: var(--font-plex);
-  --font-mono: var(--font-plex-mono);
-  --font-display: var(--font-fraunces);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-light: var(--accent-light);
+  --color-accent-subtle: var(--accent-subtle);
+  --color-dark: var(--dark-bg);
+  --color-dark-card: var(--dark-card);
+  --color-dark-fg: var(--dark-fg);
+  --color-dark-accent: var(--dark-accent);
+  --font-sans: "Instrument Sans Variable", "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "DM Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --font-display: var(--font-sans);
+  /* Coins arrondis à la Noya : cartes 20 px, panneaux 28 px. rounded-sm (partout dans l'appli) = 14 px. */
+  --radius-sm: 14px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 20px;
+  --radius-2xl: 28px;
 }
 
+html { scroll-padding-top: 6rem; -webkit-text-size-adjust: 100%; }
 body {
-  background: var(--paper);
+  background: var(--bg);
   color: var(--ink);
-  font-family: var(--font-plex), system-ui, sans-serif;
+  font-family: var(--font-sans);
+  line-height: 1.55;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: "kern", "liga";
 }
+h1, h2, h3 { text-wrap: balance; }
+p { text-wrap: pretty; }
+a { text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+::selection { background: var(--accent-light); }
 
-.num { font-family: var(--font-plex-mono), ui-monospace, monospace; font-variant-numeric: tabular-nums; }
-.display { font-family: var(--font-fraunces), Georgia, serif; font-optical-sizing: auto; letter-spacing: -0.02em; }
+/* Chiffres : même police, chiffres tabulaires. */
+.num { font-variant-numeric: tabular-nums; letter-spacing: -0.005em; }
+/* Titres : Instrument Sans serré, comme les grands titres Noya. */
+.display { font-family: var(--font-sans); font-weight: 500; letter-spacing: -0.035em; font-style: normal; }
 .rule { border-color: var(--line); }
-::selection { background: #f2c9a8; }
+
+/* Petite étiquette mono (« Étape 01 », unités, heures). */
+.mono { font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0; }
+.chip {
+  display: inline-flex; align-items: center; gap: 0.4em; width: fit-content;
+  padding: 0.2rem 0.5rem; border-radius: 6px; background: var(--surface); box-shadow: var(--shadow-s);
+  font-family: var(--font-mono); font-size: 0.75rem; line-height: 1.4; color: var(--ink);
+}
+.lead { font-size: clamp(1.075rem, 0.98rem + 0.4vw, 1.25rem); line-height: 1.5; color: var(--ink-soft); }
+.wrap { width: min(100% - 2 * clamp(1.25rem, 4vw, 2.5rem), 72rem); margin-inline: auto; }
+
+/* Boutons : calmes, légèrement en relief, reflet intérieur. */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.55em;
+  min-height: 2.875rem; padding: 0.65rem 1.25rem; border-radius: 12px; border: 0;
+  font: inherit; font-weight: 550; font-size: 1rem; line-height: 1.2; text-align: center; text-decoration: none; cursor: pointer;
+  transition: background-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+}
+.btn:active { transform: translateY(1px); }
+.btn:disabled { opacity: 0.45; cursor: default; }
+.btn-primary { background: var(--accent); color: #fff; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14), 0 1px 2px rgb(16 24 40 / 0.14); }
+.btn-primary:hover { background: var(--accent-hover); }
+.btn-dark { background: var(--ink); color: #fff; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12), 0 1px 2px rgb(16 24 40 / 0.2); }
+.btn-dark:hover { background: #2a3545; }
+.btn-ghost { background: var(--surface); color: var(--ink); box-shadow: var(--shadow-s); }
+.btn-ghost:hover { box-shadow: 0 1px 2px rgb(16 24 40 / 0.08), 0 0 0 1px var(--line-strong); }
+
+/* Cartes : surface blanche, anneau fin + ombre douce plutôt qu'une bordure. */
+.card { background: var(--surface); border-radius: 20px; box-shadow: var(--shadow-s); }
+.card-m { background: var(--surface); border-radius: 20px; box-shadow: var(--shadow-m); }
+.panel-tint { background: linear-gradient(180deg, var(--accent-light), var(--accent-subtle)); border-radius: 14px; }
+
+/* Les blocs « bg-card + bordure » de l'appli prennent l'allure des cartes Noya. */
+.bg-card.border, .bg-card.border-2 { box-shadow: 0 1px 2px rgb(16 24 40 / 0.04); }
+
+.section { padding-block: var(--section); }
+.section-head { display: grid; gap: 1rem; margin-bottom: clamp(2.5rem, 5vw, 4rem); max-width: 44rem; }
+.section-head.center { justify-items: center; text-align: center; margin-inline: auto; }
+.h2 { font-size: clamp(2.1rem, 1.35rem + 3vw, 3.6rem); line-height: 1.04; letter-spacing: -0.032em; font-weight: 500; }
+.h1 { font-size: clamp(2.5rem, 1.2rem + 4.3vw, 4.4rem); line-height: 1; letter-spacing: -0.045em; font-weight: 500; }
+
+@keyframes rise { from { opacity: 0; transform: translateY(12px); } }
+@keyframes word { from { opacity: 0; filter: blur(10px); transform: translateY(0.18em); } }
+.rise { animation: rise 0.9s var(--ease-out) both; }
+.w { display: inline-block; animation: word 0.9s var(--ease-out) both; animation-delay: calc(120ms + var(--i) * 70ms); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0ms !important; transition-duration: 0.01ms !important; }
+}
 
 @media print {
   body { background: white; }
@@ -51,3 +157,7 @@ body {
   body[data-imprime="bon"] .bon-imprimable, body[data-imprime="bon"] .bon-imprimable * { visibility: visible; }
   body[data-imprime="bon"] .bon-imprimable { display: block !important; position: absolute; inset: 0 auto auto 0; width: 100%; padding: 12mm; }
 }
+
+/* Étiquettes « eyebrow » de l'appli (text-xs uppercase tracking-wider) : petites étiquettes mono en
+   casse normale, comme les « Étape 01 » de Noya. */
+.uppercase.tracking-wider, .uppercase.tracking-wide { font-family: var(--font-mono); text-transform: none; letter-spacing: 0; }

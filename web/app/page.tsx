@@ -5,12 +5,13 @@ import { MODELS } from "@/lib/ai";
 import { getBrain } from "@/lib/data";
 import { dateFr, eur, keur } from "@/lib/format";
 
-const ORDER = ["perte", "risque", "cash", "croissance"];
+const ORDER = ["perte", "risque", "cash", "capacite", "croissance"];
 const SECTION: Record<string, { title: string; sub: string }> = {
+  capacite: { title: "Rendre du temps aux équipes", sub: "Temps technicien et standard libéré, valorisé au coût horaire : ce n'est pas du cash tant qu'il n'est pas refacturé ou réaffecté." },
   perte: { title: "Arrêter de perdre l'argent déjà gagné", sub: "Pertes récurrentes : elles comptent pour le plan de sauvegarde." },
   risque: { title: "Arrêter de fâcher les clients sous contrat", sub: "Des factures que nous n'aurions jamais dû envoyer." },
   cash: { title: "Encaisser ce qu'on nous doit", sub: "Trésorerie : un montant ponctuel, pas un gain annuel." },
-  croissance: { title: "Vendre ce que Brévane 1.0 ne propose jamais", sub: "Chiffre d'affaires potentiel, sans embaucher." },
+  croissance: { title: "Vendre ce que Brévane 1.0 ne propose jamais", sub: "Potentiel de chiffre d'affaires, pas de marge — sans embaucher." },
 };
 
 export default function Home() {
@@ -55,22 +56,28 @@ export default function Home() {
             <div className="mt-1 text-xs"><span className="num font-semibold">{pct} %</span> de l&apos;effort demandé par Maître Dorval</div>
           </div>
           <dl className="mt-6 grid grid-cols-3 gap-3 border-t rule pt-4 text-sm">
-            {cats.cash && (<div><dt className="text-muted">Échu à encaisser</dt><dd className="num text-lg font-semibold text-cold">{keur(cats.cash.now_eur)}</dd><dd className="text-xs text-muted">une fois</dd></div>)}
-            {cats.croissance && (<div><dt className="text-muted">CA à aller chercher</dt><dd className="num text-lg font-semibold text-ok">{keur(cats.croissance.annual_eur)}</dd><dd className="text-xs text-muted">par an</dd></div>)}
-            {cats.risque && (<div><dt className="text-muted">Facturé à tort</dt><dd className="num text-lg font-semibold text-warn">{keur(cats.risque.annual_eur)}</dd><dd className="text-xs text-muted">par an</dd></div>)}
+            {cats.cash && (<div><dt className="text-muted">Échu à encaisser</dt><dd className="num text-lg font-semibold text-cold">{keur(cats.cash.now_eur)}</dd><dd className="text-xs text-muted">une fois, pas par an</dd></div>)}
+            {cats.capacite && (<div><dt className="text-muted">Temps rendu aux équipes</dt><dd className="num text-lg font-semibold">{keur(cats.capacite.annual_eur)}</dd><dd className="text-xs text-muted">équivalent / an, pas du cash</dd></div>)}
+            {cats.risque && (<div><dt className="text-muted">Facturé à tort</dt><dd className="num text-lg font-semibold text-warn">{keur(cats.risque.annual_eur)}</dd><dd className="text-xs text-muted">par an, litiges</dd></div>)}
           </dl>
+          {cats.croissance && (
+            <p className="mt-4 border-t rule pt-3 text-sm text-muted">
+              Et à côté : <span className="num font-semibold text-ok">{keur(cats.croissance.annual_eur)}</span> / an de <b>potentiel de chiffre d&apos;affaires</b> (contrats, contrôles F-gas) — du CA, pas de la marge.
+            </p>
+          )}
         </div>
       </section>
 
       <div id="leaks" className="space-y-14 pb-10">
-        {ORDER.filter((k) => b.leaks.some((l) => (l.category ?? "perte") === k)).map((k) => (
+        {[...ORDER, ...[...new Set(b.leaks.map((l) => l.category ?? "perte"))].filter((k) => !ORDER.includes(k))]
+          .filter((k) => b.leaks.some((l) => (l.category ?? "perte") === k)).map((k) => (
           <section key={k}>
             <div className="mb-5 border-b rule pb-3">
               <h2 className="display text-3xl font-semibold">{SECTION[k]?.title ?? cats[k]?.label}</h2>
               <p className="text-muted">{SECTION[k]?.sub}</p>
             </div>
             <div className="space-y-6">
-              {b.leaks.filter((l) => (l.category ?? "perte") === k).map((l) => <LeakCard key={l.id} leak={l} rank={++rank} />)}
+              {b.leaks.filter((l) => (l.category ?? "perte") === k).map((l) => <LeakCard key={l.id} leak={l} rank={++rank} info={cats[k]} />)}
             </div>
           </section>
         ))}

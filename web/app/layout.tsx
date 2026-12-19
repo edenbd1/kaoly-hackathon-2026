@@ -41,6 +41,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             </Link>
             <Link href="/" className="rounded px-1.5 py-1 hover:bg-card sm:px-2">Lundi<span className="hidden sm:inline"> matin</span></Link>
             <Link href="/tournee" className="rounded px-1.5 py-1 hover:bg-card sm:px-2">Tournée</Link>
+            <Link href="/offre" className="rounded px-1.5 py-1 hover:bg-card sm:px-2">Offre</Link>
             <Link href="/sources" className="rounded px-1.5 py-1 hover:bg-card sm:px-2">Sources</Link>
           </nav>
         </header>

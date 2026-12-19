@@ -3,6 +3,7 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
+  devIndicators: false,
   partialPrefetching: true,
   // Fichiers lus via fs à l'exécution : à embarquer explicitement dans les fonctions.
   outputFileTracingIncludes: {

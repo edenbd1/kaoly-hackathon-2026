@@ -39,6 +39,7 @@ export async function POST(req: Request) {
   ];
 
   try {
+    const t0 = performance.now();
     const { result: { output, usage }, model } = await withModel((model) => generateText({
       model, maxRetries: 0,
       output: Output.object({ schema }),
@@ -55,9 +56,11 @@ export async function POST(req: Request) {
         `\nDictée du technicien ${tech.prenom} :\n"""${note.slice(0, 4000)}"""`,
       ].filter(Boolean).join("\n"),
     }));
+    const t1 = performance.now();
     const pieces = confirmerPieces(output.pieces, note, catalogueByRef, job.piece_attendue);
     const facture = calculerFacture(job, { ...output, pieces: pieces.filter((p) => p.confirmee) }, catalogueByRef);
-    return Response.json({ rapport: { ...output, pieces }, facture, job: { planif_id: job.planif_id, date: job.date, creneau: job.creneau, agence: job.agence, client: job.client, contrat: job.contrat, equip: job.equip }, model, usage });
+    const ms = { dictee: Math.round(t1 - t0), facture: Math.round((performance.now() - t1) * 10) / 10 };
+    return Response.json({ ms, rapport: { ...output, pieces }, facture, job: { planif_id: job.planif_id, date: job.date, creneau: job.creneau, agence: job.agence, client: job.client, contrat: job.contrat, equip: job.equip }, model, usage });
   } catch (e) {
     console.error(`[${new URL(req.url).pathname}]`, (e as Error).message);
     return Response.json({ error: `Échec de l'appel IA : ${(e as Error).message}` }, { status: 502 });

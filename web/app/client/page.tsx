@@ -15,8 +15,8 @@ export default function ClientPage() {
       <div className="grid justify-items-center gap-4 text-center">
         <Tuile size={52} className="rise" />
         <span className="chip">Samedi, 7 h · votre froid est en panne</span>
-        <h1 className="display text-[clamp(2.1rem,1.5rem+2.4vw,3rem)] leading-[1.02]">Dites-nous ce qui se passe. On vous dit tout de suite quand, et combien.</h1>
-        <p className="lead">Sans compte, sans mot de passe. Brévane Froid &amp; Cuisine, Paris et Lyon.</p>
+        <h1 className="display text-[clamp(2.1rem,1.5rem+2.4vw,3rem)] leading-[1.02]">Dites-nous la panne. On vous dit quand, et combien.</h1>
+        <p className="lead">Sans compte, sans mot de passe.</p>
       </div>
       <DemandeClient exemples={exemples} />
     </main>

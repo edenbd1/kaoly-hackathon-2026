@@ -98,7 +98,7 @@ export default function DemandeClient({ exemples }: { exemples: Resume[] }) {
       {!rep && (
         <>
           <h2 className="mt-6 text-lg font-semibold">Décrivez la panne</h2>
-          <button onClick={micro} className={`mt-2 flex w-full items-center justify-center gap-3 rounded-sm py-5 text-xl font-bold ${ecoute ? "animate-pulse bg-leak text-white" : "bg-ink text-paper"}`}>
+          <button onClick={micro} className={`mt-2 flex w-full items-center justify-center gap-3 rounded-[20px] py-5 text-xl font-bold shadow-[var(--shadow-m)] ${ecoute ? "animate-pulse bg-leak text-white" : "bg-accent text-white"}`}>
             🎤 {ecoute ? "J'écoute… (toucher pour arrêter)" : "Parler"}
           </button>
           <textarea value={texte} onChange={(e) => setTexte(e.target.value)} rows={4} placeholder="Ex. : la chambre froide ne refroidit plus, il y a la marchandise du week-end dedans."
@@ -106,7 +106,7 @@ export default function DemandeClient({ exemples }: { exemples: Resume[] }) {
           <button onClick={() => setTexte("Bonjour, notre vitrine réfrigérée ne fait plus de froid depuis ce matin et toutes les pâtisseries du week-end sont dedans.")} className="text-sm text-muted underline">
             Remplir avec un exemple
           </button>
-          <button onClick={envoyer} disabled={!texte.trim() || etat === "envoi"} className="mt-3 w-full rounded-sm bg-ok py-5 text-xl font-bold text-white disabled:opacity-40">
+          <button onClick={envoyer} disabled={!texte.trim() || etat === "envoi"} className="btn btn-primary mt-3 w-full py-4 text-lg disabled:opacity-40">
             {etat === "envoi" ? "Analyse de votre demande…" : "Voir ce qui va se passer"}
           </button>
         </>
@@ -115,50 +115,72 @@ export default function DemandeClient({ exemples }: { exemples: Resume[] }) {
 
       {rep && (
         <div className="mt-6 space-y-4">
-          {rep.visite && (
-            <div className="rounded-sm border-2 border-ok bg-card p-4">
-              <div className="text-xl font-bold text-ok">🗓️ {rep.visite.texte}</div>
-              <p className="mt-1">{rep.visite.statut}</p>
+          <div className="card-m divide-y divide-[var(--line)] overflow-hidden">
+            <div className="p-5">
+              <div className="text-sm text-muted">Qui passe, quand</div>
+              <div className="mt-1 text-xl font-semibold leading-snug">{rep.visite ? `🗓️ ${rep.visite.texte}` : rep.delai.titre}</div>
+              {rep.tri.priorite === "P1" && <span className="mt-2 inline-block rounded-full bg-[#fdecec] px-2.5 py-0.5 text-xs font-semibold text-leak">{PRIO.P1 ?? "Urgent"}</span>}
             </div>
-          )}
-          <div className="rounded-sm border rule bg-card p-4">
-            <div className="text-xs uppercase tracking-wider text-muted">Votre demande</div>
-            <div className="mt-1 text-xl font-bold">{PRIO[rep.tri.priorite] ?? rep.tri.priorite} <span className="num text-sm font-normal text-muted">({rep.tri.priorite})</span></div>
-            <p className="mt-1">{rep.tri.resume}</p>
-            {rep.machine && <p className="mt-1 text-sm text-muted">Machine : {rep.machine.type} {rep.machine.marque} <span className="num">{rep.machine.id}</span></p>}
-            {rep.tri.conseil_en_attendant && <p className="mt-2">💡 {rep.tri.conseil_en_attendant}</p>}
-          </div>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="rounded-sm border rule bg-card p-4">
-              <div className="text-xs uppercase tracking-wider text-muted">Délai</div>
-              <div className={`mt-1 text-lg font-bold ${rep.delai.garanti ? "text-ok" : ""}`}>{rep.delai.titre}</div>
+            <div className="p-5">
+              <div className="text-sm text-muted">Ce que vous paierez</div>
+              <div className="mt-1 text-xl font-semibold">{rep.prix.titre}</div>
             </div>
-            <div className="rounded-sm border rule bg-card p-4">
-              <div className="text-xs uppercase tracking-wider text-muted">Ce que vous paierez</div>
-              <div className="mt-1 text-lg font-bold">{rep.prix.titre}</div>
-              <p className="mt-1 text-sm text-muted">{rep.prix.detail}</p>
-            </div>
+            {(rep.tri.conseil_en_attendant || !!rep.pieces_a_charger?.length) && (
+              <div className="p-5">
+                <div className="text-sm text-muted">À préparer</div>
+                {rep.tri.conseil_en_attendant && <p className="mt-1">💡 {rep.tri.conseil_en_attendant}</p>}
+                {!!rep.pieces_a_charger?.length && <p className="mt-1 text-sm">📦 Le technicien arrive avec : {rep.pieces_a_charger.slice(0, 3).map((x) => x.libelle.trim()).join(", ")}.</p>}
+              </div>
+            )}
           </div>
 
-          {!!rep.pieces_a_charger?.length && (
-            <div className="rounded-sm border rule bg-card p-4">
-              <div className="text-xs uppercase tracking-wider text-muted">Le technicien part avec</div>
-              <ul className="mt-1 space-y-1 text-sm">
-                {rep.pieces_a_charger.map((p) => (
-                  <li key={p.ref} className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between sm:gap-3">
-                    <span>{p.libelle} <span className="num text-xs text-muted">{p.ref}</span></span>
-                    <span className={`num text-xs sm:shrink-0 ${p.stock ? "text-ok" : "text-warn"}`}>{p.stock == null ? "stock inconnu" : p.stock ? `${p.stock} en stock à ${p.magasin}` : `rupture à ${p.magasin}`}</span>
-                  </li>
-                ))}
-              </ul>
-              {rep.pieces_legende && <p className="mt-2 text-xs text-muted">{rep.pieces_legende}. Choix calculé à partir de vos mots et de votre machine, sans IA.</p>}
+          {!confirme ? (
+            <>
+              <button onClick={() => setConfirme(true)} className="btn btn-primary w-full py-4 text-lg">Confirmer ma demande</button>
+              <p className="text-center text-sm text-muted">Rien n&apos;est envoyé avant votre confirmation.</p>
+            </>
+          ) : (
+            <div className="card p-4">
+              <div className="font-semibold">Demande prête ✓</div>
+              <p className="text-sm text-muted">Démo : rien n&apos;est envoyé.</p>
+              <details className="mt-2 text-sm">
+                <summary className="cursor-pointer text-muted">Voir la fiche créée</summary>
+                <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1">
+                  {Object.entries(rep.ticket).map(([k, v]) => (<div key={k} className="contents"><dt className="num text-muted">{k}</dt><dd className="num break-words">{v || "—"}</dd></div>))}
+                </dl>
+              </details>
             </div>
           )}
+          <PartagerWhatsApp label="M'envoyer ce récapitulatif" texte={recap(client, rep)} />
+
+          <details className="card p-4">
+            <summary className="cursor-pointer font-medium">Voir le détail</summary>
+            <div className="mt-3 space-y-3 text-sm">
+              <p><b>{PRIO[rep.tri.priorite] ?? rep.tri.priorite}</b> · {rep.tri.resume}</p>
+              {rep.visite && <p className="text-muted">{rep.visite.statut}</p>}
+              <p className="text-muted">Délai : {rep.delai.titre}</p>
+              <p className="text-muted">{rep.prix.detail}</p>
+              {rep.machine && <p className="text-muted">Machine : {rep.machine.type} {rep.machine.marque} <span className="num">{rep.machine.id}</span></p>}
+              {!!rep.pieces_a_charger?.length && (
+                <ul className="space-y-1">
+                  {rep.pieces_a_charger.map((p) => (
+                    <li key={p.ref} className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between sm:gap-3">
+                      <span>{p.libelle} <span className="num text-xs text-muted">{p.ref}</span></span>
+                      <span className={`num text-xs sm:shrink-0 ${p.stock ? "text-ok" : "text-warn"}`}>{p.stock == null ? "stock inconnu" : p.stock ? `${p.stock} en stock à ${p.magasin}` : `rupture à ${p.magasin}`}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {rep.pieces_legende && <p className="text-xs text-muted">{rep.pieces_legende}.</p>}
+              {rep.tri.questions_a_poser.length > 0 && <p className="text-muted">Le dispatch pourra demander : {rep.tri.questions_a_poser.join(" · ")}</p>}
+              <p className="text-xs text-muted">Tri par {rep.model}. Prix, délai et rendez-vous : contrat et grille 2026, sans IA.</p>
+            </div>
+          </details>
 
           {rep.offre && (
-            <div className="rounded-sm border-2 border-cold bg-card p-4">
-              <div className="text-lg font-bold text-cold">{rep.offre.pannes} pannes sur 12 mois : un contrat vous coûterait-il moins ?</div>
-              <p className="mt-1 text-sm">Vous avez payé <b className="num">{e0(rep.offre.paye)}</b> HT de dépannages sur 12 mois. Prix catalogue 2026 pour vos {rep.offre.nb} machine{rep.offre.nb > 1 ? "s" : ""} :</p>
+            <details className="card p-4">
+              <summary className="cursor-pointer font-medium">{rep.offre.pannes} pannes en 12 mois : un contrat coûterait-il moins ?</summary>
+              <p className="mt-2 text-sm">Payé en dépannages sur 12 mois : <b className="num">{e0(rep.offre.paye)}</b> HT.</p>
               <ul className="mt-2 divide-y divide-[var(--line)] text-sm">
                 {rep.offre.formules.map((o) => (
                   <li key={o.formule} className="flex items-baseline justify-between gap-3 py-1.5">
@@ -167,30 +189,9 @@ export default function DemandeClient({ exemples }: { exemples: Resume[] }) {
                   </li>
                 ))}
               </ul>
-              <p className="mt-1 text-xs text-muted">Un commercial vous rappelle si vous le souhaitez ; rien n&apos;est souscrit automatiquement.</p>
-            </div>
+              <p className="mt-1 text-xs text-muted">Rien n&apos;est souscrit automatiquement.</p>
+            </details>
           )}
-
-          {rep.tri.questions_a_poser.length > 0 && (
-            <div className="text-sm text-muted">Le dispatch pourra vous demander : {rep.tri.questions_a_poser.join(" · ")}</div>
-          )}
-
-          {!confirme ? (
-            <>
-              <button onClick={() => setConfirme(true)} className="w-full rounded-sm bg-ink py-5 text-xl font-bold text-paper">Confirmer ma demande</button>
-              <p className="text-center text-sm text-muted">Rien n&apos;est envoyé avant que vous confirmiez.</p>
-            </>
-          ) : (
-            <div className="rounded-sm border-2 border-ink bg-card p-4">
-              <div className="font-bold">Démo : voici la demande qui serait créée</div>
-              <p className="text-sm text-muted">En production, elle est créée directement dans l&apos;appli terrain (même format que interventions_idf.csv). Ici, rien n&apos;est envoyé.</p>
-              <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-sm">
-                {Object.entries(rep.ticket).map(([k, v]) => (<div key={k} className="contents"><dt className="num text-muted">{k}</dt><dd className="num break-words">{v || "—"}</dd></div>))}
-              </dl>
-            </div>
-          )}
-          <PartagerWhatsApp label="M'envoyer ce récapitulatif" texte={recap(client, rep)} />
-          <p className="text-xs text-muted">Tri par {rep.model} ; prix, délai et rendez-vous calculés à partir de votre contrat et de la grille 2026, pas par l&apos;IA.</p>
         </div>
       )}
     </section>

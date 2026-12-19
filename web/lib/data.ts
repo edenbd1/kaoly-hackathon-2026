@@ -2,7 +2,9 @@ import "server-only";
 import tourneeJson from "@/data/tournee.json";
 import catalogueJson from "@/data/catalogue.json";
 import brainJson from "@/data/brain.json";
-import type { Brain, Job, Piece, Tech, Tournee } from "./types";
+import fs from "node:fs";
+import path from "node:path";
+import type { Brain, Job, Meta, Piece, Tech, Tournee } from "./types";
 
 export const tournee = tourneeJson as unknown as Tournee;
 export const catalogue = catalogueJson as unknown as Piece[];
@@ -27,4 +29,13 @@ export function findJob(planifId: string): { job: Job; tech: Tech } | undefined 
     for (const jobs of Object.values(tech.days))
       for (const job of jobs) if (job.planif_id === planifId) return { job, tech };
   return undefined;
+}
+
+/** Comptages et validation écrits par le pipeline (web/data/meta.json) ; vide si absent. */
+export function getMeta(): Meta {
+  try {
+    return JSON.parse(fs.readFileSync(path.join(process.cwd(), "data", "meta.json"), "utf8")) as Meta;
+  } catch {
+    return {};
+  }
 }

@@ -12,7 +12,7 @@
 
 > **Judge 1-click access:** no login. `/` = CEO "Lundi matin" board · `/tournee` = technician phone view (open it on a phone) · `/sources` = methodology.
 
-| CEO « Lundi matin » | Agent du lundi (10 warranty claims in 11 s) | Technician phone |
+| CEO « Lundi matin » | Agent du lundi (10 warranty claims in 12 s) | Technician phone |
 |---|---|---|
 | ![](docs/demo/home.png) | ![](docs/demo/agent-garanties.png) | ![](docs/demo/tournee-dictee.png) |
 

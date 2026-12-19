@@ -6,7 +6,7 @@ import { formatMontant, montantsPour } from "@/lib/montants";
 export const maxDuration = 60;
 
 const CONSIGNES: Record<string, string> = {
-  facture: "Rédige la facture à émettre (lignes HT selon les champs fournis) puis un court email d'envoi au client.",
+  facture: "Si les montants comportent « Déjà facturé », rédige une facture complémentaire et un e-mail explicatif courtois ; sinon rédige la facture à émettre (lignes HT selon les champs fournis) puis un court email d'envoi au client.",
   facture_a_tort: "Rédige un email d'excuse au client et l'avoir correspondant : il est sous contrat et n'aurait pas dû être facturé.",
   avoir: "Rédige un email d'excuse au client et l'avoir correspondant : il est sous contrat et n'aurait pas dû être facturé.",
   garantie: "Rédige la demande de prise en garantie au fabricant (référence pièce, n° de machine, date de pose, montant réclamé = prix d'achat + forfait main-d'œuvre 65 € HT).",
@@ -30,7 +30,9 @@ export async function POST(req: Request) {
   const faits = Object.fromEntries(
     Object.entries(body.item).filter(([k]) => !/eur|prix|montant|essentiel|premium/i.test(k)).map(([k, v]) => [RENOMME[k] ?? k, v]),
   );
-  const consigne = CONSIGNES[leak.draft_kind] ?? `Rédige le document nécessaire pour l'action « ${leak.action_label} ».`;
+  const consigne = (leak.draft_kind === "autre" && body.item.devis
+    ? "Rédige le devis prêt à envoyer (objet, prestations décrites à partir de l'objet, montant HT fourni, validité 30 jours) puis un court e-mail au client qui s'excuse du délai d'attente indiqué."
+    : CONSIGNES[leak.draft_kind]) ?? `Rédige le document nécessaire pour l'action « ${leak.action_label} ».`;
   try {
     const { result: { text }, model } = await withModel((model) => generateText({
       model, maxRetries: 0,

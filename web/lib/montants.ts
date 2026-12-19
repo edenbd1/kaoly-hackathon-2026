@@ -29,7 +29,13 @@ export function montantsPour(kind: string, item: Record<string, unknown>): Ligne
   const eur = r2(num(item.eur));
   switch (kind) {
     case "facture": {
-      const l = lignesFacture(item);
+      // Facture complémentaire (sous-facturation) : attendu − déjà facturé = complément, tout vient des données.
+      const l = item.attendu_ht != null && item.facture_ht != null
+        ? [
+            { libelle: "Montant dû selon la grille 2026 et le contrat", montant: r2(num(item.attendu_ht)), unite: "HT" as const },
+            { libelle: `Déjà facturé${item.facture ? ` (${item.facture})` : ""}`, montant: -r2(num(item.facture_ht)), unite: "HT" as const },
+          ]
+        : lignesFacture(item);
       const ht = r2(l.reduce((s, x) => s + x.montant, 0));
       return [...l, { libelle: "Total HT", montant: ht, unite: "HT" }, { libelle: "TVA 20 %", montant: r2(ht * 0.2), unite: "TVA" }, { libelle: "Total TTC", montant: r2(ht * 1.2), unite: "TTC" }];
     }
@@ -63,6 +69,7 @@ export function montantsPour(kind: string, item: Record<string, unknown>): Ligne
         { libelle: "Coût estimé des retours liés à cette pièce (12 mois)", montant: eur, unite: "HT" },
       ];
     default:
+      if (item.devis) return [{ libelle: `Montant du devis ${item.devis}`, montant: eur, unite: "HT" }];
       return eur ? [{ libelle: "Montant concerné", montant: eur, unite: "HT" }] : [];
   }
 }

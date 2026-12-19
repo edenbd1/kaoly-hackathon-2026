@@ -60,13 +60,14 @@ def main():
     test = pa[(pa.date >= CUT) & (pa.date < EXPORT) & (pa.type == "depannage") & (pa.equip != "")]
     need = test.groupby("id").agg(refs=("ref", lambda s: set(s)), equip=("equip", "first"), modele=("modele", "first"),
                                   marque=("marque", "first"), eq_type=("eq_type", "first"), sym=("symptome", "first"))
-    h3 = h5 = b3 = 0
+    h3 = h5 = b3 = l3 = 0
     for r in need.itertuples():
         rk = m.rank(r.sym, r.marque, r.eq_type, r.modele, r.equip)
-        h3 += bool(r.refs & set(rk[:3])); h5 += bool(r.refs & set(rk[:5])); b3 += bool(r.refs & set(m.overall.index[:3]))
+        lite = m.rank(r.sym, r.marque, r.eq_type)          # exactly what the app runs (symptom + brand/type only)
+        h3 += bool(r.refs & set(rk[:3])); h5 += bool(r.refs & set(rk[:5])); b3 += bool(r.refs & set(m.overall.index[:3])); l3 += bool(r.refs & set(lite[:3]))
     n = len(need)
-    res = dict(cut=str(CUT.date()), n_test=n, top3_pct=round(100 * h3 / n, 1), top5_pct=round(100 * h5 / n, 1), baseline_top3_pct=round(100 * b3 / n, 1),
-               method="Appris sur l'historique avant le 01/09/2026 : mots du symptôme décrit par le client → famille de pièce, puis pièces de cette famille pour la marque + type de machine, renforcées par l'historique du modèle et de la machine. Testé sur les dépannages du 01/09 au 30/11/2026 (non vus) : la pièce réellement posée ou commandée est-elle dans le top 3 / top 5 ? Référence : les 3 pièces les plus utilisées toutes machines confondues (logique « kit standard »).")
+    res = dict(cut=str(CUT.date()), n_test=n, top3_pct=round(100 * h3 / n, 1), top5_pct=round(100 * h5 / n, 1), baseline_top3_pct=round(100 * b3 / n, 1), app_top3_pct=round(100 * l3 / n, 1),
+               method="Appris sur l'historique avant le 01/09/2026 : mots du symptôme décrit par le client → famille de pièce, puis pièces de cette famille pour la marque + type de machine, renforcées par l'historique du modèle et de la machine. Testé sur les dépannages du 01/09 au 30/11/2026 (non vus) : la pièce réellement posée ou commandée est-elle dans le top 3 / top 5 ? Référence : les 3 pièces les plus utilisées toutes machines confondues (logique « kit standard »). app_top3_pct = la version exacte embarquée dans l'appli (symptôme + marque/type seulement, sans l'historique de la machine).")
     meta = json.loads((WEB / "meta.json").read_text()); meta["backtest_pieces"] = res
     (WEB / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1))
     # production model on all history, exported compactly for the app

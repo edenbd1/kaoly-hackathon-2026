@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { EnTete, TitreSection } from "@/components/EnTete";
 import BoutonImprimer from "@/components/BoutonImprimer";
 import { RoiAnneeUn } from "@/components/Simulateur";
 import { getBrain } from "@/lib/data";
@@ -21,15 +22,11 @@ export default function Offre() {
   const b = getBrain();
   const e = entreesOffre();
   return (
-    <main className="mx-auto max-w-4xl px-4 py-10">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <p className="text-sm uppercase tracking-wider text-muted">Proposition commerciale · données du {dateFr(b.export_date)}</p>
-          <h1 className="display mt-2 text-4xl font-semibold leading-tight sm:text-5xl">frima pour Brévane Froid &amp; Cuisine</h1>
-          <p className="mt-2 text-lg text-muted">À l&apos;attention de la Présidente — copie à Maître Claire Dorval, administratrice judiciaire.</p>
-        </div>
-        <div className="flex gap-2"><BoutonImprimer /><Link href="/administrateur" className="no-print rounded-sm border rule px-3 py-1.5 text-sm hover:bg-card">Version administrateur →</Link></div>
-      </div>
+    <main className="mx-auto max-w-4xl px-4 pb-16">
+      <EnTete chip={<>Proposition commerciale · données du {dateFr(b.export_date)}</>} titre="frima pour Brévane Froid & Cuisine"
+        sous="À l'attention de la Présidente — copie à Maître Claire Dorval, administratrice judiciaire.">
+        <BoutonImprimer /><Link href="/administrateur" className="btn btn-ghost">Version administrateur →</Link>
+      </EnTete>
 
       <section className="mt-10 grid gap-4 sm:grid-cols-3">
         <div className="rounded-sm border-2 border-ink bg-card p-5">
@@ -53,9 +50,9 @@ export default function Offre() {
         jamais relancées avant l&apos;outil puis payées après sa relance. Tout est constaté dans Sage / EBP, pas estimé ; rien n&apos;est dû sur ce qui aurait été payé sans nous.
       </p>
 
-      <section className="mt-12">
-        <h2 className="display text-3xl font-semibold">Ce que ça rapporte à Brévane, année 1</h2>
-        <p className="mt-2 text-muted">
+      <section className="mt-20">
+        <TitreSection titre="Ce que ça rapporte à Brévane, année 1" />
+        <p className="mx-auto max-w-3xl text-center text-muted">
           Calculé en direct sur vos exports du {dateFr(b.export_date)} : <b className="num text-ink">{eur(e.perteAnnuelle)}</b> de pertes récurrentes par an
           (factures oubliées ou sous-facturées, contrats non renouvelés, garanties non réclamées) ; et <b className="num text-ink">{eur(e.echu)}</b> d&apos;échu non encaissé, dont <b className="num text-ink">{eur(e.echuBase)}</b> de {e.echuBaseLibelle} —
           seule cette part est créditée à l&apos;outil. Résultat et trésorerie sont présentés séparément.
@@ -64,8 +61,8 @@ export default function Offre() {
         <div className="mt-5"><RoiAnneeUn e={e} /></div>
       </section>
 
-      <section className="mt-12">
-        <h2 className="display text-3xl font-semibold">Ce que fait l&apos;outil, pour qui</h2>
+      <section className="mt-20">
+        <TitreSection titre="Ce que fait l'outil, pour qui" sous="Un écran par métier, branché sur les outils déjà en place." />
         <ul className="mt-4 divide-y divide-[var(--line)] rounded-sm border rule bg-card">
           {PERIMETRE.map(([qui, quoi]) => <li key={qui} className="grid gap-1 px-4 py-3 sm:grid-cols-[220px_1fr]"><b>{qui}</b><span>{quoi}</span></li>)}
         </ul>

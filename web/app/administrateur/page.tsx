@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { EnTete } from "@/components/EnTete";
 import BoutonImprimer from "@/components/BoutonImprimer";
 import { TresorerieS1 } from "@/components/Simulateur";
 import { getBrain } from "@/lib/data";
@@ -12,18 +13,11 @@ export default function Administrateur() {
   const b = getBrain();
   const e = entreesOffre();
   return (
-    <main className="mx-auto max-w-5xl px-4 py-10">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <p className="text-sm uppercase tracking-wider text-muted">Note d&apos;une page · procédure de sauvegarde ouverte le 14/10/2026</p>
-          <h1 className="display mt-2 text-4xl font-semibold leading-tight">Trésorerie générée au 1er semestre 2027</h1>
-          <p className="mt-2 max-w-3xl text-lg text-muted">
-            À l&apos;attention de Maître Claire Dorval. Le plan doit montrer de la trésorerie dès le premier semestre : voici ce que l&apos;outil
-            peut faire entrer, mois par mois, à partir des exports Brévane du {dateFr(b.export_date)}.
-          </p>
-        </div>
-        <div className="flex gap-2"><BoutonImprimer /><Link href="/offre" className="no-print rounded-sm border rule px-3 py-1.5 text-sm hover:bg-card">← Offre complète</Link></div>
-      </div>
+    <main className="mx-auto max-w-5xl px-4 pb-16">
+      <EnTete chip="Note d'une page · procédure de sauvegarde ouverte le 14/10/2026" titre="Trésorerie générée au 1er semestre 2027"
+        sous={<>À l&apos;attention de Maître Claire Dorval. Le plan doit montrer de la trésorerie dès le premier semestre : voici ce que l&apos;outil peut faire entrer, mois par mois, à partir des exports Brévane du {dateFr(b.export_date)}.</>}>
+        <BoutonImprimer /><Link href="/offre" className="btn btn-ghost">← Offre complète</Link>
+      </EnTete>
 
       <ul className="mt-6 grid gap-3 text-sm sm:grid-cols-3">
         <li className="rounded-sm border rule bg-card p-3"><b>Aucun investissement</b> : {eur(TARIF.installation)} de mise en place, rien à autoriser au titre du seuil de 10 k€.</li>

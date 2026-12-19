@@ -4,6 +4,7 @@ import { MODELS } from "@/lib/ai";
 import { AGENTS } from "@/lib/gardeFous";
 import Confiance from "@/components/Confiance";
 import JournalAudit from "@/components/JournalAudit";
+import TestsPieges from "@/components/TestsPieges";
 
 export const metadata = { title: "Sources et méthode — Brévane 2.0" };
 
@@ -101,6 +102,16 @@ export default function Sources() {
           </table>
         </div>
         <div className="mt-4"><JournalAudit /></div>
+      </section>
+
+      <section id="tests" className="mt-12 scroll-mt-6">
+        <h2 className="text-xl font-semibold">Tests pièges, en direct</h2>
+        <p className="mt-2 max-w-3xl leading-relaxed">
+          13 cas fixes tirés des vraies données (visites, lignes de factures EBP) exécutés maintenant, sur le serveur, contre le code
+          qui calcule les factures : moteur de facturation, règle « pièce dite ou non facturée », lecture des montants et dates Lyon.
+          Les valeurs attendues viennent de la grille 2026, des conditions de contrat et du catalogue — pas du moteur.
+        </p>
+        <TestsPieges />
       </section>
 
       <p className="mt-6 text-sm text-muted">Tournée : {tournee.techs.length} techniciens, {tournee.sources.length} fichiers sources.</p>

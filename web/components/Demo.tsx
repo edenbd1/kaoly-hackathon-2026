@@ -58,7 +58,7 @@ export default function Demo(p: Props) {
         <details className="relative">
           <summary className="cursor-pointer list-none text-right">
             <span className="text-xs uppercase tracking-wider text-muted">€ sécurisés pendant cette démo</span>
-            <span className="num ml-2 text-3xl font-bold text-ok">{e2(total)}</span>
+            <span className="num ml-2 text-3xl font-bold text-accent">{e2(total)}</span>
           </summary>
           <div className="absolute right-0 mt-2 w-96 rounded-sm border rule bg-card p-3 text-sm shadow-lg">
             {gains.length === 0 ? <p className="text-muted">Rien encore : seuls les montants du moteur comptent.</p> : (

@@ -171,8 +171,11 @@ function Resultat({ rep }: { rep: Rep }) {
           </p>
         )}
         {f.inconnues.length > 0 && <p className="mt-2 text-sm text-warn">Référence(s) inconnue(s) du catalogue, à vérifier : {f.inconnues.join(", ")}</p>}
-        <ExportCompta rep={rep} />
-        <p className="mt-2 text-xs text-muted">Calcul fait par le serveur avec la grille 2026 et le contrat — pas par l&apos;IA. Facturable le jour même (Lyon : aujourd&apos;hui 15 jours en médiane).</p>
+        <details className="mt-3 text-sm">
+          <summary className="cursor-pointer text-muted">Export comptable et calcul</summary>
+          <ExportCompta rep={rep} />
+          <p className="mt-2 text-xs text-muted">Grille 2026 et contrat, sans IA. Facturable le jour même.</p>
+        </details>
       </div>
 
       {f.garantie.a_reclamer && (
@@ -183,12 +186,12 @@ function Resultat({ rep }: { rep: Rep }) {
         </div>
       )}
 
-      <div className="rounded-sm border rule bg-card p-4">
-        <div className="text-xs uppercase tracking-wider text-muted">SMS au client</div>
-        <p className="mt-1 text-lg">{r.message_client}</p>
-        <button onClick={() => navigator.clipboard.writeText(r.message_client)} className="mt-2 rounded-sm border rule px-3 py-1 text-sm">Copier</button>
-      </div>
-      <p className="text-xs text-muted">Compte rendu structuré par {rep.model} via Vercel AI Gateway.</p>
+      <details className="card p-4">
+        <summary className="cursor-pointer font-medium">SMS au client</summary>
+        <p className="mt-2 text-lg">{r.message_client}</p>
+        <button onClick={() => navigator.clipboard.writeText(r.message_client)} className="btn btn-ghost mt-2 min-h-0 px-3 py-1 text-sm">Copier</button>
+        <p className="mt-2 text-xs text-muted">Structuré par {rep.model}.</p>
+      </details>
     </div>
   );
 }

@@ -39,7 +39,7 @@ export default async function JobPage({ params }: { params: Promise<{ matricule:
       <a className="text-lg text-cold underline" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${job.client.adresse}, ${job.client.ville}`)}`} target="_blank" rel="noreferrer">
         📍 {job.client.adresse}, {job.client.ville}
       </a>
-      <p className="mt-2 text-lg">{TYPE_FR[job.type] ?? job.type} — {e.type ?? "machine"} {e.marque} <span className="num text-sm text-muted">{e.modele} · {e.id}</span></p>
+      <p className="mt-2 break-words text-lg">{TYPE_FR[job.type] ?? job.type} — {e.type ?? "machine"} {e.marque} <span className="num text-sm text-muted">{e.modele} · {e.id}</span></p>
       {e.localisation && <p className="text-muted">Emplacement : {e.localisation}{e.age_ans ? ` · ${e.age_ans} ans` : ""}{e.fluide ? ` · ${e.fluide}` : ""}{e.charge_kg ? ` ${e.charge_kg} kg` : ""}</p>}
 
       <div className="mt-4"><Bandeau job={job} big /></div>
@@ -55,7 +55,9 @@ export default async function JobPage({ params }: { params: Promise<{ matricule:
             {job.pieces_probables.map((p) => (
               <li key={p.ref} className="flex items-center justify-between gap-2 px-3 py-2">
                 <span><span className="num text-sm">{p.ref}</span><br /><span className="text-sm text-muted">{p.libelle}</span></span>
-                <span className={`shrink-0 text-sm font-semibold ${p.dans_van ? "text-ok" : "text-leak"}`}>{p.dans_van ? `✔ ${p.dans_van} dans le camion` : "✘ pas dans le camion"}</span>
+                {p.ref === job.piece_attendue
+                  ? <span className="shrink-0 text-right text-sm font-semibold text-cold">📦 reçue,<br />à prendre au magasin</span>
+                  : <span className={`shrink-0 text-right text-sm font-semibold ${p.dans_van ? "text-ok" : "text-leak"}`}>{p.dans_van ? `✔ ${p.dans_van} au camion` : "✘ pas au camion"}</span>}
               </li>
             ))}
           </ul>

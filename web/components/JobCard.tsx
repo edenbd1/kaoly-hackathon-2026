@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Job } from "@/lib/types";
 import { bandeauFacture, STATUT_FR, TYPE_FR } from "@/lib/terrain";
+import { AvantDePartirCourt } from "./AvantDePartir";
 
 const TONE = { rien: "bg-ok text-white", partiel: "bg-warn text-white", tout: "bg-leak text-white" };
 
@@ -18,7 +19,7 @@ export function Alertes({ job }: { job: Job }) {
   const manquantes = job.pieces_probables.filter((p) => !p.dans_van);
   return (
     <ul className="space-y-1.5 text-base">
-      {job.piece_attendue && <li>📦 Pièce attendue : <span className="num font-semibold">{job.piece_attendue}</span></li>}
+      {job.piece_attendue && <li>{job.statut === "en_attente_piece" ? "⏳" : "📦"} Pièce attendue : <span className="num font-semibold">{job.piece_attendue}</span>{job.statut === "en_attente_piece" ? " — pas encore livrée" : " — reçue"}</li>}
       {job.garantie.sous_garantie && (
         <li className="font-semibold text-cold">🛡️ Sous garantie {job.garantie.fabricant} jusqu&apos;au {job.garantie.jusqu_au?.split("-").reverse().join("/")} — garde l&apos;ancienne pièce</li>
       )}
@@ -45,7 +46,8 @@ export default function JobCard({ job, matricule }: { job: Job; matricule: strin
         <div className="text-muted">{job.client.adresse}, {job.client.ville}</div>
         <div className="mt-1">{TYPE_FR[job.type] ?? job.type} · {job.equip.type ?? "machine"} {job.equip.marque ?? ""}</div>
       </div>
-      <Bandeau job={job} />
+      <AvantDePartirCourt brief={job.brief} />
+      <div className="mt-3"><Bandeau job={job} /></div>
       <div className="px-4 py-3"><Alertes job={job} /></div>
     </Link>
   );

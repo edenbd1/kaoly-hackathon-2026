@@ -7,7 +7,7 @@ import path from "node:path";
 import { catalogueByRef, getMeta } from "./data";
 
 type Modele = {
-  backtest: { n_test: number; top3_pct: number; top5_pct: number; baseline_top3_pct: number; method: string; cut?: string };
+  backtest: { n_test: number; top3_pct: number; app_top3_pct?: number; top5_pct: number; baseline_top3_pct: number; method: string; cut?: string };
   tokfam: Record<string, Record<string, number>>;
   btf: Record<string, Record<string, Record<string, number>>>;
   stop: string[];
@@ -66,5 +66,5 @@ export function legendeBacktest() {
     const [a, d] = cands.reduce((best, c) => (Math.abs(c[0] / c[1] - r) < Math.abs(best[0] / best[1] - r) ? c : best));
     return `${a} fois sur ${d}`;
   };
-  return `Modèle testé sur ${nb} pannes jamais vues : la bonne pièce est dans ces 3 suggestions ${fois(b.top3_pct)} (kit standard : ${fois(b.baseline_top3_pct)})`;
+  return `Modèle testé sur ${nb} pannes jamais vues : la bonne pièce est dans ces 3 suggestions ${fois(b.app_top3_pct ?? b.top3_pct)} (kit standard : ${fois(b.baseline_top3_pct)})`;
 }

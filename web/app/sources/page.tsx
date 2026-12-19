@@ -131,9 +131,10 @@ function BacktestPieces() {
   return (
     <section id="pieces" className="mt-12 scroll-mt-6">
       <h2 className="text-xl font-semibold">Pièces à charger : testé avant d&apos;être montré</h2>
-      <div className="mt-3 grid max-w-3xl grid-cols-3 gap-3">
-        <div className="rounded-sm border rule bg-card p-3"><div className="num text-3xl font-semibold text-ok">{String(b.top3_pct).replace(".", ",")} %</div><div className="text-sm text-muted">bonne pièce dans le top 3</div></div>
-        <div className="rounded-sm border rule bg-card p-3"><div className="num text-3xl font-semibold">{String(b.top5_pct).replace(".", ",")} %</div><div className="text-sm text-muted">dans le top 5</div></div>
+      <div className="mt-3 grid max-w-3xl grid-cols-2 gap-3 sm:grid-cols-4">
+        <div className="rounded-sm border-2 border-ok bg-card p-3"><div className="num text-3xl font-semibold text-ok">{String(b.app_top3_pct ?? b.top3_pct).replace(".", ",")} %</div><div className="text-sm text-muted">top 3 — version de l&apos;appli (symptôme + marque/type)</div></div>
+        <div className="rounded-sm border rule bg-card p-3"><div className="num text-3xl font-semibold">{String(b.top3_pct).replace(".", ",")} %</div><div className="text-sm text-muted">top 3 — version complète (+ historique machine)</div></div>
+        <div className="rounded-sm border rule bg-card p-3"><div className="num text-3xl font-semibold">{String(b.top5_pct).replace(".", ",")} %</div><div className="text-sm text-muted">top 5 — version complète</div></div>
         <div className="rounded-sm border rule bg-card p-3"><div className="num text-3xl font-semibold text-muted">{String(b.baseline_top3_pct).replace(".", ",")} %</div><div className="text-sm text-muted">kit standard (top 3 global)</div></div>
       </div>
       <p className="mt-3 max-w-3xl font-semibold">{legendeBacktest()}.</p>

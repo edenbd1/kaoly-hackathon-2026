@@ -1,20 +1,17 @@
-# Script démo — 2 min (voix off en français)
+# frima — script de la vidéo démo (2 min 30)
 
-**0:00 – 0:15 · Le problème**
-« Brévane, 150 personnes, en procédure de sauvegarde. Le tribunal demande un million d'euros de mieux par an, sans embaucher, sans licencier. La présidente nous a dit : "Dites-moi où on perd de l'argent, avec un chiffre, et ce que je fais lundi." »
+Voix off enregistrée par l'équipe. Une phrase = un plan. Tout est filmé sur l'appli en ligne : https://frima-brevane.vercel.app
 
-**0:15 – 0:50 · Lundi matin (écran `/`)**
-« Le Cerveau a réconcilié Paris et Lyon : Sellsy, Sage, EBP, les bons papier, les mails, les appels. Résultat, en restant prudents : 328 000 euros par an d'argent déjà gagné qui fuit, 1,9 million d'impayés échus, et deux nouvelles lignes de revenus que Brévane ne vend jamais. On n'additionne jamais les trois. »
-« La présidente nous a dit : "Je suis sûre qu'on facture tout ce qu'on fait." Les données : 1 596 interventions jamais facturées, et 297 encore rattrapables cette semaine. Notre moteur reproduit 96 % des 34 863 factures réelles à 1 % près — sinon, rien ne s'affiche. »
-→ Cliquer sur une ligne encore facturable → **Générer la facture** → le brouillon apparaît.
+| # | Temps | À l'écran | Voix off |
+|---|---|---|---|
+| 1 | 0:00–0:12 | Accueil `/` : « Brévane facture enfin tout ce qu'elle fait. » | Brévane est sous sauvegarde. Le tribunal lui demande un million d'euros de mieux par an. Elle croit qu'il faut vendre plus. |
+| 2 | 0:12–0:25 | Carte Présidente vs données | Sa Présidente nous dit : « Je suis sûre qu'on facture tout ce qu'on fait. » Les données disent autre chose : 1 596 interventions jamais facturées. |
+| 3 | 0:25–0:35 | Les trois chiffres | En recoupant les outils de Paris et de Lyon, frima repère 388 000 euros par an déjà gagnés, puis perdus. 39 % de l'objectif, sans embaucher ni licencier. |
+| 4 | 0:35–0:55 | `/tournee/E048/PLAN-2026-0143` sur téléphone : alerte, 3 pièces, bouton Dicter | Lundi, Maxime part chez une brasserie. Son téléphone lui dit quoi charger : la bonne pièce y est deux fois sur trois, testé sur 1 092 pannes jamais vues. Et qu'une autre machine du client attend son contrôle d'étanchéité. |
+| 5 | 0:55–1:15 | Dictée → bon + facture 191,26 € + signature au doigt | Au camion, il parle. Le bon se remplit, la facture se calcule selon le contrat du client : 191,26 euros. Aucun montant n'est calculé par l'IA. Le client signe au doigt. |
+| 6 | 1:15–1:35 | `/client` : « Décrire ma panne », questions, réponse | Côté client, la restauratrice décrit sa panne à 7 heures. frima lui dit qui passe, quand, et combien elle paiera. Fini les appels « quand passe le technicien ? ». |
+| 7 | 1:35–1:55 | `/lundi` → « Préparer les documents » → brouillons | Le lundi matin, l'agent a tout préparé : factures oubliées, relances, garanties, renouvellements. Un humain valide ; rien ne part seul. |
+| 8 | 1:55–2:10 | `/sources` → « Lancer les tests pièges » 13/13 | Chaque euro est prouvé : notre moteur retrouve 96 % des vraies factures à 1 % près, et 13 tests tournent en direct. |
+| 9 | 2:10–2:30 | `/offre` : 0 € / 30 jours / 15 %, « +173 559 € » | Notre offre : zéro euro de mise en place, trente jours gratuits, puis 15 % de ce qu'on récupère. Pour Brévane, environ 173 000 euros de résultat la première année. frima. |
 
-**0:50 – 1:10 · Chaque fuite a un propriétaire**
-« Les contrats : 207 contrats sont morts parce que la proposition de renouvellement n'a jamais été envoyée. 75 autres expirent dans les 90 jours. Un clic, la proposition est prête. Pour les garanties, 72 % des pièces éligibles ne sont jamais réclamées : la demande au fabricant est rédigée. »
-
-**1:10 – 1:45 · Ma tournée (téléphone, `/tournee`)**
-« Mais la vraie réparation se fait dans le camion. Voici la tournée réelle du 2 décembre d'un technicien. Trois choses seulement : facturer ou pas, pièce sous garantie, contrôle F-gas à faire. »
-→ Ouvrir une intervention → 🎤 dicter : « Ventilateur évaporateur HS, remplacé, une heure quinze sur place, tout refroidit. »
-« L'IA rédige le bon et le SMS au client. Le montant est calculé par la grille tarifaire et le contrat, pas par l'IA. Le bon part en facturation à J+0, au lieu de 15 jours sur papier à Lyon. »
-
-**1:45 – 2:00 · Vision**
-« Pas de nouvel outil que personne n'ouvre : un chiffre pour la présidente, un bouton pour chaque responsable, un micro pour le technicien. C'est la boucle Kaoly, et elle s'applique à toutes les PME de service terrain. »
+Conseils : parler lentement, une respiration entre chaque plan. La vidéo muette `docs/demo/frima-demo.mp4` suit ces temps.

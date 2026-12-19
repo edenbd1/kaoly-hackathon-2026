@@ -79,42 +79,47 @@ Every number above is recomputed live by `pipeline/` from the raw French exports
 
 ```mermaid
 flowchart TD
-    subgraph D["1 · Discovery (Claude Code, Opus 5.5 orchestrator)"]
+    subgraph D["1 · Discovery — Claude Code (Opus 5.5) as orchestrator"]
         RAW["Raw French data room<br/>20 CSV/JSONL · 13 memos · 15 interviews"]
-        READ["Read every memo & interview<br/>extract claims to verify"]
-        PROF["pandas profiling<br/>Paris ',' vs Lyon ';' + BOM + French decimals"]
+        READ["Read every memo & interview<br/>→ list of claims to test"]
+        PROF["pandas profiling<br/>Paris ',' vs Lyon ';' + BOM + French decimals + mixed dates"]
         RAW --> READ & PROF
     end
-    subgraph M["2 · Billing model + validation gate"]
-        BASE["base.py: unified Paris+Lyon visits<br/>contract coverage at visit date + 2026 rate card"]
-        CAL{"Recompute 34,863 billed visits<br/>median ratio = 1.00 ?"}
-        PROF --> BASE --> CAL
+    subgraph G["2 · Deterministic core + validation gate"]
+        BASE["base.py — one visit table for 2 companies<br/>contract active at visit date + 2026 rate card"]
+        GATE{"validate.py<br/>reproduce 34,863 real invoices<br/>95.9% exact to 1% ?"}
+        PROF --> BASE --> GATE
     end
-    subgraph P["3 · Parallel forked subagents (same context, own files, own commits)"]
-        A1["Orchestrator<br/>billing leaks: unbilled, wrongful billing,<br/>warranties, renewals"]
-        A2["Fork · Ops analyst<br/>F-gas, van kit, receivables,<br/>contract prospects, calls"]
-        A3["Fork · Field data<br/>Dec 1-5 round sheets for 59 techs"]
-        A4["Fork · Frontend<br/>Next.js CEO board + mobile tech app + AI routes"]
-        CAL -->|pass| A1 & A2 & A3
+    subgraph P["3 · Parallel forked subagents (shared context, own files, own commits)"]
+        A1["Orchestrator<br/>billing leaks"]
+        A2["Fork · ops analyst<br/>F-gas, van kit, receivables, prospects, calls"]
+        A3["Fork · field data<br/>Dec 1-5 round sheets + pre-visit brief"]
+        A4["Fork · frontend<br/>Next.js: CEO board, tech app, client, offer"]
+        GATE -->|PASS| A1 & A2 & A3
         READ --> A1 & A2
     end
-    subgraph V["4 · Verification"]
-        X["Orchestrator re-derives forks' key numbers<br/>+ independent fact-check agent (no shared context)<br/>→ caught 3 overstatements, fixed"]
-        J["build.py → brain.json<br/>never sums P&L with one-shot cash"]
-        A1 & A2 --> X --> J
+    subgraph V["4 · Adversarial verification loop (fresh agent, no shared context)"]
+        FC["Fact-check agent re-derives every README number<br/>from raw data with its own code"]
+        FIX["Round 1: Lyon invoices without job-sheet ref → €528k → €186k<br/>date-format bug · labour time ≠ cash<br/>Round 2: fee base TTC→HT, quote uplift by value"]
+        A1 & A2 & A3 --> FC --> FIX --> A1
     end
-    subgraph R["5 · Runtime AI (in the product)"]
+    subgraph M["5 · Market watch (read-only agent)"]
+        MW["Scans public competitor repos via gh<br/>→ gaps: priced offer for the CEO, trust panel,<br/>pre-visit brief, customer intake"]
+    end
+    MW --> A4
+    subgraph R["6 · Runtime AI inside the product"]
         GW["Vercel AI Gateway<br/>model chain: Claude Sonnet → Gemini 2.5 Flash → GPT-4.1-mini → …"]
-        VO["🎤 French dictation → structured report<br/>(schema-constrained)"]
-        BILL["Deterministic billing engine<br/>contract + rate card (no LLM math)"]
-        DR["Grounded drafts: invoice, warranty claim,<br/>renewal, reminder, credit note"]
-        GW --> VO --> BILL
-        GW --> DR
+        VO["🎤 technician dictation → structured report"]
+        CI["🎤 customer request → machine + priority"]
+        DR["Agent du lundi → French drafts"]
+        ENG["Deterministic engine<br/>all € amounts, contract rules, ETA"]
+        GW --> VO & CI & DR
+        VO & CI & DR --> ENG
     end
-    J --> A4
-    A3 --> A4
-    A4 --> GW
-    A4 --> DEP["Localhost QA → Vercel deploy at the end"]
+    FIX --> J["build.py → brain.json · tournee.json · clients.json · meta.json"]
+    J --> A4 --> GW
+    A4 --> QA["Headless browser QA (desktop + phone) → recorded walkthrough"]
+    QA --> SHIP["Public fork + Vercel"]
 ```
 
 - **Why this split:** every euro is computed by deterministic, validated code (the calibration gate must pass before any leak is computed; draft amounts are injected by the server, the model only writes the French text around them); the LLM is used only where language is the problem — French dictation from a van, and French letters to customers/manufacturers. Every draft is a brouillon a human validates; the agent never contacts anyone.

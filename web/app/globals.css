@@ -161,3 +161,14 @@ a { text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
 /* Étiquettes « eyebrow » de l'appli (text-xs uppercase tracking-wider) : petites étiquettes mono en
    casse normale, comme les « Étape 01 » de Noya. */
 .uppercase.tracking-wider, .uppercase.tracking-wide { font-family: var(--font-mono); text-transform: none; letter-spacing: 0; }
+
+/* Harmonisation des écrans existants avec la DA : */
+/* — encadrés en bordure noire épaisse → cartes blanches à ombre douce */
+.border-2.border-ink { border-color: transparent; background-color: var(--surface); box-shadow: var(--shadow-m); }
+/* — un seul accent : les boutons d'action verts passent au bleu */
+button.bg-ok, a.bg-ok { background-color: var(--accent); }
+button.bg-ok:hover, a.bg-ok:hover { background-color: var(--accent-hover); }
+/* — boutons sombres : allure .btn-dark */
+button.bg-ink, a.bg-ink { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12), 0 1px 2px rgb(16 24 40 / 0.2); }
+input[type="range"] { accent-color: var(--accent); }
+textarea, input[type="text"], input:not([type]) { border-radius: 12px; }

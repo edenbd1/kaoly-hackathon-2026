@@ -14,7 +14,7 @@ const F: Record<string, Spec> = {
   numero_serie: { label: "N° série", kind: "code" },
   site: { label: "Site", kind: "site" },
   agence: { label: "Site", kind: "site" },
-  formule: { label: "Contrat", kind: "text" },
+  formule: { label: "Formule", kind: "text" },
   tech: { label: "Tech.", kind: "code" },
   minutes: { label: "Sur site", kind: "min" },
   pieces_eur: { label: "Pièces", kind: "eur", hideZero: true },
@@ -93,7 +93,7 @@ export function itemFields(item: Record<string, unknown>): Field[] {
 }
 
 // Indicateurs (« extra ») affichés en pastilles sous chaque fuite.
-const X: Record<string, [string, Kind | "eurk"]> = {
+const X: Record<string, [string, Kind | "eurk" | "sec"]> = {
   ftf_idf_pct: ["Résolu au 1er passage — Paris", "pct"],
   ftf_lyon_pct: ["Résolu au 1er passage — Lyon", "pct"],
   revisite_ratio_idf_pct: ["Retours / pannes — Paris", "pct"],
@@ -123,6 +123,19 @@ const X: Record<string, [string, Kind | "eurk"]> = {
   jamais_controlees: ["Jamais contrôlées", "num"],
   charges_imputees: ["Charges Lyon imputées", "num"],
   lyon_charge_manquante_pct: ["Charges manquantes à Lyon", "pct"],
+  jamais_relancees_n: ["Factures échues jamais relancées", "num"],
+  jamais_relancees_eur: ["… pour un total de", "eurk"],
+  chaines_echu_eur: ["Échu chez les chaînes", "eurk"],
+  echu_idf_eur: ["Échu Paris", "eurk"],
+  echu_lyon_eur: ["Échu Lyon", "eurk"],
+  kit_2027_cout_eur: ["Coût du kit 2027 (62 camions)", "eur"],
+  kit_2027_revisites_evitees_12m: ["Retours évités / an", "num"],
+  kit_2027_gain_annuel_eur: ["Gain annuel du kit 2027", "eur"],
+  nb_camions: ["Camions", "num"],
+  stock_kit_dormant_eur: ["Stock kit 2019 dormant", "eur"],
+  part_hors_kit_pct: ["Pièces manquantes hors kit 2019", "pct"],
+  attente_moyenne_s: ["Attente moyenne au téléphone", "sec"],
+  notes_eta_12m: ["Notes « quand arrive le tech » (12 mois)", "num"],
 };
 
 export function extraFields(extra: Record<string, unknown> | undefined): { key: string; label: string; value: string }[] {
@@ -136,6 +149,7 @@ export function extraFields(extra: Record<string, unknown> | undefined): { key: 
         : kind === "eur" ? eur(n)
         : kind === "eurk" ? (n >= 1e6 ? `${(n / 1e6).toFixed(2).replace(".", ",")} M€` : `${nb(Math.round(n / 1000))} k€`)
         : kind === "jours" ? `${nb(n)} j`
+        : kind === "sec" ? `${nb(n)} s`
         : typeof v === "number" ? n.toLocaleString("fr-FR", { maximumFractionDigits: 1 }) : String(v);
       return { key: k, label, value };
     });

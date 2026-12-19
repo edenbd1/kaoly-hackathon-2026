@@ -98,7 +98,7 @@ export default function LeakCard({ leak, rank }: { leak: Leak; rank: number }) {
                 <li key={i} className="py-3">
                   <div className="flex flex-wrap items-start gap-3">
                     <div className="min-w-0 flex-1">
-                      <div className="font-medium">{it.label}</div>
+                      <div className="font-medium">{it.label || <span className="italic text-muted">Client sans nom dans le CRM</span>}</div>
                       <div className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-muted">
                         {fields.map((f) => (
                           <span key={f.key} className="max-w-full truncate">

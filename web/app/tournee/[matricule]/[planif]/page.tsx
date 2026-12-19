@@ -42,17 +42,20 @@ async function Visite({ params }: P) {
 
   return (
     <main className="mx-auto max-w-xl px-4 py-6">
-      <Link href={`/tournee/${matricule}?jour=${job.date}`} className="text-muted">← Ma journée</Link>
-      <div className="mt-2 flex items-baseline justify-between">
-        <span className="num text-lg">{dateFr(job.date)} · {job.creneau}</span>
-        {job.priorite === "P1" && <span className="rounded-sm bg-leak px-2 py-0.5 text-sm font-bold text-white">URGENT</span>}
+      <Link href={`/tournee/${matricule}?jour=${job.date}`} className="text-muted no-underline hover:text-ink">← Ma journée</Link>
+      <header className="mt-4 grid justify-items-center gap-2 text-center">
+      <div className="flex flex-wrap items-center justify-center gap-2">
+        <span className="chip">{dateFr(job.date)} · {job.creneau}</span>
+        {job.priorite === "P1" && <span className="rounded-full bg-[#fdecec] px-2.5 py-0.5 text-xs font-semibold text-leak">Urgent</span>}
       </div>
-      <h1 className="display mt-1 text-3xl font-semibold leading-tight">{job.client.nom}</h1>
-      <a className="text-lg text-cold underline" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${job.client.adresse}, ${job.client.ville}`)}`} target="_blank" rel="noreferrer">
+      <h1 className="display text-[2.2rem] leading-[1.05]">{job.client.nom}</h1>
+      <a className="text-cold" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${job.client.adresse}, ${job.client.ville}`)}`} target="_blank" rel="noreferrer">
         📍 {job.client.adresse}, {job.client.ville}
       </a>
-      <p className="mt-2 break-words text-lg">{TYPE_FR[job.type] ?? job.type} — {e.type ?? "machine"} {e.marque} <span className="num text-sm text-muted">{e.modele} · {e.id}</span></p>
+      <p className="break-words text-lg">{TYPE_FR[job.type] ?? job.type} — {e.type ?? "machine"} {e.marque} <span className="num text-sm text-muted">{e.modele} · {e.id}</span></p>
       {e.localisation && <p className="text-muted">Emplacement : {e.localisation}{e.age_ans ? ` · ${e.age_ans} ans` : ""}{e.fluide ? ` · ${e.fluide}` : ""}{e.charge_kg ? ` ${e.charge_kg} kg` : ""}</p>}
+      </header>
+      <div className="mt-6" />
 
       <AvantDePartir brief={job.brief} />
       <div className="mt-4"><Bandeau job={job} big /></div>
@@ -63,7 +66,7 @@ async function Visite({ params }: P) {
 
       {job.pieces_probables.length > 0 && (
         <section className="mt-5">
-          <h2 className="font-semibold">Pièces probables (historique de cette machine et de ce modèle)</h2>
+          <div className="mb-3 mt-6 grid justify-items-center gap-1 text-center"><h2 className="text-xl font-semibold tracking-[-0.015em]">Pièces probables</h2><p className="text-sm text-muted">D&apos;après l&apos;historique de cette machine et de ce modèle.</p></div>
           <ul className="mt-2 divide-y divide-[var(--line)] rounded-sm border rule bg-card">
             {job.pieces_probables.map((p) => (
               <li key={p.ref} className="flex items-center justify-between gap-2 px-3 py-2">

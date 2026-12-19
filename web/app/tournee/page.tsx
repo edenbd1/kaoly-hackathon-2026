@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { EnTete } from "@/components/EnTete";
 import { tournee } from "@/lib/data";
 
 export const metadata = { title: "Ma tournée — frima" };
@@ -6,13 +7,9 @@ export const metadata = { title: "Ma tournée — frima" };
 export default function TourneeIndex() {
   const sites = ["Gennevilliers", "Vénissieux"];
   return (
-    <main className="mx-auto max-w-3xl px-4 py-8">
-      <p className="text-sm uppercase tracking-wider text-muted">Sur le téléphone du technicien · semaine du 1er au 5 décembre 2026</p>
-      <h1 className="display mt-2 text-4xl font-semibold leading-tight">C&apos;est qui ?</h1>
-      <p className="mt-3 text-lg text-muted">
-        Un seul écran par client : facturer ou pas, garantie, pièces dans le camion. Et on dicte le compte rendu au lieu de l&apos;écrire.
-        Paris et Lyon, même outil — fini les bons papier.
-      </p>
+    <main className="mx-auto max-w-3xl px-4 pb-16">
+      <EnTete chip="Sur le téléphone du technicien · semaine du 1er au 5 décembre 2026" titre="C'est qui ?"
+        sous="Un seul écran par client : facturer ou pas, garantie, pièces dans le camion. Et on dicte le compte rendu au lieu de l'écrire. Paris et Lyon, même outil — fini les bons papier." />
       {tournee.brief_stats && (
         <section className="mt-6 rounded-sm border-2 border-ink bg-card p-4">
           <div className="text-xs uppercase tracking-wider text-muted">Pour le dispatch · semaine du 1er au 5 décembre</div>

@@ -5,10 +5,10 @@ export default function PartagerWhatsApp({ texte, label = "Partager sur WhatsApp
   return (
     <div className={compact ? "inline-flex flex-col" : "mt-3"}>
       <a href={lienWhatsApp(texte)} target="_blank" rel="noopener noreferrer"
-        className="inline-flex items-center gap-2 rounded-sm bg-[#1f7a4d] px-3 py-2 text-sm font-semibold text-white hover:opacity-90">
+        className="btn btn-ghost min-h-0 px-4 py-2 text-sm">
         <span aria-hidden>💬</span> {label}
       </a>
-      <span className="mt-1 block text-xs text-muted">Ça sort dans WhatsApp, rien à installer. Vous choisissez le destinataire, rien ne part sans vous.</span>
+      {!compact && <span className="mt-1 block text-xs text-muted">Via WhatsApp. Rien ne part sans vous.</span>}
     </div>
   );
 }

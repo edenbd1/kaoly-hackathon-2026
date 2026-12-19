@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import JobCard from "@/components/JobCard";
+import { alertesTriees } from "@/components/AvantDePartir";
 import { getTech, tournee } from "@/lib/data";
 import { jourFr } from "@/lib/format";
 import PartagerWhatsApp from "@/components/PartagerWhatsApp";
@@ -34,7 +34,7 @@ async function Journee({ params, searchParams }: P) {
   return (
     <main className="mx-auto max-w-xl px-4 py-6">
       <Link href="/tournee" className="text-muted">← Changer de technicien</Link>
-      <h1 className="display mt-2 text-4xl font-semibold">Bonjour {tech.prenom}</h1>
+      <h1 className="display mt-2 text-4xl">Bonjour {tech.prenom}</h1>
       <p className="text-muted">{tech.poste} · {tech.site === "Vénissieux" ? "Lyon" : "Paris"}</p>
 
       <nav className="mt-5 grid grid-cols-5 gap-1">
@@ -42,7 +42,7 @@ async function Journee({ params, searchParams }: P) {
           const n = tech.days[d]?.length ?? 0;
           return (
             <Link key={d} href={`/tournee/${matricule}?jour=${d}`} scroll={false}
-              className={`rounded-sm border rule py-2 text-center ${d === actif ? "bg-ink text-paper" : "bg-card"}`}>
+              className={`rounded-[14px] border py-2 text-center ${d === actif ? "border-accent bg-accent text-white" : "border-line bg-card"}`}>
               <div className="text-xs capitalize">{new Date(`${d}T12:00:00`).toLocaleDateString("fr-FR", { weekday: "short" })}</div>
               <div className="num text-lg font-semibold">{d.slice(8)}</div>
               <div className="text-[10px]">{n ? `${n} visite${n > 1 ? "s" : ""}` : "—"}</div>
@@ -51,17 +51,29 @@ async function Journee({ params, searchParams }: P) {
         })}
       </nav>
 
-      <h2 className="mt-6 text-lg font-semibold capitalize">{jourFr(actif)}</h2>
-      {statut && statut !== "travail" && <p className="text-warn">Planning RH : {statut}</p>}
-      {jobs.length > 0 && (
-        <div className="no-print mt-3 rounded-sm border rule bg-card p-3">
-          <div className="text-sm font-semibold">Dispatch : envoyer sa journée à {tech.prenom}</div>
-          <PartagerWhatsApp texte={briefJournee(tech.prenom, actif, jobs)} label={`Envoyer le brief du ${actif.slice(8)}/${actif.slice(5, 7)}`} />
-        </div>
-      )}
-      <div className="mt-3 space-y-4">
-        {jobs.length ? jobs.map((j) => <JobCard key={j.planif_id} job={j} matricule={matricule} />) : <p className="text-muted">Aucune visite prévue ce jour.</p>}
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-lg font-semibold capitalize">{jourFr(actif)}</h2>
+        {jobs.length > 0 && <div className="no-print"><PartagerWhatsApp texte={briefJournee(tech.prenom, actif, jobs)} label="Envoyer la journée" compact /></div>}
       </div>
+      {statut && statut !== "travail" && <p className="text-warn">Planning RH : {statut}</p>}
+      {jobs.length ? (
+        <ul className="card mt-3 divide-y divide-[var(--line)] overflow-hidden">
+          {jobs.map((j) => {
+            const al = alertesTriees(j.brief)[0];
+            return (
+              <li key={j.planif_id}>
+                <Link href={`/tournee/${matricule}/${j.planif_id}`} className="flex items-center gap-3 px-4 py-3.5 hover:bg-tint">
+                  <span className="num w-12 shrink-0 font-semibold">{j.creneau.slice(0, 5)}</span>
+                  <span className="line-clamp-2 min-w-0 flex-1 font-medium leading-snug">{j.client.nom}</span>
+                  {j.priorite === "P1" && <span className="shrink-0 rounded-full bg-[#fdecec] px-2.5 py-0.5 text-xs font-semibold text-leak">Urgent</span>}
+                  {al && al.niveau !== "info" && <span className="shrink-0" title={al.texte} aria-label="Alerte">{al.niveau === "rouge" ? "⛔" : "⚠️"}</span>}
+                  <span aria-hidden className="shrink-0 text-muted">›</span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      ) : <p className="mt-3 text-muted">Aucune visite prévue ce jour.</p>}
     </main>
   );
 }

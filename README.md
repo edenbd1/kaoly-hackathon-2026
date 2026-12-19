@@ -42,7 +42,7 @@ Every number above is recomputed live by `pipeline/` from the raw French exports
 
 1. **One brain for two companies** (`pipeline/`): Paris (Sellsy/Sage/app) and Lyon (EBP/paper/Excel) visits, invoices, contracts, equipment, parts, emails, Teams and calls unified; contract coverage resolved at the visit date; the 2026 rate card and contract rules encoded.
 2. **"Lundi matin" (CEO, `/`)**: every leak ranked in €, split honestly into *P&L lost every year* vs *one-shot cash* vs *new revenue* vs *disputes we cause*, measured against the €1M court target. Each card shows "ce qu'on nous a dit" vs "ce que disent les données", the method and source files.
-3. **One-tap actions for the owner of each leak**: for any row (a forgotten visit, a warranty part still inside its 60-day window, a contract about to expire, an overdue invoice, an out-of-contract R404A cold room overdue for its leak check…) the agent drafts the invoice / claim / renewal proposal / reminder / credit note in French, grounded only on that row.
+3. **« Agent du lundi » + one-tap actions for the owner of each leak**: for any row (a forgotten visit, a warranty part still inside its 60-day window, a contract about to expire, an overdue invoice, an out-of-contract R404A cold room overdue for its leak check…) the agent drafts the invoice / claim / renewal proposal / reminder / credit note in French, grounded only on that row. The agent button processes up to 10 actionable rows of a leak at once (3 in parallel, live per-row status) and reports the € covered and the human minutes saved, using the per-task durations staff gave in their interviews (`web/lib/temps.ts`).
 4. **"Ma tournée" (technician, `/tournee`)**: the real Dec 1–5 schedule (190 jobs, 59 techs, Paris + Lyon). Per job, only what matters: *bill or don't bill* (from the live contract), *warranty — keep the old part*, *F-gas check due*, *likely parts vs what's in my van*. A big 🎤 button: the tech dictates in French, the AI turns it into a clean job report, parts and an SMS for the customer — and **the invoice lines are computed deterministically server-side** from the contract and rate card (the LLM never computes money).
 
 ---
@@ -92,7 +92,7 @@ flowchart TD
         A1 & A2 --> X --> J
     end
     subgraph R["5 · Runtime AI (in the product)"]
-        GW["Vercel AI Gateway<br/>model chain: Claude Sonnet → Gemini 2.5 Flash fallback"]
+        GW["Vercel AI Gateway<br/>model chain: Claude Sonnet → Gemini 2.5 Flash → GPT-4.1-mini → …"]
         VO["🎤 French dictation → structured report<br/>(schema-constrained)"]
         BILL["Deterministic billing engine<br/>contract + rate card (no LLM math)"]
         DR["Grounded drafts: invoice, warranty claim,<br/>renewal, reminder, credit note"]
@@ -107,7 +107,7 @@ flowchart TD
 
 - **Why this split:** money questions are answered by deterministic, validated code (the calibration gate must hit ~1.00 before any leak is computed); the LLM is used only where language is the problem — French dictation from a van, and French letters to customers/manufacturers.
 - **How we avoided slop:** every leak ships its `method` + exact source files; interview claims are quoted verbatim and confronted with a number; the orchestrator re-computed the forks' headline figures from scratch before merging.
-- **Runtime model chain:** `web/lib/ai.ts` tries Claude Sonnet first and falls back to Gemini 2.5 Flash through the same AI Gateway; every response shows which model actually answered (no hidden mocks).
+- **Runtime model chain:** `web/lib/ai.ts` tries Claude Sonnet first, then rotates through Gemini 2.5 Flash, GPT-4.1-mini, GPT-5-mini and Gemini Flash Lite on the same AI Gateway (refused or rate-limited models are skipped with a cooldown); every response shows which model actually answered (no hidden mocks).
 - **Parallelism:** 3 forked subagents built the ops analyses, the technician dataset and the frontend while the orchestrator did the billing leaks; each committed only its own files.
 
 ---

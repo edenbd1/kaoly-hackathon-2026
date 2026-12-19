@@ -5,6 +5,8 @@ import { eur, nb } from "@/lib/format";
 import { extraFields, itemFields } from "@/lib/fields";
 import { noterModele } from "@/lib/dernierModele";
 import AgentLundi from "./AgentLundi";
+import { ajouter } from "@/lib/journal";
+import { agentPour } from "@/lib/gardeFous";
 import Brouillon from "./Brouillon";
 import type { LigneMontant } from "@/lib/montants";
 
@@ -40,7 +42,10 @@ export default function LeakCard({ leak, rank, info }: { leak: Leak; rank: numbe
     try {
       const r = await fetch("/api/draft", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ leak_id: leak.id, item }) });
       const j = await r.json();
-      if (r.ok) noterModele(j.model);
+      if (r.ok) {
+        noterModele(j.model);
+        ajouter({ agent: agentPour(leak.draft_kind), fuite: leak.title, documents: 1, erreurs: 0, montant: Number(item.eur) || 0, modeles: j.model ? [j.model] : [] });
+      }
       setDrafts((d) => ({ ...d, [i]: r.ok ? { text: j.draft, model: j.model, montants: j.montants } : { error: j.error || `Erreur ${r.status}` } }));
     } catch (e) {
       setDrafts((d) => ({ ...d, [i]: { error: (e as Error).message } }));

@@ -5,6 +5,9 @@ import { eur } from "@/lib/format";
 import { minutesPour } from "@/lib/temps";
 import { noterModele } from "@/lib/dernierModele";
 import Brouillon from "./Brouillon";
+import Link from "next/link";
+import { ajouter } from "@/lib/journal";
+import { agentPour } from "@/lib/gardeFous";
 import type { LigneMontant } from "@/lib/montants";
 
 const MAX = 10;
@@ -38,6 +41,7 @@ export default function AgentLundi({ leak }: { leak: Leak }) {
     setEtats(lignes.map(() => ({ statut: "attente" })));
     const t0 = maintenant();
     let suivant = 0;
+    const bilan = { ok: 0, err: 0, montant: 0, modeles: new Set<string>() };
     async function travailleur() {
       while (suivant < lignes.length) {
         const i = suivant++;
@@ -50,6 +54,7 @@ export default function AgentLundi({ leak }: { leak: Leak }) {
             if (!r.ok) throw new Error(j.error || `Erreur ${r.status}`);
             noterModele(j.model);
             maj(i, { statut: "pret", texte: j.draft, modele: j.model, montants: j.montants, ms: maintenant() - debut });
+            bilan.ok++; bilan.montant += Number(lignes[i].eur) || 0; if (j.model) bilan.modeles.add(j.model);
             break;
           } catch (e) {
             const msg = (e as Error).message;
@@ -60,6 +65,7 @@ export default function AgentLundi({ leak }: { leak: Leak }) {
               continue;
             }
             maj(i, { statut: "erreur", erreur: msg, ms: maintenant() - debut });
+            bilan.err++;
             break;
           }
         }
@@ -67,6 +73,7 @@ export default function AgentLundi({ leak }: { leak: Leak }) {
     }
     await Promise.all(Array.from({ length: Math.min(CONCURRENCE, lignes.length) }, travailleur));
     setDuree(maintenant() - t0);
+    ajouter({ agent: agentPour(leak.draft_kind), fuite: leak.title, documents: bilan.ok, erreurs: bilan.err, montant: bilan.montant, modeles: [...bilan.modeles] });
     setFini(true);
     enCours.current = false;
   }
@@ -97,7 +104,8 @@ export default function AgentLundi({ leak }: { leak: Leak }) {
           {etats && !fini ? `Agent en cours… ${faits}/${lignes.length}` : `Lancer l'agent sur les ${lignes.length} lignes à traiter`}
         </button>
         <span className="text-xs text-muted">
-          {CONCURRENCE} documents rédigés en parallèle, chacun à partir de sa seule ligne · {temps.source}
+          {agentPour(leak.draft_kind)} · {CONCURRENCE} documents en parallèle, chacun à partir de sa seule ligne · {temps.source} ·{" "}
+          <Link href="/sources#garde-fous" className="underline">garde-fous et journal</Link>
         </span>
       </div>
 

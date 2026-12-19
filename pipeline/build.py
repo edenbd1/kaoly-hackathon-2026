@@ -53,7 +53,7 @@ def main():
     WEB.mkdir(parents=True, exist_ok=True)
     write_meta()
     (WEB / "brain.json").write_text(json.dumps(brain, ensure_ascii=False, default=str))
-    for m in ("tournee.py", "brief.py"):
+    for m in ("tournee.py", "brief.py", "clients.py"):
         subprocess.run([sys.executable, str(HERE / m)], check=True, stdout=subprocess.DEVNULL)
     for c, v in cats.items(): print(f"{c:11} {v['annual_eur']:>12,} /an   {v['now_eur']:>12,} maintenant")
 

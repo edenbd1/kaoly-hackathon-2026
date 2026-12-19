@@ -1,10 +1,11 @@
 import Link from "next/link";
 import Logo, { MARQUE } from "./Logo";
+import { MODELS } from "@/lib/ai";
 
 const COLONNES = [
-  { titre: "L'outil", liens: [["/", "Lundi matin"], ["/tournee", "Tournée des techniciens"], ["/client", "Demande de dépannage"], ["/demo", "Démo 3 minutes"]] },
+  { titre: "L'outil", liens: [["/lundi", "Lundi matin"], ["/tournee", "Technicien"], ["/client", "Demande de dépannage"], ["/demo", "Démo 3 minutes"]] },
   { titre: "L'offre", liens: [["/offre", "Offre et ROI"], ["/administrateur", "Note à l'administrateur"]] },
-  { titre: "Preuves", liens: [["/sources", "Sources et méthode"], ["/sources#tests", "Tests pièges"], ["/sources#garde-fous", "Garde-fous des agents"]] },
+  { titre: "Preuves", liens: [["/sources", "Sources et méthode"], ["/sources#tests", "Tests pièges en direct"], ["/sources#garde-fous", "Garde-fous des agents"]] },
 ];
 
 export default function SiteFooter() {
@@ -25,7 +26,8 @@ export default function SiteFooter() {
         ))}
       </div>
       <div className="wrap border-t rule py-5 text-xs text-muted">
-        Données 100 % synthétiques (Kaoly Hackathon 2026) — Brévane Froid &amp; Cuisine n&apos;existe pas. Calculs refaits à chaque build depuis les exports bruts.
+        <p>Données 100 % synthétiques (Kaoly Hackathon 2026) — Brévane Froid &amp; Cuisine n&apos;existe pas.</p>
+        <p className="mt-1">IA : {MODELS.length} modèles en relais via Vercel AI Gateway. Aucun montant n&apos;est calculé par l&apos;IA.</p>
       </div>
     </footer>
   );

@@ -39,7 +39,7 @@ export default function Sources() {
       <div><Confiance /></div>
       {!v && <p className="mt-2 text-muted">Validation indisponible (meta.json absent).</p>}
 
-      <div className="mt-20"><TitreSection titre="Chaque chiffre, d'où il vient" sous="La méthode de chaque fuite, telle que le pipeline l'applique." /></div>
+      <div className="mt-20" id="methodes"><TitreSection titre="Chaque chiffre, d'où il vient" sous="La méthode de chaque fuite, telle que le pipeline l'applique." /></div>
       <ul className="mt-3 space-y-4">
         {b.leaks.map((l) => (
           <li key={l.id} className="rounded-sm border rule bg-card p-4">

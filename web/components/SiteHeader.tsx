@@ -5,11 +5,10 @@ import { useEffect, useState } from "react";
 import Logo from "./Logo";
 
 const LIENS = [
-  { href: "/", label: "Lundi matin" },
-  { href: "/tournee", label: "Tournée" },
+  { href: "/lundi", label: "Lundi matin" },
+  { href: "/tournee", label: "Technicien" },
   { href: "/client", label: "Client" },
   { href: "/offre", label: "Offre" },
-  { href: "/sources", label: "Sources" },
 ];
 
 /** En-tête flottant : transparent en haut de page, barre arrondie floutée dès qu'on défile (comme Noya). */
@@ -23,7 +22,7 @@ export default function SiteHeader() {
     window.addEventListener("scroll", maj, { passive: true });
     return () => window.removeEventListener("scroll", maj);
   }, []);
-  const actif = (h: string) => (h === "/" ? chemin === "/" : chemin.startsWith(h));
+  const actif = (h: string) => chemin.startsWith(h);
 
   return (
     <header className="pointer-events-none sticky top-0 z-30 px-3 pt-3 sm:px-5">

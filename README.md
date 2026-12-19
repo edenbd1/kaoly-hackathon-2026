@@ -77,6 +77,8 @@ Every number above is recomputed live by `pipeline/` from the raw French exports
 
 ## 5. AI workflow & orchestration chart
 
+(PNG version for BuilderBase: [`docs/ai-orchestration-chart.png`](docs/ai-orchestration-chart.png))
+
 ```mermaid
 flowchart TD
     subgraph D["1 · Discovery — Claude Code (Opus 5.5) as orchestrator"]

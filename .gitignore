@@ -14,3 +14,10 @@ node_modules/
 dist/
 .next/
 *.zip
+__pycache__/
+*.pyc
+node_modules/
+.next/
+.vercel/
+.env*
+!.env.example

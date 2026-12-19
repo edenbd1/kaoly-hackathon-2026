@@ -310,7 +310,7 @@ function Etape6({ offre, gains, total }: Props & { gains: Gain[]; total: number 
   return (
     <section>
       <Titre n={6}>What it earns</Titre>
-      <p className="mt-3 text-xl text-muted">In 3 minutes, {gains.length} document{gains.length !== 1 ? "s" : ""} ready to invoice.</p>
+      <p className="mt-3 text-xl text-muted">During this demo, {gains.length} document{gains.length !== 1 ? "s" : ""} ready to invoice.</p>
       <div className="card-m mt-6 grid gap-6 p-8 text-center sm:grid-cols-2">
         <div><div className="text-sm text-muted">Prepared during the demo</div><div className="num mt-1 text-[2.6rem] font-semibold leading-none tracking-[-0.035em]">{e2(total)}</div><div className="mt-1 text-muted">excl. VAT</div></div>
         <div><div className="text-sm text-muted">Year 1 profit</div><div className="num mt-1 text-[2.6rem] font-semibold leading-none tracking-[-0.035em] text-accent">+{e0(anneeUn(offre, HYP_DEFAUT).resultatNet)}</div><div className="mt-1 text-muted">after fees</div></div>

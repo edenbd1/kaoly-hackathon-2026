@@ -6,7 +6,7 @@ import { texteJournee } from "@/lib/lecture";
 import { jourFr } from "@/lib/format";
 import { DEMANDE_CLIENT, PLAN_DEMO, clotureDemo } from "@/lib/scenarioDemo";
 
-export const metadata = { title: "3-minute demo — frima" };
+export const metadata = { title: "Demo — frima" };
 
 
 export default function DemoPage() {

@@ -39,7 +39,7 @@ export default function Home() {
           </h1>
           <p className="lead rise max-w-[30em]" style={{ animationDelay: "0.55s" }}>frima reads Paris and Lyon's tools and recovers the money that leaks.</p>
           <div className="rise flex flex-wrap items-center justify-center gap-x-6 gap-y-3" style={{ animationDelay: "0.7s" }}>
-            <Link href="/demo" className="btn btn-primary">Watch the demo · 3 min <span aria-hidden>→</span></Link>
+            <Link href="/demo" className="btn btn-primary">Watch the demo <span aria-hidden>→</span></Link>
             <Link href="/lundi" className="font-medium text-ink underline-offset-4 hover:underline">Run the Monday agent</Link>
           </div>
         </div>
@@ -209,7 +209,7 @@ function CtaFinal() {
         <div className="relative grid content-start justify-items-center gap-5 px-6 pb-44 pt-14 text-center sm:pt-[4.5rem]">
           <h2 className="h2 max-w-[15em] text-white">Monday, 8 am. Everything is ready.</h2>
           <p className="lead max-w-[28em] !text-[#b9c4d2]">Invoices, reminders and briefs, prepared overnight.</p>
-          <Link href="/demo" className="btn btn-primary">Watch the demo · 3 min</Link>
+          <Link href="/demo" className="btn btn-primary">Watch the demo</Link>
         </div>
       </div>
     </section>

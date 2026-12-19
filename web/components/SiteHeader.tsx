@@ -42,7 +42,7 @@ export default function SiteHeader() {
           ))}
         </nav>
         <div className="flex items-center justify-end gap-1.5">
-          <Link href="/demo" className="btn btn-primary hidden min-h-10 px-4 py-2 text-[0.95rem] sm:inline-flex">3-min demo</Link>
+          <Link href="/demo" className="btn btn-primary hidden min-h-10 px-4 py-2 text-[0.95rem] sm:inline-flex">Demo</Link>
           <button onClick={() => setOuvert((o) => !o)} className="grid size-10 place-items-center rounded-[10px] text-ink lg:hidden" aria-expanded={ouvert} aria-label="Menu">
             <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
               {ouvert ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 9h16M4 15h16" />}
@@ -54,7 +54,7 @@ export default function SiteHeader() {
             {LIENS.map((l) => (
               <Link key={l.href} href={l.href} onClick={() => setOuvert(false)} className={`rounded-[10px] px-3 py-2.5 text-lg no-underline ${actif(l.href) ? "bg-tint" : ""}`}>{l.label}</Link>
             ))}
-            <Link href="/demo" onClick={() => setOuvert(false)} className="btn btn-primary mt-1">3-minute demo</Link>
+            <Link href="/demo" onClick={() => setOuvert(false)} className="btn btn-primary mt-1">Demo</Link>
           </nav>
         )}
       </div>

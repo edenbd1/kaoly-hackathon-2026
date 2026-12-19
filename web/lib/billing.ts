@@ -31,7 +31,8 @@ export function calculerFacture(
 ): Facture {
   const site = job.agence === "Vénissieux" ? "LY" : "IDF";
   const R = RATES[site];
-  const f = job.contrat?.formule || "";
+  const raw = job.contrat?.formule || "";
+  const f = ["Essentiel", "Confort", "Premium"].includes(raw) ? raw : "";
   const formule = f || "Hors contrat";
   const lignes: Ligne[] = [];
   const inconnues: string[] = [];

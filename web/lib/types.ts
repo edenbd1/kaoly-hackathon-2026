@@ -30,6 +30,12 @@ export type Leak = {
   category?: string; items: LeakItem[]; extra?: Record<string, unknown>; sources?: string[];
 };
 export type Category = { label: string; annual_eur: number; now_eur: number; one_shot?: boolean };
-export type Meta = { row_counts?: Record<string, number>; validation?: { n: number; median: number; exact_pct: number; exact_idf?: number; exact_ly?: number; definition?: string; ecarts?: Ecart[] } };
+export type Reconciliation = {
+  clients_doublons_paris?: number; clients_doublons_paris_siret?: number; clients_lyon_recrees_dans_sellsy?: number; dont_contrat_cote_lyon?: number;
+  exemples_doublons?: { paris: string; lyon: string; nom_paris: string; nom_lyon: string; siret: string; cree_dans_sellsy?: string }[];
+  initiales_ambigues?: { initiales: string; techniciens: string[] }[];
+  bons_lyon_ambigus?: number; bons_lyon_total?: number; bons_resolus?: number; methode?: string;
+};
+export type Meta = { row_counts?: Record<string, number>; reconciliation?: Reconciliation; backtest_pieces?: { n_test: number; top3_pct: number; top5_pct: number; baseline_top3_pct: number; method: string; cut?: string }; validation?: { n: number; median: number; exact_pct: number; exact_idf?: number; exact_ly?: number; definition?: string; ecarts?: Ecart[] } };
 export type Ecart = { id: string; site?: string; client?: string; type?: string; formule?: string; facture_ht: number; attendu_ht: number; ecart: number; [k: string]: unknown };
 export type Brain = { generated_at?: string; export_date?: string; objectif_tribunal_eur?: number; categories?: Record<string, Category>; totals?: { annual_eur: number; recoverable_now_eur: number }; leaks: Leak[]; [k: string]: unknown };

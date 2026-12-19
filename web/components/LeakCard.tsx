@@ -2,6 +2,7 @@
 import { useState } from "react";
 import type { Leak, LeakItem } from "@/lib/types";
 import { eur, nb } from "@/lib/format";
+import { extraFields, itemFields } from "@/lib/fields";
 
 const CAT: Record<string, { tag: string; color: string; unit: (l: Leak) => [number, string]; nowLabel: string }> = {
   perte: { tag: "Perte récurrente", color: "text-leak", unit: (l) => [l.annual_eur, "par an"], nowLabel: "récupérable tout de suite" },
@@ -10,9 +11,6 @@ const CAT: Record<string, { tag: string; color: string; unit: (l: Leak) => [numb
   risque: { tag: "Litiges qu'on crée", color: "text-warn", unit: (l) => [l.annual_eur, "facturés à tort / an"], nowLabel: "à rembourser maintenant" },
 };
 
-const HIDDEN = new Set(["label", "eur"]);
-const human = (k: string) => k.replace(/_/g, " ");
-const fmt = (v: unknown) => (typeof v === "number" ? (Number.isInteger(v) ? nb(v) : v.toLocaleString("fr-FR", { maximumFractionDigits: 2 })) : String(v ?? ""));
 
 export default function LeakCard({ leak, rank }: { leak: Leak; rank: number }) {
   const c = CAT[leak.category ?? "perte"] ?? CAT.perte;
@@ -34,7 +32,7 @@ export default function LeakCard({ leak, rank }: { leak: Leak; rank: number }) {
     }
   }
 
-  const extra = Object.entries(leak.extra ?? {}).filter(([, v]) => typeof v === "number" || typeof v === "string").slice(0, 6);
+  const extra = extraFields(leak.extra);
 
   return (
     <article id={leak.id} className="rounded-sm border rule bg-card">
@@ -68,10 +66,10 @@ export default function LeakCard({ leak, rank }: { leak: Leak; rank: number }) {
           <p className="mt-2 leading-relaxed">{leak.data_says}</p>
           {extra.length > 0 && (
             <dl className="mt-4 flex flex-wrap gap-2">
-              {extra.map(([k, v]) => (
-                <div key={k} className="rounded-sm border rule px-2 py-1 text-xs">
-                  <dt className="inline text-muted">{human(k)} </dt>
-                  <dd className="num inline font-semibold">{fmt(v)}</dd>
+              {extra.map((x) => (
+                <div key={x.key} className="rounded-sm border rule px-2 py-1 text-xs">
+                  <dt className="inline text-muted">{x.label} </dt>
+                  <dd className="num inline font-semibold">{x.value}</dd>
                 </div>
               ))}
             </dl>
@@ -92,7 +90,9 @@ export default function LeakCard({ leak, rank }: { leak: Leak; rank: number }) {
           </div>
           <ul className="divide-y divide-[var(--line)] px-5 pb-2 sm:px-7">
             {leak.items.slice(0, shown).map((it, i) => {
-              const fields = Object.entries(it).filter(([k, v]) => !HIDDEN.has(k) && v !== null && v !== "" && typeof v !== "object").slice(0, 7);
+              const all = itemFields(it);
+              const fields = all.filter((f) => f.kind !== "long");
+              const longs = all.filter((f) => f.kind === "long");
               const d = drafts[i];
               return (
                 <li key={i} className="py-3">
@@ -100,12 +100,18 @@ export default function LeakCard({ leak, rank }: { leak: Leak; rank: number }) {
                     <div className="min-w-0 flex-1">
                       <div className="font-medium">{it.label}</div>
                       <div className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-muted">
-                        {fields.map(([k, v]) => (
-                          <span key={k} className="max-w-full truncate"><span>{human(k)}</span> <span className="num text-ink">{fmt(v)}</span></span>
+                        {fields.map((f) => (
+                          <span key={f.key} className="max-w-full truncate">
+                            <span>{f.label}</span>{" "}
+                            <span className={`${f.kind === "code" ? "num text-[11px]" : "num"} ${f.tone === "ok" ? "font-semibold text-ok" : f.tone === "warn" ? "font-semibold text-warn" : "text-ink"}`}>{f.value}</span>
+                          </span>
                         ))}
                       </div>
+                      {longs.map((f) => (
+                        <p key={f.key} className="mt-1 text-sm italic text-muted">« {f.value} »</p>
+                      ))}
                     </div>
-                    <div className="num w-24 text-right font-semibold">{eur(it.eur)}</div>
+                    <div className="num w-24 text-right font-semibold">{it.eur ? eur(it.eur) : ""}</div>
                     <button
                       onClick={() => (open === i && d?.text ? setOpen(null) : prepare(i, it))}
                       className="rounded-sm bg-ink px-3 py-1.5 text-sm font-medium text-paper hover:opacity-85"

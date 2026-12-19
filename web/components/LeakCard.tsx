@@ -13,7 +13,7 @@ import type { LigneMontant } from "@/lib/montants";
 const CAT: Record<string, { tag: string; color: string; unit: (l: Leak) => [number, string]; nowLabel: string }> = {
   perte: { tag: "Perte récurrente", color: "text-leak", unit: (l) => [l.annual_eur, "par an"], nowLabel: "récupérable tout de suite" },
   cash: { tag: "Trésorerie (une fois)", color: "text-cold", unit: (l) => [l.now_eur, "échus à encaisser"], nowLabel: "" },
-  croissance: { tag: "Nouveau chiffre d'affaires", color: "text-ok", unit: (l) => [l.annual_eur, "de CA potentiel / an"], nowLabel: "signable maintenant" },
+  croissance: { tag: "Ventes à proposer", color: "text-ok", unit: (l) => [l.annual_eur, "de ventes à proposer / an"], nowLabel: "signable maintenant" },
   risque: { tag: "Litiges qu'on crée", color: "text-warn", unit: (l) => [l.annual_eur, "facturés à tort / an"], nowLabel: "à rembourser maintenant" },
   capacite: { tag: "Temps rendu aux équipes", color: "text-cold", unit: (l) => [l.annual_eur, "d'équivalent temps / an — pas du cash"], nowLabel: "" },
 };
@@ -31,7 +31,8 @@ export default function LeakCard({ leak, info }: { leak: Leak; rank?: number; in
   const key = leak.category ?? "perte";
   const c = CAT[key] ?? catInconnue(key, info);
   // Un montant « stock » (annual_eur = 0, now_eur > 0) ne s'affiche jamais comme « 0 € / an ».
-  const [big, unit] = leak.annual_eur === 0 && leak.now_eur > 0 && !info?.one_shot && key !== "cash" ? [leak.now_eur, "en jeu aujourd'hui — un stock, pas par an"] as [number, string] : c.unit(leak);
+  const [big, unite0] = leak.annual_eur === 0 && leak.now_eur > 0 && !info?.one_shot && key !== "cash" ? [leak.now_eur, "en jeu aujourd'hui — un stock, pas par an"] as [number, string] : c.unit(leak);
+  const unit = leak.montant_unite ?? unite0;
   const [shown, setShown] = useState(8);
   const [open, setOpen] = useState<number | null>(null);
   const [drafts, setDrafts] = useState<Record<number, { loading?: boolean; text?: string; error?: string; model?: string; montants?: LigneMontant[] }>>({});
@@ -61,8 +62,10 @@ export default function LeakCard({ leak, info }: { leak: Leak; rank?: number; in
         <div className="min-w-0 flex-1">
           <span className={`text-xs font-semibold ${c.color}`}>{c.tag}</span>
           <h3 className="mt-1 text-[1.3rem] font-semibold leading-snug tracking-[-0.015em]">{leak.title}</h3>
+          {leak.note && <p className="mt-1 text-sm text-muted">{leak.note}</p>}
         </div>
         <div className="text-right">
+          {leak.montant_prefixe && <div className="text-sm text-muted">{leak.montant_prefixe}</div>}
           <div className={`num text-[1.75rem] font-semibold leading-none tracking-[-0.02em] ${c.color}`}>{eur(big)}</div>
           <div className="mt-1 text-sm text-muted">{unit}</div>
         </div>
@@ -116,7 +119,7 @@ export default function LeakCard({ leak, info }: { leak: Leak; rank?: number; in
                 <li key={i} className="py-3">
                   <div className="flex flex-wrap items-start gap-3">
                     <div className="min-w-0 flex-1">
-                      <div className="font-medium">{joliLabel(it.label) || <span className="italic text-muted">Client sans nom dans le CRM</span>}</div>
+                      <div className="font-medium">{joliLabel(it.label) || <span className="italic text-muted">Client sans nom dans le CRM</span>}{it.a_verifier === true && <span className="ml-2 rounded-full bg-[#fbf0dc] px-2 py-0.5 text-xs font-semibold text-warn">à vérifier avant facturation</span>}</div>
                       <div className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-muted">
                         {fields.map((f) => (
                           <span key={f.key} className="max-w-full break-words">

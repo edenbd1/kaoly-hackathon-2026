@@ -46,7 +46,7 @@ export default function Sources() {
           <li key={l.id} className="rounded-sm border rule bg-card p-4">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <a href={`/lundi#${l.id}`} className="font-semibold underline">{l.title}</a>
-              <span className="num shrink-0 whitespace-nowrap text-sm">{l.annual_eur === 0 && l.now_eur > 0 ? `${eur(l.now_eur)} (stock)` : `${eur(l.annual_eur)} / an`} · {nb(l.count)} lignes</span>
+              <span className="num shrink-0 whitespace-nowrap text-sm">{l.category === "cash" ? `${eur(l.annual_eur)} (une fois)` : l.annual_eur === 0 && l.now_eur > 0 ? `${eur(l.now_eur)} (stock)` : l.montant_unite ? `${eur(l.annual_eur)} ${l.montant_unite}` : `${l.montant_prefixe ? `${l.montant_prefixe} ` : ""}${eur(l.annual_eur)} / an`} · {nb(l.count)} lignes</span>
             </div>
             <p className="mt-1 text-sm leading-relaxed text-muted">{l.method}</p>
           </li>

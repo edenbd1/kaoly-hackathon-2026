@@ -133,7 +133,7 @@ export default function AgentLundi({ leak }: { leak: Leak }) {
                   <span className={`w-4 ${e.statut === "pret" ? "text-ok" : e.statut === "erreur" ? "text-leak" : "text-muted"}`}>
                     {e.statut === "pret" ? "✓" : e.statut === "erreur" ? "✕" : e.statut === "encours" ? "…" : "·"}
                   </span>
-                  <span className="min-w-0 flex-1 truncate">{lignes[i].label || "Ligne sans nom"}{e.note && <span className="ml-2 text-xs text-warn">{e.note}</span>}</span>
+                  <span className="min-w-0 flex-1 truncate">{lignes[i].a_verifier === true && <span className="mr-2 rounded-full bg-[#fbf0dc] px-2 py-0.5 text-xs font-semibold text-warn">à vérifier avant facturation</span>}{lignes[i].label || "Ligne sans nom"}{e.note && <span className="ml-2 text-xs text-warn">{e.note}</span>}</span>
                   <span className="num text-xs">{lignes[i].eur ? eur(Number(lignes[i].eur)) : ""}</span>
                   <span className={`w-24 text-right text-xs ${e.statut === "erreur" ? "text-leak" : "text-muted"}`}>{libStatut(e)}</span>
                 </button>

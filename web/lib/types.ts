@@ -28,6 +28,7 @@ export type Leak = {
   id: string; title: string; owner: string; annual_eur: number; now_eur: number; count: number;
   said?: { who: string; quote: string }; data_says: string; method: string; action_label: string; draft_kind: string;
   category?: string; items: LeakItem[]; extra?: Record<string, unknown>; sources?: string[];
+  montant_prefixe?: string; montant_unite?: string; note?: string;
 };
 export type Category = { label: string; annual_eur: number; now_eur: number; one_shot?: boolean };
 export type Reconciliation = {

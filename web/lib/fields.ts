@@ -77,7 +77,7 @@ export type Field = { key: string; label: string; value: string; kind: Kind; ton
 export function itemFields(item: Record<string, unknown>): Field[] {
   const out: Field[] = [];
   for (const [k, v] of Object.entries(item)) {
-    if (k === "label" || k === "eur" || v === null || v === undefined || v === "" || typeof v === "object") continue;
+    if (k === "label" || k === "eur" || k === "a_verifier" || v === null || v === undefined || v === "" || typeof v === "object") continue;
     const s: Spec = F[k] ?? { label: k.replace(/_/g, " "), kind: typeof v === "number" ? "num" : typeof v === "boolean" ? "bool" : "text" };
     if (s.hideZero && (v === 0 || v === "0")) continue;
     let value: string;

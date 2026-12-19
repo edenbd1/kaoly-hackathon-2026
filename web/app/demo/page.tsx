@@ -2,6 +2,8 @@ import { notFound } from "next/navigation";
 import Demo from "@/components/Demo";
 import { findJob, getBrain } from "@/lib/data";
 import { entreesOffre } from "@/lib/offreData";
+import { texteJournee } from "@/lib/lecture";
+import { jourFr } from "@/lib/format";
 import { DEMANDE_CLIENT, PLAN_DEMO, clotureDemo } from "@/lib/scenarioDemo";
 
 export const metadata = { title: "3-minute demo — frima" };
@@ -15,6 +17,9 @@ export default function DemoPage() {
   const lignes = [...une.items].sort((x, y) => y.eur - x.eur).slice(0, 5);
   const { job, tech } = found;
   const cloture = clotureDemo(job);
+  const jour = Object.keys(tech.days).find((d) => tech.days[d]?.some((j) => j.planif_id === job.planif_id)) ?? "";
+  const jobsJour = [...(tech.days[jour] ?? [])].sort((a, z) => a.creneau.localeCompare(z.creneau));
+  const ecoute = texteJournee(tech.prenom, jour ? jourFr(jour) : "", jobsJour);
   return (
     <Demo
       une={{ id: une.id, title: une.title, said: une.said!, data_says: une.data_says, annual_eur: une.annual_eur, draft_kind: une.draft_kind }}
@@ -26,6 +31,7 @@ export default function DemoPage() {
       cloture={cloture}
       demandeClient={DEMANDE_CLIENT}
       offre={entreesOffre()}
+      ecoute={ecoute}
     />
   );
 }

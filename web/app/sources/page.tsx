@@ -1,6 +1,9 @@
 import { getBrain, getMeta, tournee } from "@/lib/data";
 import { dateFr, eur, nb } from "@/lib/format";
 import { MODELS } from "@/lib/ai";
+import { AGENTS } from "@/lib/gardeFous";
+import Confiance from "@/components/Confiance";
+import JournalAudit from "@/components/JournalAudit";
 
 export const metadata = { title: "Sources et méthode — Brévane 2.0" };
 
@@ -18,7 +21,6 @@ const GROUPES: { fichiers: string[]; role: string }[] = [
   { fichiers: ["interventions/interventions_planifiees.csv", "rh/planning_techniciens.csv", "rh/salaries.csv"], role: "semaine du 1er au 5 décembre 2026 et équipes, qui alimentent « Ma tournée »" },
 ];
 
-const pct = (n?: number) => (n == null ? "—" : `${String(n).replace(".", ",")} %`);
 
 export default function Sources() {
   const b = getBrain();
@@ -33,18 +35,8 @@ export default function Sources() {
         (calcul du {b.generated_at ? dateFr(b.generated_at) : "—"}, exports du {dateFr(b.export_date)}).
       </p>
 
-      <h2 className="mt-10 text-xl font-semibold">Contrôle de cohérence</h2>
-      {v ? (
-        <p className="mt-2 leading-relaxed">
-          Le modèle de facturation (grille 2026 × formule du contrat actif × durée × pièces) a été confronté aux factures réellement émises :
-          sur <span className="num">{nb(v.n)}</span> interventions facturées, le rapport montant recalculé / montant facturé a une médiane de{" "}
-          <span className="num">{String(v.median).replace(".", ",")}</span>, et <span className="num">{pct(v.exact_pct)}</span> tombent exactement juste
-          {v.exact_idf != null && v.exact_ly != null && <> (Paris <span className="num">{pct(v.exact_idf)}</span>, Lyon <span className="num">{pct(v.exact_ly)}</span>)</>}.
-          C&apos;est ce même modèle qui chiffre les interventions jamais facturées, et qui calcule la facture sur le téléphone du technicien.
-        </p>
-      ) : (
-        <p className="mt-2 text-muted">Validation indisponible (meta.json absent).</p>
-      )}
+      <div className="mt-10"><Confiance /></div>
+      {!v && <p className="mt-2 text-muted">Validation indisponible (meta.json absent).</p>}
 
       <h2 className="mt-10 text-xl font-semibold">Chaque chiffre, d&apos;où il vient</h2>
       <ul className="mt-3 space-y-4">
@@ -82,6 +74,35 @@ export default function Sources() {
         <li><b>Brouillons d&apos;action</b> (garantie, avoir, relance, renouvellement…) : texte rédigé à partir des champs de la ligne choisie, montants fournis par le moteur, à relire avant envoi.</li>
         <li>Modèles via Vercel AI Gateway : <span className="num">{MODELS.join(" → ")}</span> (bascule automatique en cas d&apos;accès refusé ou de limite de débit ; le modèle utilisé est affiché sous chaque résultat).</li>
       </ul>
+      <section id="garde-fous" className="mt-12 scroll-mt-6">
+        <h2 className="text-xl font-semibold">Garde-fous des agents</h2>
+        <ul className="mt-3 list-disc space-y-1.5 pl-5 leading-relaxed">
+          <li><b>Aucun agent n&apos;envoie quoi que ce soit.</b> Il prépare un brouillon ; un salarié le relit, le modifie et l&apos;envoie depuis ses outils habituels.</li>
+          <li><b>Les montants sont injectés par le moteur</b> (grille 2026, contrats, catalogue) ; il est interdit au modèle d&apos;en calculer ou d&apos;en ajouter.</li>
+          <li><b>Chaque agent ne lit que la ligne concernée</b> et ne produit que son type de document.</li>
+          <li><b>Chaque préparation est journalisée</b> (ci-dessous pour cette session).</li>
+        </ul>
+        <div className="mt-4 overflow-x-auto">
+          <table className="w-full min-w-[640px] rounded-sm border rule bg-card text-sm">
+            <thead className="text-left text-xs text-muted">
+              <tr className="border-b rule"><th className="p-2">Agent</th><th className="p-2">Peut préparer</th><th className="p-2">Lit</th><th className="p-2">Calcule un montant</th><th className="p-2">Envoie</th></tr>
+            </thead>
+            <tbody>
+              {AGENTS.map((a) => (
+                <tr key={a.agent} className="border-t rule align-top">
+                  <td className="p-2 font-medium">{a.agent}</td>
+                  <td className="p-2">{a.documents}</td>
+                  <td className="p-2 text-muted">{a.lit}</td>
+                  <td className="p-2">non — moteur</td>
+                  <td className="p-2 font-semibold text-leak">jamais</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <div className="mt-4"><JournalAudit /></div>
+      </section>
+
       <p className="mt-6 text-sm text-muted">Tournée : {tournee.techs.length} techniciens, {tournee.sources.length} fichiers sources.</p>
     </main>
   );

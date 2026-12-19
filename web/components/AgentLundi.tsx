@@ -4,12 +4,14 @@ import type { Leak, LeakItem } from "@/lib/types";
 import { eur } from "@/lib/format";
 import { minutesPour } from "@/lib/temps";
 import { noterModele } from "@/lib/dernierModele";
+import Brouillon from "./Brouillon";
+import type { LigneMontant } from "@/lib/montants";
 
 const MAX = 10;
 const CONCURRENCE = 3;
 const maintenant = () => performance.now();
 
-type Etat = { statut: "attente" | "encours" | "pret" | "erreur"; texte?: string; erreur?: string; modele?: string; ms?: number; note?: string };
+type Etat = { statut: "attente" | "encours" | "pret" | "erreur"; texte?: string; erreur?: string; modele?: string; ms?: number; note?: string; montants?: LigneMontant[] };
 const attendre = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /** Une ligne est « à traiter » sauf si le délai est déjà perdu (ex. garantie hors délai). */
@@ -47,7 +49,7 @@ export default function AgentLundi({ leak }: { leak: Leak }) {
             const j = await r.json();
             if (!r.ok) throw new Error(j.error || `Erreur ${r.status}`);
             noterModele(j.model);
-            maj(i, { statut: "pret", texte: j.draft, modele: j.model, ms: maintenant() - debut });
+            maj(i, { statut: "pret", texte: j.draft, modele: j.model, montants: j.montants, ms: maintenant() - debut });
             break;
           } catch (e) {
             const msg = (e as Error).message;
@@ -119,8 +121,7 @@ export default function AgentLundi({ leak }: { leak: Leak }) {
                 {ouvert === i && (
                   <div className="border-t rule bg-card px-3 py-3">
                     {e.erreur && <p className="text-leak">{e.erreur}</p>}
-                    {e.texte && <pre className="whitespace-pre-wrap font-sans leading-relaxed">{e.texte}</pre>}
-                    {e.modele && <p className="mt-2 text-xs text-muted">Rédigé par {e.modele}</p>}
+                    {e.texte && <Brouillon texte={e.texte} montants={e.montants} modele={e.modele} />}
                   </div>
                 )}
               </li>
@@ -143,7 +144,7 @@ export default function AgentLundi({ leak }: { leak: Leak }) {
               )}
             </div>
           )}
-          <p className="mt-2 text-xs text-muted">Brouillons à relire et valider par un humain avant envoi — l&apos;agent ne contacte personne.</p>
+          <p className="mt-2 text-xs text-muted">Brouillons — montants calculés par le moteur, texte rédigé par IA, à valider par un humain avant envoi. L&apos;agent ne contacte personne.</p>
         </div>
       )}
     </div>

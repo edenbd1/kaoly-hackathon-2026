@@ -5,6 +5,8 @@ import { eur, nb } from "@/lib/format";
 import { extraFields, itemFields } from "@/lib/fields";
 import { noterModele } from "@/lib/dernierModele";
 import AgentLundi from "./AgentLundi";
+import Brouillon from "./Brouillon";
+import type { LigneMontant } from "@/lib/montants";
 
 const CAT: Record<string, { tag: string; color: string; unit: (l: Leak) => [number, string]; nowLabel: string }> = {
   perte: { tag: "Perte récurrente", color: "text-leak", unit: (l) => [l.annual_eur, "par an"], nowLabel: "récupérable tout de suite" },
@@ -19,7 +21,7 @@ export default function LeakCard({ leak, rank }: { leak: Leak; rank: number }) {
   const [big, unit] = c.unit(leak);
   const [shown, setShown] = useState(8);
   const [open, setOpen] = useState<number | null>(null);
-  const [drafts, setDrafts] = useState<Record<number, { loading?: boolean; text?: string; error?: string; model?: string }>>({});
+  const [drafts, setDrafts] = useState<Record<number, { loading?: boolean; text?: string; error?: string; model?: string; montants?: LigneMontant[] }>>({});
 
   async function prepare(i: number, item: LeakItem) {
     setOpen(i);
@@ -29,7 +31,7 @@ export default function LeakCard({ leak, rank }: { leak: Leak; rank: number }) {
       const r = await fetch("/api/draft", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ leak_id: leak.id, item }) });
       const j = await r.json();
       if (r.ok) noterModele(j.model);
-      setDrafts((d) => ({ ...d, [i]: r.ok ? { text: j.draft, model: j.model } : { error: j.error || `Erreur ${r.status}` } }));
+      setDrafts((d) => ({ ...d, [i]: r.ok ? { text: j.draft, model: j.model, montants: j.montants } : { error: j.error || `Erreur ${r.status}` } }));
     } catch (e) {
       setDrafts((d) => ({ ...d, [i]: { error: (e as Error).message } }));
     }
@@ -130,11 +132,10 @@ export default function LeakCard({ leak, rank }: { leak: Leak; rank: number }) {
                       {d.error && <p className="text-sm text-leak">{d.error}</p>}
                       {d.text && (
                         <>
-                          <pre className="whitespace-pre-wrap font-sans text-sm leading-relaxed">{d.text}</pre>
+                          <Brouillon texte={d.text} montants={d.montants} modele={d.model} />
                           <button onClick={() => navigator.clipboard.writeText(d.text!)} className="mt-3 rounded-sm border rule px-3 py-1 text-xs hover:bg-card">
                             Copier
                           </button>
-                          <span className="ml-3 text-xs text-muted">Brouillon rédigé par {d.model} à partir de cette seule ligne — à relire avant envoi.</span>
                         </>
                       )}
                     </div>

@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState, useSyncExternalStore } from "react";
 import type { Facture } from "@/lib/billing";
 import { eur } from "@/lib/format";
 
@@ -17,23 +17,25 @@ type SR = any;
 export default function Dictee({ planifId, exemple }: { planifId: string; exemple: string }) {
   const [texte, setTexte] = useState("");
   const [ecoute, setEcoute] = useState(false);
-  const [supporte, setSupporte] = useState(true);
+  const detecte = useSyncExternalStore(
+    () => () => {},
+    () => { const w = window as unknown as { SpeechRecognition?: SR; webkitSpeechRecognition?: SR }; return !!(w.SpeechRecognition || w.webkitSpeechRecognition); },
+    () => true,
+  );
+  const [bloque, setBloque] = useState(false);
+  const supporte = detecte && !bloque;
   const [etat, setEtat] = useState<"idle" | "envoi" | "ok" | "erreur">("idle");
   const [rep, setRep] = useState<Rep | null>(null);
   const [err, setErr] = useState("");
   const recRef = useRef<SR>(null);
   const baseRef = useRef("");
 
-  useEffect(() => {
-    const w = window as unknown as { SpeechRecognition?: SR; webkitSpeechRecognition?: SR };
-    if (!(w.SpeechRecognition || w.webkitSpeechRecognition)) setSupporte(false);
-  }, []);
 
   function micro() {
     if (ecoute) { recRef.current?.stop(); return; }
     const w = window as unknown as { SpeechRecognition?: SR; webkitSpeechRecognition?: SR };
     const C = w.SpeechRecognition || w.webkitSpeechRecognition;
-    if (!C) { setSupporte(false); return; }
+    if (!C) { setBloque(true); return; }
     const rec = new C();
     rec.lang = "fr-FR"; rec.continuous = true; rec.interimResults = true;
     baseRef.current = texte ? texte.trimEnd() + " " : "";

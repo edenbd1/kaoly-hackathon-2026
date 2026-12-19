@@ -1,6 +1,6 @@
 # Brévane 2.0 — Le Cerveau
 
-> **One-line pitch:** Brévane already earns the money it needs to survive the court plan — it just lets it leak. Le Cerveau reconciles Paris + Lyon into one brain, puts a conservative number on every leak (**€328k/yr of P&L already earned and lost, €1.94M of overdue cash, 4,400+ h/yr of technician time, €1.9M of untapped revenue**), turns each leak into a one-tap action for the person who owns it, and gives the van technician a French voice-first round sheet that stops the leaks at the source.
+> **One-line pitch:** Brévane already earns the money it needs to survive the court plan — it just lets it leak. Le Cerveau reconciles Paris + Lyon into one brain, puts a conservative number on every leak (**€328k/yr of P&L already earned and lost, €1.94M of overdue cash, €209k/yr of staff time wasted on return visits and ETA calls, €1.9M of untapped revenue**), turns each leak into a one-tap action for the person who owns it, and gives the van technician a French voice-first round sheet that stops the leaks at the source.
 
 | Field | Details |
 |---|---|

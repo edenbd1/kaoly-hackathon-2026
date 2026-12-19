@@ -4,7 +4,7 @@ import type { Facture } from "@/lib/billing";
 import { eur } from "@/lib/format";
 
 type Rapport = {
-  resultat: string; client_absent: boolean; code_panne: string; pieces: { ref: string; quantite: number }[]; piece_a_commander: string;
+  resultat: string; client_absent: boolean; code_panne: string; pieces: { ref: string; description: string; quantite: number; confirmee: boolean }[]; piece_a_commander: string;
   duree_min: number; compte_rendu_propre: string; garantie_a_reclamer: boolean; devis_a_faire: boolean; message_client: string;
 };
 type Rep = { rapport: Rapport; facture: Facture; model: string };
@@ -99,7 +99,20 @@ function Resultat({ rep }: { rep: Rep }) {
         <dl className="mt-3 grid grid-cols-2 gap-2 text-sm">
           <div><dt className="text-muted">Temps sur site</dt><dd className="num font-semibold">{r.duree_min} min</dd></div>
           <div><dt className="text-muted">Code panne</dt><dd className="num font-semibold">{r.code_panne || "—"}</dd></div>
-          <div className="col-span-2"><dt className="text-muted">Pièces posées</dt><dd className="num font-semibold">{r.pieces.length ? r.pieces.map((p) => `${p.quantite}× ${p.ref}`).join(", ") : "aucune"}</dd></div>
+          <div className="col-span-2">
+            <dt className="text-muted">Pièces posées</dt>
+            <dd>
+              {r.pieces.length === 0 && <span className="font-semibold">aucune</span>}
+              <ul className="space-y-1">
+                {r.pieces.map((p, i) => (
+                  <li key={i}>
+                    <span className="num font-semibold">{p.quantite}× {p.ref ? (p.confirmee ? p.ref : `${p.ref} (suggérée)`) : "réf. ?"}</span> <span className="text-muted">{p.description}</span>
+                    {!p.confirmee && <span className="ml-2 rounded-sm bg-warn px-1.5 py-0.5 text-xs font-bold text-white">à confirmer — non facturée</span>}
+                  </li>
+                ))}
+              </ul>
+            </dd>
+          </div>
           {r.piece_a_commander && <div className="col-span-2"><dt className="text-muted">À commander</dt><dd className="num font-semibold text-warn">{r.piece_a_commander} → magasin prévenu, retour à planifier</dd></div>}
           {r.devis_a_faire && <div className="col-span-2 font-semibold text-cold">📝 Demande de devis transmise à l&apos;ADV</div>}
         </dl>
@@ -124,6 +137,11 @@ function Resultat({ rep }: { rep: Rep }) {
             <tr className="text-muted"><td>TTC (TVA 20 %)</td><td className="num text-right">{eur(f.total_ttc, 2)}</td></tr>
           </tbody>
         </table>
+        {r.pieces.some((p) => !p.confirmee) && (
+          <p className="mt-2 text-sm text-warn">
+            Pièce(s) sans référence confirmée : non facturée(s). Dites la référence ou confirmez-la au magasin pour l&apos;ajouter.
+          </p>
+        )}
         {f.inconnues.length > 0 && <p className="mt-2 text-sm text-warn">Référence(s) inconnue(s) du catalogue, à vérifier : {f.inconnues.join(", ")}</p>}
         <p className="mt-2 text-xs text-muted">Calcul fait par le serveur avec la grille 2026 et le contrat — pas par l&apos;IA. Facturable le jour même (Lyon : aujourd&apos;hui 15 jours en médiane).</p>
       </div>

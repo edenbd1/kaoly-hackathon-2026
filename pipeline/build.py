@@ -45,6 +45,12 @@ def main():
         subprocess.run([sys.executable, str(HERE / m)], check=True, stdout=subprocess.DEVNULL)
     leaks = json.loads((OUT / "billing.json").read_text()) + json.loads((OUT / "ops.json").read_text()) + json.loads((OUT / "devis.json").read_text())
     for l in leaks: l["category"] = CATEGORY.get(l["id"], "perte")
+    # Factures complémentaires : Lyon (bons papier) et désaccords moteur/facture → à vérifier avant facturation.
+    ecart_ids = {e["id"] for e in json.loads((OUT / "ecarts.json").read_text())} if (OUT / "ecarts.json").exists() else set()
+    for l in leaks:
+        if l["id"] == "sous_facturation":
+            for it in l["items"]:
+                if it.get("site") == "Lyon" or it.get("id") in ecart_ids: it["a_verifier"] = True
     leaks.sort(key=lambda l: (list(LABEL).index(l["category"]), -l["annual_eur"]))
     cats = {c: dict(label=LABEL[c], one_shot=c in ONE_SHOT, annual_eur=round(sum(l["annual_eur"] for l in leaks if l["category"] == c)),
                     now_eur=round(sum(l["now_eur"] for l in leaks if l["category"] == c))) for c in LABEL}

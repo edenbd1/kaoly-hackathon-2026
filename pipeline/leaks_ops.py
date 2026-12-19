@@ -295,7 +295,8 @@ def leak_contracts(v, ct, parc, cl):
         "annual_eur": r0(win.eur.sum()), "now_eur": r0(df.head(40).eur.sum()), "count": int(len(df)),
         "said": {"who": "Commercial terrain", "quote": "Je ne sais pas quels clients ont trois pannes par an sans contrat. Ce sont mes meilleurs prospects et je ne les vois pas."},
         "data_says": (f"{fr(len(df))} clients sans contrat actif ont eu ≥ 3 pannes sur 12 mois (Paris {int((df.site=='IDF').sum())}, Lyon {int((df.site=='LY').sum())}) ; "
-                      f"{fr(len(win))} ont déjà payé plus en dépannages que le prix d'un contrat Confort : la proposition est gagnante pour eux."),
+                      f"{fr(len(win))} clients à qui un contrat Confort ferait économiser : revenu récurrent sécurisé, pas du chiffre d'affaires en plus."),
+        "montant_unite": "revenu récurrent sécurisé / an", "note": f"{fr(len(win))} clients à qui un contrat Confort ferait économiser.",
         "method": ("Pannes (type depannage, non annulées) des 12 derniers mois, clients sans contrat actif au 01/12/2026 (contrats_maintenance). "
                    "Prix Confort = 890 € + 110 €/équipement (conditions_contrats_2026), équipements = parc_equipements du client. "
                    "Déjà payé = factures nature intervention/réparation HT des 12 derniers mois (Sage + EBP). annual_eur = CA récurrent prépayé (facturé à la signature) des clients pour qui le Confort coûte moins que leurs dépannages ; il se substitue en partie à la facturation à l'acte."),
@@ -336,7 +337,7 @@ def leak_calls(sal):
         "id": "appels_eta", "title": "« Quand passe le technicien ? » : le standard noyé par des appels qu'un SMS éviterait",
         "owner": "Responsable service client",
         "annual_eur": r0(eur), "now_eur": r0(eur / 12), "count": int((last.motif == "suivi_intervention").sum()),
-        "said": {"who": "Responsable service client", "quote": "Le lundi entre 8 h et 10 h, on perd un appel sur trois. La moitié des appels, c'est pour savoir quand passe le technicien."},
+        "said": {"who": "Responsable service client", "quote": "Le lundi entre 8 h et 10 h, on perd un appel sur trois. […] La moitié des appels, c'est pour savoir quand passe le technicien."},
         "data_says": (f"Lundi 8h-10h : {mon.miss.mean():.0%} d'appels SAV perdus (contre {sav.miss.mean():.0%} en moyenne) ; « suivi d'intervention » = "
                       f"{eta_share:.0%} des appels dont le motif est saisi (pas la moitié), et {1 - (last.motif != '').mean():.0%} des motifs ne sont pas saisis. "
                       f"Un SMS d'heure d'arrivée libère ≈ {fr(hours)} h/an, soit {fte:.1f} ETP, sans embauche."),

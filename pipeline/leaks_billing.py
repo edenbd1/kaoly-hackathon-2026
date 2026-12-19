@@ -93,7 +93,7 @@ def main():
         id="facture_a_tort", title="Clients sous contrat facturés à tort (litiges)", owner="Comptable Lyon · Chargée de recouvrement",
         annual_eur=r2(wb.ht.sum() / years), now_eur=r2(wb[~wb.paid].ht.sum()), count=int(len(wb)),
         said=dict(who="Planificatrice Lyon", quote="Les contrats, c'est Paris qui les gère. Nous, on ne voit pas toujours. Du coup on facture parfois le déplacement à des clients Confort et ils râlent."),
-        data_says=(f"{len(wb)} factures ({fr(wb.ht.sum())} € HT) émises à des clients dont le contrat actif couvrait l'intervention — "
+        data_says=(f"Jusqu'à {len(wb)} factures ({fr(wb.ht.sum())} € HT), dont {int((wb.equip != '').sum())} vérifiées machine par machine, émises à des clients dont le contrat actif couvrait l'intervention — "
                    f"{int((wb.site=='LY').sum())} à Lyon, dont {int((wb.formule=='Premium').sum())} factures à {wb[wb.formule=='Premium'].client.nunique()} clients Premium qui ne devaient rien payer."),
         method="Factures EBP/Sage rattachées à une intervention dont la formule active (contrats_maintenance.csv) rend le montant dû nul selon conditions_contrats_2026.md. Chaque facture = un litige potentiel et un risque de non-renouvellement.",
         action_label="Préparer l'avoir + excuse", draft_kind="avoir",
@@ -139,6 +139,22 @@ def main():
     exp_["lead"] = exp_.apply(lead, axis=1)
     exp_["cause"] = exp_.lead.map(lambda x: "jamais envoyée" if pd.isna(x) else ("envoyée < 1 mois avant" if x < 30 else "envoyée à temps"))
     lostc = exp_[exp_.cause != "envoyée à temps"]
+    # Taux de perte selon la proposition : chaque échéance annuelle passée depuis 2024 (renouvelée ou perdue).
+    ech = []
+    for c in ct2[ct2.reconduction == "expresse"].itertuples():
+        fin = c.d1 if c.statut == "échu non renouvelé" and pd.notna(c.d1) else EXPORT
+        k = 1
+        while True:
+            e1 = c.d0 + pd.DateOffset(years=k) - pd.Timedelta(days=1)
+            if e1 > fin + pd.Timedelta(days=1): break
+            ech.append(dict(contrat_id=c.contrat_id, d1=e1, perdu=bool(c.statut == "échu non renouvelé" and pd.notna(c.d1) and abs((e1 - c.d1).days) <= 1)))
+            k += 1
+    tous = pd.DataFrame(ech)
+    tous = tous[tous.d1 >= pd.Timestamp("2024-01-01")]
+    tous["lead"] = tous.apply(lead, axis=1)
+    a_temps = tous.lead.notna() & (tous.lead >= 30)
+    taux_sans = round(100 * tous[~a_temps].perdu.mean()) if (~a_temps).any() else None
+    taux_temps = round(100 * tous[a_temps].perdu.mean()) if a_temps.any() else None
     a = ct2[(ct2.statut == "actif") & (ct2.reconduction == "expresse")].copy()
     a["last"] = pd.to_datetime(a.dernier_renouvellement.replace("", None)).fillna(a.d0)
     a["echeance"] = a["last"] + pd.DateOffset(years=1) - pd.Timedelta(days=1)
@@ -149,6 +165,8 @@ def main():
     last12 = lostc[lostc.d1 >= EXPORT - pd.Timedelta(days=365)]
     leaks.append(dict(
         id="renouvellements", title="Contrats perdus faute de proposition de renouvellement", owner="Gestionnaire des contrats",
+        montant_prefixe="jusqu'à",
+        note=f"{taux_sans} % des échéances sans proposition à temps sont perdues, contre {taux_temps} % quand elle part à temps.",
         annual_eur=r2(last12.prix.sum()), now_eur=r2(up.prix.sum()), count=int(len(lostc)),
         said=dict(who="Comité de direction, 17/09/2026", quote="Trois clients Confort ont menacé de ne pas renouveler."),
         data_says=(f"Ce ne sont pas 3 clients : {len(lostc)} contrats à renouvellement exprès sont tombés depuis 2024 sans proposition envoyée à temps "

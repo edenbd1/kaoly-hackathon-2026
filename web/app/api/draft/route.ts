@@ -1,6 +1,7 @@
 import { generateText } from "ai";
 import { withModel } from "@/lib/ai";
 import { getBrain } from "@/lib/data";
+import { formatMontant, montantsPour } from "@/lib/montants";
 
 export const maxDuration = 60;
 
@@ -22,6 +23,13 @@ export async function POST(req: Request) {
   try { body = await req.json(); } catch { return Response.json({ error: "JSON invalide" }, { status: 400 }); }
   const leak = getBrain().leaks.find((l) => l.id === body.leak_id);
   if (!leak || !body.item) return Response.json({ error: "leak_id ou item manquant" }, { status: 400 });
+  const montants = montantsPour(leak.draft_kind, body.item);
+  // Le modèle ne voit pas les champs monétaires bruts : seulement les montants calculés ci-dessus.
+  // Noms explicites pour éviter les contresens (ex. « deadline » = coupure de facturation, pas l'échéance de paiement).
+  const RENOMME: Record<string, string> = { deadline: "facturable_jusqu_au (coupure comptable des 6 semaines, pas une échéance client)", limite: "reclamation_possible_jusqu_au" };
+  const faits = Object.fromEntries(
+    Object.entries(body.item).filter(([k]) => !/eur|prix|montant|essentiel|premium/i.test(k)).map(([k, v]) => [RENOMME[k] ?? k, v]),
+  );
   const consigne = CONSIGNES[leak.draft_kind] ?? `Rédige le document nécessaire pour l'action « ${leak.action_label} ».`;
   try {
     const { result: { text }, model } = await withModel((model) => generateText({
@@ -29,10 +37,11 @@ export async function POST(req: Request) {
       system:
         "Tu rédiges des documents prêts à envoyer pour Brévane Froid & Cuisine SAS (froid commercial et cuisines pro, Gennevilliers et Vénissieux). " +
         "Français professionnel, concis. Utilise UNIQUEMENT les faits fournis ; ne jamais inventer de nom, téléphone, montant ou date absents des données : mets [à compléter] à la place. " +
+        "N'invente ni ne recalcule aucun montant : recopie exactement ceux fournis dans MONTANTS, au centime près, sans en ajouter. " +
         "Format : une ligne 'Objet :' puis le corps. Pas de markdown lourd.",
-      prompt: `Action : ${leak.action_label}\nContexte de la fuite : ${leak.title} — ${leak.data_says}\nConsigne : ${consigne}\nDonnées de la ligne (issues des exports Brévane) :\n${JSON.stringify(body.item, null, 2)}`,
+      prompt: `Action : ${leak.action_label}\nContexte de la fuite : ${leak.title} — ${leak.data_says}\nConsigne : ${consigne}\nDonnées de la ligne (issues des exports Brévane) :\n${JSON.stringify(faits, null, 2)}\nMONTANTS (calculés par le moteur, à recopier tels quels) :\n${montants.map(formatMontant).join("\n") || "aucun"}`,
     }));
-    return Response.json({ draft: text, model });
+    return Response.json({ draft: text, model, montants });
   } catch (e) {
     console.error(`[${new URL(req.url).pathname}]`, (e as Error).message);
     return Response.json({ error: `Échec de l'appel IA : ${(e as Error).message}` }, { status: 502 });

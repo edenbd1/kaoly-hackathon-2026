@@ -4,8 +4,8 @@ import "server-only";
 // des documents (grille 2026, conditions des contrats) et des lignes brutes citées, jamais du moteur.
 import { calculerFacture, mainOeuvre } from "./billing";
 import { catalogueByRef, findJob } from "./data";
-import { confirmerPieces } from "./confirmation";
 import { frdate, frnum } from "./parse";
+import { cloturer } from "./cloture";
 
 export type Resultat = { id: string; titre: string; source: string; attendu: string; obtenu: string; ok: boolean; a: string; ms: number };
 
@@ -84,23 +84,19 @@ const CAS: Cas[] = [
     },
   },
   {
-    id: "piece-non-dite", titre: "Pièce décrite sans référence dite : « à confirmer », non facturée",
-    source: "règle de /api/rapport · PLAN-2026-0174",
+    id: "cloture-hors-catalogue", titre: "Clôture en 3 touches : une référence hors catalogue est refusée, rien n'est facturé",
+    source: "règle de /api/cloture · PLAN-2026-0174",
     run: () => {
-      const note = "J'ai changé le régulateur, ça refroidit, 40 minutes.";
-      const [p] = confirmerPieces([{ ref: "REGUL-KAL-100", quantite: 1 }], note, catalogueByRef, null);
-      const f = calculerFacture(job("PLAN-2026-0174"), { duree_min: 40, pieces: p.confirmee ? [p] : [] }, catalogueByRef);
-      return { attendu: { confirmee: false, total_ht: 0 }, obtenu: { confirmee: p.confirmee, total_ht: f.total_ht } };
+      const r = cloturer(job("PLAN-2026-0174"), { resultat: "resolu", pieces: ["XXX-INVENTEE-999"], duree_min: 30 }, catalogueByRef);
+      return { attendu: { pieces: 0, total_ht: 0 }, obtenu: { pieces: r.rapport.pieces.length, total_ht: r.facture.total_ht } };
     },
   },
   {
-    id: "piece-dite", titre: "Référence prononcée : confirmée et facturée (Confort → pièce seule)",
-    source: "règle de /api/rapport · PLAN-2026-0174",
+    id: "cloture-piece-touchee", titre: "Clôture en 3 touches : pièce touchée, facturée (Confort → pièce seule)",
+    source: "règle de /api/cloture · PLAN-2026-0174",
     run: () => {
-      const note = "Changé le régulateur regul kal 100, 40 minutes.";
-      const [p] = confirmerPieces([{ ref: "regul-kal-100", quantite: 1 }], note, catalogueByRef, null);
-      const f = calculerFacture(job("PLAN-2026-0174"), { duree_min: 40, pieces: [p] }, catalogueByRef);
-      return { attendu: { confirmee: true, total_ht: prix("REGUL-KAL-100") }, obtenu: { confirmee: p.confirmee, total_ht: f.total_ht } };
+      const r = cloturer(job("PLAN-2026-0174"), { resultat: "resolu", pieces: ["REGUL-KAL-100"], duree_min: 30 }, catalogueByRef);
+      return { attendu: { total_ht: prix("REGUL-KAL-100") }, obtenu: { total_ht: r.facture.total_ht } };
     },
   },
   {

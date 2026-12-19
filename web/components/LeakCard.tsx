@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import type { Category, Leak, LeakItem } from "@/lib/types";
-import { eur, nb } from "@/lib/format";
+import { eur, joliLabel, nb } from "@/lib/format";
 import { extraFields, itemFields } from "@/lib/fields";
 import { noterModele } from "@/lib/dernierModele";
 import AgentLundi from "./AgentLundi";
@@ -121,10 +121,10 @@ export default function LeakCard({ leak, rank, info }: { leak: Leak; rank: numbe
                 <li key={i} className="py-3">
                   <div className="flex flex-wrap items-start gap-3">
                     <div className="min-w-0 flex-1">
-                      <div className="font-medium">{it.label || <span className="italic text-muted">Client sans nom dans le CRM</span>}</div>
+                      <div className="font-medium">{joliLabel(it.label) || <span className="italic text-muted">Client sans nom dans le CRM</span>}</div>
                       <div className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-muted">
                         {fields.map((f) => (
-                          <span key={f.key} className="max-w-full truncate">
+                          <span key={f.key} className="max-w-full break-words">
                             <span>{f.label}</span>{" "}
                             <span className={`${f.kind === "code" ? "num text-[11px]" : "num"} ${f.tone === "ok" ? "font-semibold text-ok" : f.tone === "warn" ? "font-semibold text-warn" : "text-ink"}`}>{f.value}</span>
                           </span>

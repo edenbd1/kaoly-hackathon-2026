@@ -1,7 +1,7 @@
 "use client";
 import { useRef, useState } from "react";
 import type { Leak, LeakItem } from "@/lib/types";
-import { eur } from "@/lib/format";
+import { eur, joliLabel } from "@/lib/format";
 import { minutesPour } from "@/lib/temps";
 import { noterModele } from "@/lib/dernierModele";
 import Brouillon from "./Brouillon";
@@ -84,7 +84,7 @@ export default function AgentLundi({ leak }: { leak: Leak }) {
   const montant = prets.reduce((s, x) => s + (Number(x.it.eur) || 0), 0);
   const minutes = prets.length * temps.minutes;
   const tout = () =>
-    prets.map((x) => `=== ${x.it.label || "Ligne"} (${eur(Number(x.it.eur) || 0)}) ===\n${x.e.texte}`).join("\n\n");
+    prets.map((x) => `=== ${joliLabel(x.it.label) || "Ligne"} (${eur(Number(x.it.eur) || 0)}) ===\n${x.e.texte}`).join("\n\n");
 
   function telecharger() {
     const url = URL.createObjectURL(new Blob([tout()], { type: "text/plain;charset=utf-8" }));

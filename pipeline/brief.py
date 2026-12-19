@@ -38,7 +38,7 @@ def main():
     revisits = v[v.type == "revisite"]
 
     T = json.loads((WEB / "tournee.json").read_text())
-    stats = dict(retours_inutiles=0, piece_deja_en_stock=0, autres_machines=0, clients_impayes=0, contrats_echus=0)
+    stats = dict(retours_inutiles_paris_certain=0, retours_inutiles_lyon_probable=0, retours_inutiles=0, piece_deja_en_stock=0, autres_machines=0, interventions_client_impaye=0, contrats_echus=0)
     for tech in T["techs"]:
         for day, jobs in tech["days"].items():
             for job in jobs:
@@ -57,6 +57,7 @@ def main():
                         d = done.iloc[0]
                         alertes.append(dict(niveau="rouge", texte=f"Retour déjà fait le {d.date:%d/%m} ({d.id}, résolu{', pièce ' + p.piece_attendue + ' posée' if p.piece_attendue and p.piece_attendue in str(d.obs) else ''}). Appelle le bureau avant de partir : ce déplacement est sans doute inutile."))
                         stats["retours_inutiles"] += 1
+                        stats["retours_inutiles_lyon_probable" if p.intervention_origine.startswith("LY") else "retours_inutiles_paris_certain"] += 1
                 # 2. awaited part already in local stock
                 if p.statut == "en_attente_piece" and p.piece_attendue in sm.index and int(sm.loc[p.piece_attendue, local] or 0) > 0:
                     alertes.append(dict(niveau="orange", texte=f"Pièce {p.piece_attendue} attendue… mais {sm.loc[p.piece_attendue, local]} en stock au {mag}. Passe la prendre, le client attend pour rien."))
@@ -71,7 +72,7 @@ def main():
                 imp = float(od.loc[p.client_ref, "sum"]) if p.client_ref in od.index else 0.0
                 if imp > 0:
                     alertes.append(dict(niveau="info", texte=f"Client avec {od.loc[p.client_ref, 'count']} facture(s) impayée(s) échue(s) ({imp:,.0f} € TTC). Le bureau est prévenu — reste courtois, ne parle pas d'argent.".replace(",", " ")))
-                    stats["clients_impayes"] += 1
+                    stats["interventions_client_impaye"] += 1
                 echu = p.client_ref in expired.index and p.client_ref not in active_clients
                 if echu:
                     e = expired.loc[p.client_ref]

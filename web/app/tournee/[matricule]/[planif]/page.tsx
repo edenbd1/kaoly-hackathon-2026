@@ -88,7 +88,7 @@ async function Visite({ params }: P) {
 
           {job.pieces_probables.length > 0 && (
             <section className="mt-5">
-              <div className="mb-3 mt-6 grid justify-items-center gap-1 text-center"><h2 className="text-xl font-semibold tracking-[-0.015em]">Pièces probables</h2><p className="text-sm text-muted">D&apos;après l&apos;historique de cette machine et de ce modèle.</p></div>
+              <div className="mb-3 mt-6 grid justify-items-center gap-1 text-center"><h2 className="text-xl font-semibold tracking-[-0.015em]">Pièces probables</h2><p className="text-sm text-muted">Pannes passées de cette machine, de ce modèle et de cette marque.</p></div>
               <ul className="mt-2 divide-y divide-[var(--line)] rounded-sm border rule bg-card">
                 {job.pieces_probables.map((p) => (
                   <li key={p.ref} className="flex items-center justify-between gap-2 px-3 py-2">

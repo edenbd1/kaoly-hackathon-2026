@@ -103,11 +103,10 @@ function Etape1({ une, perte, objectif }: Props) {
       <span className="chip mt-8 text-leak">Les données</span>
       <p className="display mt-3 text-2xl font-semibold leading-snug sm:text-3xl">{phrase.replace(/[;:]$/, ".")}</p>
       <div className="mt-8">
-        <div className="flex flex-wrap items-baseline justify-between gap-2"><span className="text-xl">Ce qui fuit chaque année</span><span className="num text-4xl font-semibold tracking-[-0.03em]">{e0(perte)} / an</span></div>
+        <div className="flex flex-wrap items-baseline justify-between gap-2"><span className="text-xl">Pertes repérées chaque année</span><span className="num text-4xl font-semibold tracking-[-0.03em]">{e0(perte)} / an</span></div>
         {objectif > 0 && (
           <>
-            <div className="mt-3 h-6 w-full rounded-sm bg-tint"><div className="h-6 rounded-sm bg-accent" style={{ width: `${Math.min(100, (perte / objectif) * 100)}%` }} /></div>
-            <p className="mt-2 text-muted">{Math.round((perte / objectif) * 100)} % de l&apos;objectif du tribunal.</p>
+            <p className="mt-3 text-muted">Le plan de sauvegarde demande ≈{e0(objectif)} de résultat en plus par an.</p>
           </>
         )}
       </div>

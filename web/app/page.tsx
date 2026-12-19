@@ -7,6 +7,8 @@ import { findJob, getBrain } from "@/lib/data";
 import { eur, keur, nb } from "@/lib/format";
 import { backtestPieces, foisSur } from "@/lib/pieces";
 import type { Job, Leak } from "@/lib/types";
+import { anneeUn, HYP_DEFAUT } from "@/lib/offre";
+import { entreesOffre } from "@/lib/offreData";
 
 // Visite réelle mise en scène dans le téléphone (la même que la démo guidée).
 const PLAN = "PLAN-2026-0143";
@@ -16,9 +18,10 @@ const premierePhrase = (t: string) => (t.match(/^.*?[.!?](?=\s|$)/)?.[0] ?? t).t
 export default function Home() {
   const b = getBrain();
   const cats = b.categories ?? {};
-  const target = b.objectif_tribunal_eur ?? 1_000_000;
+  const target = b.objectif_tribunal_eur ?? 1_000_000; // ≈1 M€ de résultat en plus par an demandé par le plan de sauvegarde
   const perte = cats.perte?.annual_eur ?? b.totals!.annual_eur;
-  const pct = Math.min(100, Math.round((perte / target) * 100));
+  const an1 = anneeUn(entreesOffre(), HYP_DEFAUT).resultatNet;
+  const pct = Math.min(100, Math.round((an1 / target) * 100));
   const une = b.leaks.find((l) => l.id === "factures_oubliees");
   const pertes = b.leaks.filter((l) => (l.category ?? "perte") === "perte").sort((x, y) => y.annual_eur - x.annual_eur).slice(0, 4);
   const visite = findJob(PLAN);
@@ -98,9 +101,10 @@ export default function Home() {
               <div>
                 <span className="chip text-leak">Les données</span>
                 <p className="mt-4 text-[1.5rem] font-semibold leading-tight tracking-[-0.02em]">{interventions(une)}</p>
-                <div className="mt-6 flex justify-between text-sm text-muted"><span>Pertes : <b className="num text-ink">{keur(perte)} / an</b></span><span className="num">{pct} % de l&apos;objectif</span></div>
+                <p className="mt-4 text-sm text-muted">Le plan de sauvegarde demande ≈{(target / 1e6).toLocaleString("fr-FR")} M€ de résultat en plus par an.</p>
+                <div className="mt-4 flex justify-between text-sm text-muted"><span>Résultat an 1 estimé : <b className="num text-ink">{eur(an1)}</b></span><span className="num">{pct} %</span></div>
                 <div className="mt-2 h-2.5 rounded-full bg-tint"><div className="h-2.5 rounded-full bg-accent" style={{ width: `${pct}%` }} /></div>
-                <p className="mt-2 text-xs text-muted">Objectif fixé par le tribunal : {eur(target)} / an.</p>
+                <p className="mt-2 text-xs text-muted">Nos hypothèses, <Link href="/offre" className="underline">voir l&apos;offre</Link>.</p>
               </div>
             </div>
           </div>
@@ -109,10 +113,11 @@ export default function Home() {
 
       {/* 5. Trois chiffres */}
       <section className="pb-[var(--section)]">
-        <div className="wrap grid gap-4 md:grid-cols-3">
-          <Chiffre v={`${keur(perte)} / an`} l="de pertes récupérables" d="Factures oubliées, garanties, contrats." />
+        <div className="wrap grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <Chiffre v={`${keur(perte)} / an`} l="de pertes repérées" d="Factures oubliées, garanties, contrats." />
+          <Chiffre v={`≈${keur(Math.round(an1 / 1000) * 1000)}`} l="récupérables dès l'an 1" d="Nos hypothèses, voir l'offre." />
           {cats.cash && <Chiffre v={keur(cats.cash.now_eur)} l="d'impayés à relancer" d="Une fois, pas chaque année." />}
-          {bt && <Chiffre v={foisSur(bt.app_top3_pct ?? bt.top3_pct)} l="la bonne pièce dans le camion" d="Testé sur des pannes jamais vues." />}
+          {bt && <Chiffre v={foisSur(bt.app_top3_pct ?? bt.top3_pct)} l="la pièce posée est dans les 3 suggestions" d="Testé sur des pannes jamais vues." />}
         </div>
         <p className="mt-6 text-center text-sm"><Link href="/sources" className="text-muted underline">D&apos;où viennent ces chiffres</Link></p>
       </section>
@@ -132,7 +137,7 @@ function interventions(l: Leak) {
 function Chiffre({ v, l, d }: { v: string; l: string; d: string }) {
   return (
     <div className="card p-7 text-center">
-      <div className="num text-[2.6rem] font-semibold leading-none tracking-[-0.035em]">{v}</div>
+      <div className="num text-[2.3rem] font-semibold leading-none tracking-[-0.035em]">{v}</div>
       <div className="mt-2 font-medium">{l}</div>
       <p className="mt-1 text-sm text-muted">{d}</p>
     </div>

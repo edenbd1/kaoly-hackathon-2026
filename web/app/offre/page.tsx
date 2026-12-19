@@ -56,7 +56,7 @@ export default function Offre() {
         <h2 className="display text-3xl font-semibold">Ce que ça rapporte à Brévane, année 1</h2>
         <p className="mt-2 text-muted">
           Calculé en direct sur vos exports du {dateFr(b.export_date)} : <b className="num text-ink">{eur(e.perteAnnuelle)}</b> de pertes récurrentes par an
-          (factures oubliées, contrats non renouvelés, garanties non réclamées) et <b className="num text-ink">{eur(e.echu)}</b> de factures échues non encaissées.
+          (factures oubliées ou sous-facturées, contrats non renouvelés, garanties non réclamées) et <b className="num text-ink">{eur(e.echu)}</b> de factures échues non encaissées.
           Les deux curseurs sont des hypothèses : réglez-les vous-même.
         </p>
         <div className="mt-5"><RoiAnneeUn e={e} /></div>

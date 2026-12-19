@@ -19,7 +19,7 @@ const SECTION: Record<string, { title: string; sub: string }> = {
   perte: { title: "Arrêter de perdre l'argent déjà gagné", sub: "Pertes récurrentes : elles comptent pour le plan de sauvegarde." },
   risque: { title: "Arrêter de fâcher les clients sous contrat", sub: "Des factures que nous n'aurions jamais dû envoyer, et des encours que personne ne voit." },
   cash: { title: "Encaisser ce qu'on nous doit", sub: "Trésorerie : un montant ponctuel, pas un gain annuel." },
-  croissance: { title: "Vendre ce que Brévane 1.0 ne propose jamais", sub: "Potentiel de chiffre d'affaires, pas de marge — sans embaucher." },
+  croissance: { title: "Vendre ce que Brévane ne propose jamais", sub: "Potentiel de chiffre d'affaires, pas de marge — sans embaucher." },
 };
 
 // Visite réelle mise en scène dans le téléphone et dans l'étape 02 (la même que la démo guidée).
@@ -207,7 +207,7 @@ function Tableau({ b, perte, pct }: { b: Brain; perte: number; pct: number }) {
   const cats = b.categories ?? {};
   const nav = ["Lundi matin", "Tournée", "Clients", "Offre", "Sources"];
   return (
-    <Fenetre url="brevane.app/lundi">
+    <Fenetre url="frima · Brévane Froid & Cuisine">
       <div className="grid grid-cols-[12.5em_1fr]" style={{ height: "33em" }}>
         <aside className="grid content-start gap-[1em] bg-[#121a26] px-[0.75em] py-[1em] text-[0.9em] text-[#a9b4c2]">
           <div className="flex items-center gap-[0.6em]">
@@ -289,7 +289,7 @@ function TelephoneTech({ job, prenom, nbVisites }: { job: Job; prenom: string; n
         </div>
       </div>
       <div className="absolute inset-x-[0.55em] top-[0.2em] z-20 rounded-[1.1em] bg-white/85 p-[0.7em] text-[0.78em] shadow-[0_8px_20px_-8px_rgb(0_0_0/0.3)] backdrop-blur">
-        <div className="flex items-center justify-between text-[0.85em] text-muted"><span className="flex items-center gap-[0.4em] uppercase"><Tuile size={14} className="!size-[1.4em]" /> Brévane</span><span>maintenant</span></div>
+        <div className="flex items-center justify-between text-[0.85em] text-muted"><span className="flex items-center gap-[0.4em]"><Tuile size={14} ombre={false} className="!size-[1.4em]" /> frima</span><span>maintenant</span></div>
         <p className="mt-[0.2em] font-semibold">Ta journée du {job.date.slice(8)}/{job.date.slice(5, 7)}</p>
         <p className="leading-snug">{nbVisites} visite{nbVisites > 1 ? "s" : ""} · {alerte ? "1 point à voir sur place" : "rien à signaler"}</p>
       </div>

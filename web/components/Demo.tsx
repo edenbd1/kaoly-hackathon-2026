@@ -9,6 +9,7 @@ import { csvCompta } from "@/lib/exportCompta";
 import { joliLabel } from "@/lib/format";
 import AvantDePartir from "./AvantDePartir";
 import { RoiAnneeUn } from "./Simulateur";
+import Logo from "./Logo";
 
 type Props = {
   une: { id: string; title: string; said: { who: string; quote: string }; data_says: string; annual_eur: number; draft_kind: string };
@@ -48,6 +49,7 @@ export default function Demo(p: Props) {
   return (
     <main className="mx-auto max-w-5xl px-5 pb-28 pt-6">
       <div className="sticky top-0 z-10 -mx-5 flex flex-wrap items-center justify-between gap-3 border-b rule bg-paper/95 px-5 py-3 backdrop-blur">
+        <span className="hidden xl:inline-flex"><Logo taille={1.25} /></span>
         <ol className="flex flex-wrap gap-1 text-sm">
           {ETAPES.map((t, i) => (
             <li key={t}><button onClick={() => setEtape(i)} className={`rounded-sm px-2 py-1 ${i === etape ? "bg-ink text-paper" : i < etape ? "text-ink" : "text-muted"}`}>{i + 1}. {t}</button></li>

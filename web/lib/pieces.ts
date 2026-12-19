@@ -4,7 +4,7 @@ import "server-only";
 // pour la marque + le type de machine, pondérées par l'historique.
 import fs from "node:fs";
 import path from "node:path";
-import { catalogueByRef } from "./data";
+import { catalogueByRef, getMeta } from "./data";
 
 type Modele = {
   backtest: { n_test: number; top3_pct: number; top5_pct: number; baseline_top3_pct: number; method: string; cut?: string };
@@ -26,7 +26,7 @@ function charger() {
   return cache;
 }
 
-export const backtestPieces = () => charger().m?.backtest ?? null;
+export const backtestPieces = () => charger().m?.backtest ?? getMeta().backtest_pieces ?? null;
 
 export function tokens(texte: string, stop: Set<string>) {
   return new Set((texte.toLowerCase().match(/[a-zàâçéèêëîïôûùüÿœ]+/g) ?? []).filter((w) => w.length > 2 && !stop.has(w)));

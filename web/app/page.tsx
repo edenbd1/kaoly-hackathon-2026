@@ -110,7 +110,7 @@ export default function Home() {
       {/* 5. Trois chiffres */}
       <section className="pb-[var(--section)]">
         <div className="wrap grid gap-4 md:grid-cols-3">
-          <Chiffre v={`${keur(perte)} / an`} l="de pertes stoppées" d="Factures oubliées, garanties, contrats." />
+          <Chiffre v={`${keur(perte)} / an`} l="de pertes récupérables" d="Factures oubliées, garanties, contrats." />
           {cats.cash && <Chiffre v={keur(cats.cash.now_eur)} l="d'impayés à relancer" d="Une fois, pas chaque année." />}
           {bt && <Chiffre v={foisSur(bt.app_top3_pct ?? bt.top3_pct)} l="la bonne pièce dans le camion" d="Testé sur des pannes jamais vues." />}
         </div>
@@ -143,13 +143,13 @@ function Tableau({ perte, pertes }: { perte: number; pertes: Leak[] }) {
   const max = Math.max(...pertes.map((l) => l.annual_eur), 1);
   return (
     <Fenetre url="frima · Brévane Froid & Cuisine">
-      <div className="grid grid-cols-[1fr_1.1fr] items-start gap-[2em] px-[2.4em] pb-[6em] pt-[3em]" style={{ height: "33em" }}>
+      <div className="grid grid-cols-[1fr_1fr] items-start gap-[1.5em] pl-[2.4em] pr-[17em] pb-[6em] pt-[3em]" style={{ height: "33em" }}>
         <div className="pt-[3em]">
-          <p className="text-[1em] text-muted">Pertes stoppées</p>
+          <p className="text-[1em] text-muted">Pertes repérées</p>
           <p className="num mt-[0.2em] text-[3.6em] font-semibold leading-none tracking-[-0.04em]">{eur(perte)}</p>
           <p className="text-[1.2em] text-muted">par an</p>
         </div>
-        <div className="flex h-[16em] items-end gap-[1em]">
+        <div className="flex h-[16em] items-end gap-[0.7em]">
           {pertes.map((l) => (
             <div key={l.id} className="flex flex-1 flex-col items-center gap-[0.4em]">
               <div className="w-full rounded-t-[0.4em] bg-accent" style={{ height: `${Math.max(1.5, (l.annual_eur / max) * 13)}em` }} />

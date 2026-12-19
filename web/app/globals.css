@@ -171,6 +171,8 @@ a { text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
 button.bg-ok, a.bg-ok { background-color: var(--accent); }
 button.bg-ok:hover, a.bg-ok:hover { background-color: var(--accent-hover); }
 /* — boutons sombres : allure .btn-dark */
-button.bg-ink, a.bg-ink { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12), 0 1px 2px rgb(16 24 40 / 0.2); }
+/* — boutons pleins sombres → bouton principal bleu (.btn-primary) */
+button.bg-ink, a.bg-ink { background-color: var(--accent); color: #fff; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14), 0 1px 2px rgb(16 24 40 / 0.14); }
+button.bg-ink:hover, a.bg-ink:hover { background-color: var(--accent-hover); }
 input[type="range"] { accent-color: var(--accent); }
 textarea, input[type="text"], input:not([type]) { border-radius: 12px; }

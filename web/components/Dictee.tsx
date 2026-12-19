@@ -69,7 +69,7 @@ export default function Dictee({ planifId, exemple }: { planifId: string; exempl
   return (
     <section className="mt-6">
       <button onClick={micro} disabled={!supporte}
-        className={`flex w-full items-center justify-center gap-3 rounded-sm py-6 text-2xl font-bold ${ecoute ? "animate-pulse bg-leak text-white" : "bg-ink text-paper"} disabled:opacity-40`}>
+        className={`flex w-full items-center justify-center gap-3 rounded-sm py-6 text-2xl font-bold ${ecoute ? "animate-pulse bg-leak text-white" : "bg-accent text-white"} disabled:opacity-40`}>
         <span aria-hidden>🎤</span>{ecoute ? "J'écoute… (toucher pour arrêter)" : "Dicter mon compte rendu"}
       </button>
       {!supporte && <p className="mt-2 text-sm text-muted">Dictée vocale indisponible sur ce navigateur (Chrome / Safari la proposent) : écrivez ou utilisez le micro du clavier.</p>}
@@ -121,7 +121,7 @@ function Resultat({ rep }: { rep: Rep }) {
                 {r.pieces.map((p, i) => (
                   <li key={i}>
                     <span className="num font-semibold">{p.quantite}× {p.ref ? (p.confirmee ? p.ref : `${p.ref} (suggérée)`) : "réf. ?"}</span> <span className="text-muted">{p.description}</span>
-                    {!p.confirmee && <span className="ml-2 rounded-sm bg-warn px-1.5 py-0.5 text-xs font-bold text-white">à confirmer — non facturée</span>}
+                    {!p.confirmee && <span className="ml-2 rounded-full bg-[#fbf0dc] px-2 py-0.5 text-xs font-semibold text-warn">à confirmer — non facturée</span>}
                   </li>
                 ))}
               </ul>
@@ -141,7 +141,7 @@ function Resultat({ rep }: { rep: Rep }) {
               <Signature onChange={setSignature} />
             </>
           )}
-          <button onClick={imprimer} className="mt-3 rounded-sm border-2 border-ink px-3 py-2 text-sm font-semibold">🖨️ Imprimer le bon</button>
+          <button onClick={imprimer} className="btn btn-ghost mt-3">🖨️ Imprimer le bon</button>
           {!signature && !r.client_absent && <span className="ml-2 text-xs text-muted">non signé pour l&apos;instant</span>}
         </div>
       </div>

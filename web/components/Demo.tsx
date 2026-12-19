@@ -149,7 +149,7 @@ function Etape2({ une, lignes, gagner }: Props & { gagner: (g: Gain) => void }) 
     <section>
       <Titre n={2}>L&apos;agent du lundi prépare les factures oubliées</Titre>
       <p className="mt-3 text-xl text-muted">{une.title} — les 5 plus grosses lignes. Montants : moteur. Texte : IA. Envoi : jamais sans un humain.</p>
-      {!lance && <button onClick={lancer} className="mt-6 rounded-sm bg-leak px-6 py-4 text-2xl font-bold text-white">▶ Lancer l&apos;agent sur 5 lignes</button>}
+      {!lance && <button onClick={lancer} className="btn btn-primary mt-6 px-6 py-4 text-2xl">▶ Lancer l&apos;agent sur 5 lignes</button>}
       <ul className="mt-6 divide-y divide-[var(--line)] border-y rule">
         {lignes.map((l, i) => {
           const r = rows[i];

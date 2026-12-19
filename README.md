@@ -1,8 +1,8 @@
 <p align="center"><img src="web/public/brand/frima-tile.svg" width="72" alt="frima"></p>
 
-# frima — Brévane 2.0 — Le Cerveau
+# frima — the brain behind Brévane 2.0
 
-> **One-line pitch:** Brévane already earns the money it needs to survive the court plan — it just lets it leak. Le Cerveau reconciles Paris + Lyon into one brain, puts a conservative number on every leak (**€388k/yr of P&L already earned and lost, €1.94M of overdue cash, €209k/yr of staff time wasted on return visits and ETA calls, plus untapped revenue lines**), turns each leak into a one-tap action for the person who owns it, and gives the van technician a French voice-first round sheet that stops the leaks at the source.
+> **One-line pitch:** Brévane already earns the money it needs to survive the court plan — it just lets it leak. frima reconciles Paris + Lyon into one brain, puts a conservative number on every leak (**€388k/yr of P&L already earned and lost, €1.94M of overdue cash, €209k/yr of staff time wasted on return visits and ETA calls, plus untapped revenue lines**), turns each leak into a one-tap action for the person who owns it, and gives the van technician a French voice-first round sheet that stops the leaks at the source.
 
 | Field | Details |
 |---|---|

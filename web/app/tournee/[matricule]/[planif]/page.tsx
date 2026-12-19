@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Dictee from "@/components/Dictee";
-import AvantDePartir from "@/components/AvantDePartir";
+import AvantDePartir, { alertesTriees } from "@/components/AvantDePartir";
 import { Alertes, Bandeau } from "@/components/JobCard";
 import { findJob, tournee } from "@/lib/data";
 import { dateFr } from "@/lib/format";
@@ -39,6 +39,8 @@ async function Visite({ params }: P) {
   if (!found || found.tech.matricule !== matricule) notFound();
   const { job } = found;
   const e = job.equip;
+  const alerte = alertesTriees(job.brief)[0];
+  const charger = (job.brief?.a_charger ?? []).slice(0, 3);
 
   return (
     <main className="mx-auto max-w-xl px-4 py-6">
@@ -52,48 +54,69 @@ async function Visite({ params }: P) {
       <a className="text-cold" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${job.client.adresse}, ${job.client.ville}`)}`} target="_blank" rel="noreferrer">
         📍 {job.client.adresse}, {job.client.ville}
       </a>
-      <p className="break-words text-lg">{TYPE_FR[job.type] ?? job.type} — {e.type ?? "machine"} {e.marque} <span className="num text-sm text-muted">{e.modele} · {e.id}</span></p>
-      {e.localisation && <p className="text-muted">Emplacement : {e.localisation}{e.age_ans ? ` · ${e.age_ans} ans` : ""}{e.fluide ? ` · ${e.fluide}` : ""}{e.charge_kg ? ` ${e.charge_kg} kg` : ""}</p>}
+      <p className="break-words text-lg">{e.type ?? "Machine"} {e.marque} <span className="num text-sm text-muted">{e.modele}</span></p>
       </header>
-      <div className="mt-6" />
 
-      <AvantDePartir brief={job.brief} />
-      <div className="mt-4"><Bandeau job={job} big /></div>
-      <div className="mt-4"><Alertes job={job} /></div>
-      {job.garantie.rappel && <p className="mt-2 text-sm text-cold">{job.garantie.rappel}</p>}
-      {e.controle_rappel && <p className="mt-1 text-sm text-warn">{e.controle_rappel}</p>}
-      {job.notes && <p className="mt-3 rounded-sm bg-card p-3 text-sm">💬 Dispatch : {job.notes}</p>}
+      {alerte && <p className={`mt-6 rounded-[14px] border px-4 py-3 text-lg font-semibold leading-snug ${alerte.niveau === "rouge" ? "border-[#f3c4bd] bg-[#fdecec]" : alerte.niveau === "orange" ? "border-[#efd5a8] bg-[#fbf0dc]" : "border-line bg-card"}`}>{alerte.niveau === "rouge" ? "⛔" : alerte.niveau === "orange" ? "⚠️" : "ℹ️"} {alerte.texte}</p>}
 
-      {job.pieces_probables.length > 0 && (
-        <section className="mt-5">
-          <div className="mb-3 mt-6 grid justify-items-center gap-1 text-center"><h2 className="text-xl font-semibold tracking-[-0.015em]">Pièces probables</h2><p className="text-sm text-muted">D&apos;après l&apos;historique de cette machine et de ce modèle.</p></div>
-          <ul className="mt-2 divide-y divide-[var(--line)] rounded-sm border rule bg-card">
-            {job.pieces_probables.map((p) => (
-              <li key={p.ref} className="flex items-center justify-between gap-2 px-3 py-2">
-                <span><span className="num text-sm">{p.ref}</span><br /><span className="text-sm text-muted">{p.libelle}</span></span>
-                {p.ref === job.piece_attendue
-                  ? job.statut === "en_attente_piece"
-                    ? <span className="shrink-0 text-right text-sm font-semibold text-warn">⏳ pas encore<br />livrée</span>
-                    : <span className="shrink-0 text-right text-sm font-semibold text-cold">📦 reçue,<br />à prendre au magasin</span>
-                  : <span className={`shrink-0 text-right text-sm font-semibold ${p.dans_van ? "text-ok" : "text-leak"}`}>{p.dans_van ? `✔ ${p.dans_van} au camion` : "✘ pas au camion"}</span>}
+      {charger.length > 0 && (
+        <section className="card mt-4 p-4">
+          <h2 className="font-semibold">📦 À charger</h2>
+          <ul className="mt-2 space-y-1.5">
+            {charger.map((p) => (
+              <li key={p.ref} className="flex items-baseline justify-between gap-3">
+                <span className="min-w-0 truncate">{p.libelle.trim()}</span>
+                <span className="num hidden shrink-0 text-sm text-muted sm:inline">{p.ref}</span>
               </li>
             ))}
           </ul>
         </section>
       )}
 
-      {job.historique.length > 0 && (
-        <details className="mt-5 rounded-sm border rule bg-card p-3">
-          <summary className="cursor-pointer font-semibold">Dernières visites ({job.historique.length})</summary>
-          <ul className="mt-2 space-y-2 text-sm">
-            {job.historique.map((h, i) => (
-              <li key={i}><span className="num">{dateFr(h.date)}</span> · {TYPE_FR[h.type] ?? h.type} · <b>{RESULTAT_FR[h.resultat] ?? h.resultat}</b><br /><span className="text-muted">{h.compte_rendu}</span></li>
-            ))}
-          </ul>
-        </details>
-      )}
-
       <Dictee planifId={job.planif_id} exemple={exemple(job)} />
+
+      <details className="card mt-6 p-4">
+        <summary className="cursor-pointer font-medium">Voir le détail</summary>
+        <div className="mt-2">
+          <p className="text-sm text-muted">{TYPE_FR[job.type] ?? job.type} · {e.id}{e.localisation ? ` · ${e.localisation}` : ""}{e.age_ans ? ` · ${e.age_ans} ans` : ""}{e.fluide ? ` · ${e.fluide}` : ""}{e.charge_kg ? ` ${e.charge_kg} kg` : ""}</p>
+          <AvantDePartir brief={job.brief} />
+          <div className="mt-4"><Bandeau job={job} big /></div>
+          <div className="mt-4"><Alertes job={job} /></div>
+          {job.garantie.rappel && <p className="mt-2 text-sm text-cold">{job.garantie.rappel}</p>}
+          {e.controle_rappel && <p className="mt-1 text-sm text-warn">{e.controle_rappel}</p>}
+          {job.notes && <p className="mt-3 rounded-sm bg-card p-3 text-sm">💬 Dispatch : {job.notes}</p>}
+
+          {job.pieces_probables.length > 0 && (
+            <section className="mt-5">
+              <div className="mb-3 mt-6 grid justify-items-center gap-1 text-center"><h2 className="text-xl font-semibold tracking-[-0.015em]">Pièces probables</h2><p className="text-sm text-muted">D&apos;après l&apos;historique de cette machine et de ce modèle.</p></div>
+              <ul className="mt-2 divide-y divide-[var(--line)] rounded-sm border rule bg-card">
+                {job.pieces_probables.map((p) => (
+                  <li key={p.ref} className="flex items-center justify-between gap-2 px-3 py-2">
+                    <span><span className="num text-sm">{p.ref}</span><br /><span className="text-sm text-muted">{p.libelle}</span></span>
+                    {p.ref === job.piece_attendue
+                      ? job.statut === "en_attente_piece"
+                        ? <span className="shrink-0 text-right text-sm font-semibold text-warn">⏳ pas encore<br />livrée</span>
+                        : <span className="shrink-0 text-right text-sm font-semibold text-cold">📦 reçue,<br />à prendre au magasin</span>
+                      : <span className={`shrink-0 text-right text-sm font-semibold ${p.dans_van ? "text-ok" : "text-leak"}`}>{p.dans_van ? `✔ ${p.dans_van} au camion` : "✘ pas au camion"}</span>}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          {job.historique.length > 0 && (
+            <details className="mt-5 rounded-sm border rule bg-card p-3">
+              <summary className="cursor-pointer font-semibold">Dernières visites ({job.historique.length})</summary>
+              <ul className="mt-2 space-y-2 text-sm">
+                {job.historique.map((h, i) => (
+                  <li key={i}><span className="num">{dateFr(h.date)}</span> · {TYPE_FR[h.type] ?? h.type} · <b>{RESULTAT_FR[h.resultat] ?? h.resultat}</b><br /><span className="text-muted">{h.compte_rendu}</span></li>
+                ))}
+              </ul>
+            </details>
+          )}
+
+        </div>
+      </details>
     </main>
   );
 }

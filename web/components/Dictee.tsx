@@ -69,13 +69,13 @@ export default function Dictee({ planifId, exemple }: { planifId: string; exempl
   return (
     <section className="mt-6">
       <button onClick={micro} disabled={!supporte}
-        className={`flex w-full items-center justify-center gap-3 rounded-sm py-6 text-2xl font-bold ${ecoute ? "animate-pulse bg-leak text-white" : "bg-accent text-white"} disabled:opacity-40`}>
-        <span aria-hidden>🎤</span>{ecoute ? "J'écoute… (toucher pour arrêter)" : "Dicter mon compte rendu"}
+        className={`flex w-full items-center justify-center gap-3 rounded-[20px] py-6 text-2xl font-bold shadow-[var(--shadow-m)] ${ecoute ? "animate-pulse bg-leak text-white" : "bg-accent text-white"} disabled:opacity-40`}>
+        <span aria-hidden>🎤</span>{ecoute ? "J'écoute… (toucher pour arrêter)" : "Dicter le compte rendu"}
       </button>
-      {!supporte && <p className="mt-2 text-sm text-muted">Dictée vocale indisponible sur ce navigateur (Chrome / Safari la proposent) : écrivez ou utilisez le micro du clavier.</p>}
+      {!supporte && <p className="mt-2 text-sm text-muted">Dictée vocale indisponible ici : écrivez, ou utilisez le micro du clavier.</p>}
 
       <textarea value={texte} onChange={(e) => setTexte(e.target.value)} rows={5}
-        placeholder="Parlez comme au téléphone avec le bureau : ce que vous avez trouvé, ce que vous avez changé, combien de temps."
+        placeholder="Ce que vous avez trouvé, changé, et combien de temps."
         className="mt-3 w-full rounded-sm border rule bg-card p-3 text-lg leading-snug outline-none focus:border-ink" />
       <div className="mt-1 flex justify-between text-sm">
         <button onClick={() => setTexte(exemple)} className="text-muted underline">Remplir avec un exemple de dictée</button>

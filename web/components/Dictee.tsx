@@ -9,7 +9,7 @@ type Rapport = {
   resultat: string; client_absent: boolean; code_panne: string; pieces: { ref: string; description: string; quantite: number; confirmee: boolean }[]; piece_a_commander: string;
   duree_min: number; compte_rendu_propre: string; garantie_a_reclamer: boolean; devis_a_faire: boolean; message_client: string;
 };
-type Rep = {
+export type Rep = {
   rapport: Rapport; facture: Facture; model: string;
   job: { planif_id: string; date?: string; creneau?: string; agence?: string; client: { ref: string; nom: string; adresse?: string; ville?: string }; contrat?: { id?: string | null; formule?: string | null }; equip?: { id: string; type?: string | null; marque?: string | null; modele?: string | null } };
 };
@@ -93,7 +93,7 @@ export default function Dictee({ planifId, exemple }: { planifId: string; exempl
   );
 }
 
-function Resultat({ rep }: { rep: Rep }) {
+export function Resultat({ rep }: { rep: Rep }) {
   const { rapport: r, facture: f } = rep;
   const [signature, setSignature] = useState<string | null>(null);
   const [signataire, setSignataire] = useState("");

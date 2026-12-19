@@ -1,26 +1,15 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import Dictee from "@/components/Dictee";
+import Cloture from "@/components/Cloture";
 import AvantDePartir, { alertesTriees } from "@/components/AvantDePartir";
 import { Alertes, Bandeau } from "@/components/JobCard";
 import { findJob, tournee } from "@/lib/data";
 import { dateFr } from "@/lib/format";
 import { RESULTAT_FR, TYPE_FR } from "@/lib/terrain";
-import type { Job } from "@/lib/types";
 
 export function generateStaticParams() {
   return tournee.techs.flatMap((t) => Object.values(t.days).flat().map((j) => ({ matricule: t.matricule, planif: j.planif_id })));
-}
-
-function exemple(job: Job): string {
-  const p = job.piece_attendue
-    ? job.pieces_probables.find((x) => x.ref === job.piece_attendue) ?? { ref: job.piece_attendue, libelle: "la pièce" }
-    : job.pieces_probables[0];
-  const lib = p?.libelle?.trim().toLowerCase() ?? "la pièce";
-  if (job.type === "preventive") return "Bon la préventive c'est fait, nettoyage du condenseur, contrôle des pressions et des températures, joint de porte un peu fatigué mais ça tient. Tout est ok, j'ai mis trois quarts d'heure.";
-  if (job.type === "revisite") return `Alors c'est bon j'ai posé ${lib}, la ${p?.ref ?? ""}, essais ok ça redescend bien en température. J'ai mis une heure dix sur place. Le gérant est content.`;
-  return `Arrivé sur place la machine ne refroidit plus, j'ai trouvé ${lib} HS, je l'avais dans le camion donc je l'ai changé, ${p?.ref ?? ""}. Recharge de fluide 1 kilo aussi. Essais ok, 1h20 sur place.`;
 }
 
 type P = { params: Promise<{ matricule: string; planif: string }> };
@@ -73,7 +62,7 @@ async function Visite({ params }: P) {
         </section>
       )}
 
-      <Dictee planifId={job.planif_id} exemple={exemple(job)} />
+      <Cloture planifId={job.planif_id} suggestions={job.pieces_probables.slice(0, 3).map((p) => ({ ref: p.ref, libelle: p.libelle.trim() }))} />
 
       <details className="card mt-6 p-4">
         <summary className="cursor-pointer font-medium">Voir le détail</summary>

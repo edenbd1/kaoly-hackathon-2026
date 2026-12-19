@@ -22,7 +22,7 @@ export default function Administrateur() {
       <ul className="mt-6 grid gap-3 text-sm sm:grid-cols-3">
         <li className="card p-4 text-center"><b>{eur(TARIF.installation)} d&apos;investissement</b><br /><span className="text-muted">Sous le seuil des 10 k€.</span></li>
         <li className="card p-4 text-center"><b>Aucun poste touché</b><br /><span className="text-muted">Ni embauche, ni licenciement.</span></li>
-        <li className="card p-4 text-center"><b>Payé sur l&apos;encaissé</b><br /><span className="text-muted">{TARIF.successFee * 100} % du HT, après un mois gratuit.</span></li>
+        <li className="card p-4 text-center"><b>Payé sur l&apos;encaissé</b><br /><span className="text-muted">Mêmes honoraires que l&apos;offre.</span></li>
       </ul>
 
       <section className="mt-8"><TresorerieS1 e={e} /></section>

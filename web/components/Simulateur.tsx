@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { anneeUn, semestreUn, HYP_DEFAUT, type Entrees, type Hyp } from "@/lib/offre";
+import { anneeUn, semestreUn, HYP_DEFAUT, BASE_HONORAIRES, type Entrees, type Hyp } from "@/lib/offre";
 import { eur } from "@/lib/format";
 
 function Curseurs({ h, set }: { h: Hyp; set: (h: Hyp) => void }) {
@@ -91,7 +91,7 @@ export function TresorerieS1({ e }: { e: Entrees }) {
               </tr>
             ))}
             <tr className="border-t-2 border-ink"><td className="py-2 font-semibold">Encaissements bruts</td>{s.brut.map((v, i) => <td key={i} className="num whitespace-nowrap text-right">{eur(v)}</td>)}<td className="num whitespace-nowrap text-right font-semibold">{eur(s.brut.reduce((a, b) => a + b, 0))}</td></tr>
-            <tr className="border-t rule text-muted"><td className="py-2">Honoraires frima HT (0 € en janvier, puis 15 % du HT encaissé, 10 % sur les relances)</td>{s.fee.map((v, i) => <td key={i} className="num whitespace-nowrap text-right">{eur(v)}</td>)}<td className="num whitespace-nowrap text-right">{eur(s.fee.reduce((a, b) => a + b, 0))}</td></tr>
+            <tr className="border-t rule text-muted"><td className="py-2">Honoraires frima HT<div className="text-xs">Même calcul que l&apos;offre : {BASE_HONORAIRES}</div></td>{s.fee.map((v, i) => <td key={i} className="num whitespace-nowrap text-right">{eur(v)}</td>)}<td className="num whitespace-nowrap text-right">{eur(s.fee.reduce((a, b) => a + b, 0))}</td></tr>
             <tr className="border-t-2 border-ink text-base font-bold"><td className="py-2">Trésorerie nette générée</td>{s.net.map((v, i) => <td key={i} className="num whitespace-nowrap text-right text-ok">{eur(v)}</td>)}<td className="num whitespace-nowrap text-right text-ok">{eur(s.totalNet)}</td></tr>
           </tbody>
         </table>

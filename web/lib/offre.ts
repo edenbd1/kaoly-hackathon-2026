@@ -23,6 +23,9 @@ export type Entrees = {
 
 export type Hyp = { recup: number; partEchu: number };
 
+/** Base des honoraires, identique partout (offre, note administrateur). */
+export const BASE_HONORAIRES = "15 % des pertes récurrentes récupérées (HT) et 10 % des relances payées (HT), du 2e au 7e mois, puis forfait mensuel. Le rattrapage ponctuel n'est pas facturé.";
+
 /** Hypothèses par défaut des curseurs (réglables à l'écran). */
 export const HYP_DEFAUT: Hyp = { recup: 0.5, partEchu: 0.25 };
 
@@ -62,7 +65,7 @@ export function anneeUn(e: Entrees, h: Hyp) {
   };
 }
 
-/** Vue administrateur : trésorerie du 1er semestre 2027 (exigence du tribunal), TTC, par source. */
+/** Vue administrateur : trésorerie du 1er semestre 2027 (demandée par le plan de sauvegarde), TTC, par source. */
 export function semestreUn(e: Entrees, h: Hyp) {
   const lag = Math.max(1, Math.round(e.delaiPaiementJ / 30)); // délai de paiement médian observé → mois de décalage
   const z = () => Array(6).fill(0) as number[];
@@ -84,8 +87,9 @@ export function semestreUn(e: Entrees, h: Hyp) {
     { libelle: "Contrats renouvelés à temps", hyp: `facturés à la signature, payés à M+${lag}`, v: renouv, ttc: true, relance: false },
   ];
   const brut = z().map((_, m) => sources.reduce((s, x) => s + x.v[m], 0));
-  const htDe = (m: number, relance: boolean) => sources.filter((x) => x.relance === relance).reduce((s, x) => s + (x.ttc ? HT(x.v[m]) : x.v[m]), 0);
-  const fee = brut.map((_, m) => { const f = honoraires(m + 1, htDe(m, false), htDe(m, true)); return -(f.autres + f.relances + f.forfait) || 0; });
+  // Honoraires : exactement ceux de l'offre (anneeUn), mois 1 à 6 — une seule logique de facturation.
+  const an1 = anneeUn(e, h);
+  const fee = brut.map((_, m) => -an1.lignes[m].fee || 0);
   const net = brut.map((b, m) => b + fee[m]);
   return { mois: MOIS.slice(0, 6).map((m) => `${m} 2027`), sources, brut, fee, net, totalNet: net.reduce((s, x) => s + x, 0), lag };
 }

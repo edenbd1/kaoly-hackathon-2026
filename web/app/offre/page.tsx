@@ -4,7 +4,7 @@ import BoutonImprimer from "@/components/BoutonImprimer";
 import { RoiAnneeUn } from "@/components/Simulateur";
 import { getBrain } from "@/lib/data";
 import { entreesOffre } from "@/lib/offreData";
-import { anneeUn, HYP_DEFAUT, TARIF } from "@/lib/offre";
+import { anneeUn, BASE_HONORAIRES, HYP_DEFAUT, TARIF } from "@/lib/offre";
 import { dateFr, eur } from "@/lib/format";
 
 export const metadata = { title: "Proposition commerciale — frima pour Brévane" };
@@ -33,7 +33,7 @@ export default function Offre() {
         {[
           ["Mise en place", eur(TARIF.installation), "Aucun matériel, aucun investissement."],
           ["30 premiers jours", "Gratuit", "On mesure les euros récupérés."],
-          ["Ensuite", `${TARIF.successFee * 100} % du HT encaissé`, `${TARIF.moisSuccessFee} mois, puis ${eur(TARIF.forfaitMensuel)} / mois.`],
+          ["Ensuite", `${TARIF.successFee * 100} % des pertes récupérées`, `${TARIF.moisSuccessFee} mois, puis ${eur(TARIF.forfaitMensuel)} / mois.`],
         ].map(([t, v, d]) => (
           <div key={t} className="card p-6 text-center">
             <div className="text-sm text-muted">{t}</div>
@@ -55,7 +55,7 @@ export default function Offre() {
         <p className="mt-3 text-sm text-muted">
           Exports du {dateFr(b.export_date)} : <b className="num text-ink">{eur(e.perteAnnuelle)}</b> de pertes récurrentes par an ;{" "}
           <b className="num text-ink">{eur(e.echu)}</b> d&apos;échu non encaissé, dont <b className="num text-ink">{eur(e.echuBase)}</b> de {e.echuBaseLibelle} crédités à l&apos;outil.
-          Base des {TARIF.successFee * 100} % : HT rattrapé et payé, constaté dans Sage / EBP. {TARIF.successFeeRelances * 100} % sur les relances.
+          Honoraires : {BASE_HONORAIRES} Constaté dans Sage / EBP.
         </p>
         <div className="mt-4"><RoiAnneeUn e={e} /></div>
       </details>

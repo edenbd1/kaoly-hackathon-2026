@@ -25,7 +25,7 @@ export async function POST(req: Request) {
   const consigne = CONSIGNES[leak.draft_kind] ?? `Rédige le document nécessaire pour l'action « ${leak.action_label} ».`;
   try {
     const { result: { text }, model } = await withModel((model) => generateText({
-      model,
+      model, maxRetries: 0,
       system:
         "Tu rédiges des documents prêts à envoyer pour Brévane Froid & Cuisine SAS (froid commercial et cuisines pro, Gennevilliers et Vénissieux). " +
         "Français professionnel, concis. Utilise UNIQUEMENT les faits fournis ; ne jamais inventer de nom, téléphone, montant ou date absents des données : mets [à compléter] à la place. " +
@@ -34,6 +34,7 @@ export async function POST(req: Request) {
     }));
     return Response.json({ draft: text, model });
   } catch (e) {
+    console.error(`[${new URL(req.url).pathname}]`, (e as Error).message);
     return Response.json({ error: `Échec de l'appel IA : ${(e as Error).message}` }, { status: 502 });
   }
 }

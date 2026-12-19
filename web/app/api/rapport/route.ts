@@ -36,7 +36,7 @@ export async function POST(req: Request) {
 
   try {
     const { result: { output, usage }, model } = await withModel((model) => generateText({
-      model,
+      model, maxRetries: 0,
       output: Output.object({ schema }),
       system:
         "Tu es l'assistant terrain de Brévane Froid & Cuisine. Un technicien frigoriste dicte son compte rendu à l'oral, en français familier, parfois avec des fautes de reconnaissance vocale. " +
@@ -55,6 +55,7 @@ export async function POST(req: Request) {
     const facture = calculerFacture(job, output, catalogueByRef);
     return Response.json({ rapport: output, facture, job: { planif_id: job.planif_id, client: job.client, contrat: job.contrat }, model, usage });
   } catch (e) {
+    console.error(`[${new URL(req.url).pathname}]`, (e as Error).message);
     return Response.json({ error: `Échec de l'appel IA : ${(e as Error).message}` }, { status: 502 });
   }
 }

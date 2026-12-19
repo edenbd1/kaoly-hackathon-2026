@@ -7,7 +7,7 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   // Fichiers lus via fs à l'exécution : à embarquer explicitement dans les fonctions.
   outputFileTracingIncludes: {
-    "/api/clients": ["./data/clients.json"],
+    "/api/clients": ["./data/clients.json"], "/api/cloture": ["./data/clients.json"],
     "/api/demande": ["./data/clients.json", "./data/parts_model.json", "./data/stock_magasins.json"],
     "/*": ["./data/meta.json"],
   },

@@ -8,7 +8,7 @@ type C = {
   pannes_12m?: number; paye_12m_ht?: number;
 };
 
-const OFFRES = [
+export const OFFRES = [
   { formule: "Essentiel", base: 480, parEquipement: 60, inclus: "déplacement inclus, 1 préventive/an, 48 h ouvrées" },
   { formule: "Confort", base: 890, parEquipement: 110, inclus: "déplacement et main-d'œuvre inclus, 2 préventives/an, 24 h ouvrées" },
   { formule: "Premium", base: 1450, parEquipement: 190, inclus: "tout inclus (pièces comprises), 4 h en urgence, portail client" },

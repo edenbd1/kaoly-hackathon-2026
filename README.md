@@ -4,7 +4,7 @@
 
 | Field | Details |
 |---|---|
-| **Team Name** | `__TEAM__` |
+| **Team Name** | **Eden & Nada** |
 | **Builders (2)** | [edenbd1](https://github.com/edenbd1) · [nadaamd](https://github.com/nadaamd) |
 | **Live App URL (1-click)** | **__LIVE_URL__** |
 | **Demo Link** | **__DEMO_URL__** |
@@ -34,7 +34,7 @@ Three humans, one brain:
 | CFO: *« Notre DSO tourne autour de 50 jours. »* | **DSO is 68 days**; €1.94M TTC overdue; 814 small invoices (< €500) never chased once. Chains are *not* the problem (€177k). |
 | Field sales: *« Je ne sais pas quels clients ont trois pannes par an sans contrat. »* | **1,967 such customers**; 736 already paid more in repairs than a Confort contract would cost. |
 
-Every number above is recomputed live by `pipeline/` from the raw French exports (both `,` Paris and `;`/BOM/French-decimal Lyon files). Our billing model recomputes the amount of the **34,863 invoiced visits** with a median ratio of **1.00** to what Sage/EBP actually billed — so when it says a visit is missing, it is missing.
+Every number above is recomputed live by `pipeline/` from the raw French exports (both `,` Paris and `;`/BOM/French-decimal Lyon files). Our billing model recomputes the amount of the **34,863 invoiced visits** with a median ratio of **1.00** and **95.9% of invoices reproduced to within 1%** (Paris 98.3%, Lyon 85.8%) — `pipeline/validate.py` is a gate that `build.py` runs before computing any leak — so when it says a visit is missing, it is missing.
 
 ---
 
@@ -92,7 +92,7 @@ flowchart TD
         A1 & A2 --> X --> J
     end
     subgraph R["5 · Runtime AI (in the product)"]
-        GW["Vercel AI Gateway → Claude"]
+        GW["Vercel AI Gateway<br/>model chain: Claude Sonnet → Gemini 2.5 Flash fallback"]
         VO["🎤 French dictation → structured report<br/>(schema-constrained)"]
         BILL["Deterministic billing engine<br/>contract + rate card (no LLM math)"]
         DR["Grounded drafts: invoice, warranty claim,<br/>renewal, reminder, credit note"]
@@ -107,6 +107,7 @@ flowchart TD
 
 - **Why this split:** money questions are answered by deterministic, validated code (the calibration gate must hit ~1.00 before any leak is computed); the LLM is used only where language is the problem — French dictation from a van, and French letters to customers/manufacturers.
 - **How we avoided slop:** every leak ships its `method` + exact source files; interview claims are quoted verbatim and confronted with a number; the orchestrator re-computed the forks' headline figures from scratch before merging.
+- **Runtime model chain:** `web/lib/ai.ts` tries Claude Sonnet first and falls back to Gemini 2.5 Flash through the same AI Gateway; every response shows which model actually answered (no hidden mocks).
 - **Parallelism:** 3 forked subagents built the ops analyses, the technician dataset and the frontend while the orchestrator did the billing leaks; each committed only its own files.
 
 ---

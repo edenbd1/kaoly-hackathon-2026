@@ -5,6 +5,7 @@ import { AGENTS } from "@/lib/gardeFous";
 import Confiance from "@/components/Confiance";
 import JournalAudit from "@/components/JournalAudit";
 import TestsPieges from "@/components/TestsPieges";
+import { backtestPieces, legendeBacktest } from "@/lib/pieces";
 
 export const metadata = { title: "Sources et méthode — Brévane 2.0" };
 
@@ -104,6 +105,8 @@ export default function Sources() {
         <div className="mt-4"><JournalAudit /></div>
       </section>
 
+      <BacktestPieces />
+
       <section id="tests" className="mt-12 scroll-mt-6">
         <h2 className="text-xl font-semibold">Tests pièges, en direct</h2>
         <p className="mt-2 max-w-3xl leading-relaxed">
@@ -116,5 +119,22 @@ export default function Sources() {
 
       <p className="mt-6 text-sm text-muted">Tournée : {tournee.techs.length} techniciens, {tournee.sources.length} fichiers sources.</p>
     </main>
+  );
+}
+
+function BacktestPieces() {
+  const b = backtestPieces();
+  if (!b) return null;
+  return (
+    <section id="pieces" className="mt-12 scroll-mt-6">
+      <h2 className="text-xl font-semibold">Pièces à charger : testé avant d&apos;être montré</h2>
+      <div className="mt-3 grid max-w-3xl grid-cols-3 gap-3">
+        <div className="rounded-sm border rule bg-card p-3"><div className="num text-3xl font-semibold text-ok">{String(b.top3_pct).replace(".", ",")} %</div><div className="text-sm text-muted">bonne pièce dans le top 3</div></div>
+        <div className="rounded-sm border rule bg-card p-3"><div className="num text-3xl font-semibold">{String(b.top5_pct).replace(".", ",")} %</div><div className="text-sm text-muted">dans le top 5</div></div>
+        <div className="rounded-sm border rule bg-card p-3"><div className="num text-3xl font-semibold text-muted">{String(b.baseline_top3_pct).replace(".", ",")} %</div><div className="text-sm text-muted">kit standard (top 3 global)</div></div>
+      </div>
+      <p className="mt-3 max-w-3xl font-semibold">{legendeBacktest()}.</p>
+      <p className="mt-1 max-w-3xl text-sm leading-relaxed text-muted">{b.method} {new Intl.NumberFormat("fr-FR").format(b.n_test)} dépannages de test. Calcul déterministe, sans modèle de langage ; utilisé sur la page Client.</p>
+    </section>
   );
 }

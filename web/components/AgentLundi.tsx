@@ -73,7 +73,7 @@ export default function AgentLundi({ leak }: { leak: Leak }) {
     }
     await Promise.all(Array.from({ length: Math.min(CONCURRENCE, lignes.length) }, travailleur));
     setDuree(maintenant() - t0);
-    ajouter({ agent: agentPour(leak.draft_kind), fuite: leak.title, documents: bilan.ok, erreurs: bilan.err, montant: bilan.montant, modeles: [...bilan.modeles] });
+    ajouter({ agent: agentPour(leak.draft_kind, leak.items.some((x) => !!x.devis)), fuite: leak.title, documents: bilan.ok, erreurs: bilan.err, montant: bilan.montant, modeles: [...bilan.modeles] });
     setFini(true);
     enCours.current = false;
   }
@@ -104,7 +104,7 @@ export default function AgentLundi({ leak }: { leak: Leak }) {
           {etats && !fini ? `Agent en cours… ${faits}/${lignes.length}` : `Lancer l'agent sur les ${lignes.length} lignes à traiter`}
         </button>
         <span className="text-xs text-muted">
-          {agentPour(leak.draft_kind)} · {CONCURRENCE} documents en parallèle, chacun à partir de sa seule ligne · {temps.source} ·{" "}
+          {agentPour(leak.draft_kind, leak.items.some((x) => !!x.devis))} · {CONCURRENCE} documents en parallèle, chacun à partir de sa seule ligne · {temps.source} ·{" "}
           <Link href="/sources#garde-fous" className="underline">garde-fous et journal</Link>
         </span>
       </div>

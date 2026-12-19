@@ -44,7 +44,7 @@ export default function LeakCard({ leak, rank, info }: { leak: Leak; rank: numbe
       const j = await r.json();
       if (r.ok) {
         noterModele(j.model);
-        ajouter({ agent: agentPour(leak.draft_kind), fuite: leak.title, documents: 1, erreurs: 0, montant: Number(item.eur) || 0, modeles: j.model ? [j.model] : [] });
+        ajouter({ agent: agentPour(leak.draft_kind, leak.items.some((x) => !!x.devis)), fuite: leak.title, documents: 1, erreurs: 0, montant: Number(item.eur) || 0, modeles: j.model ? [j.model] : [] });
       }
       setDrafts((d) => ({ ...d, [i]: r.ok ? { text: j.draft, model: j.model, montants: j.montants } : { error: j.error || `Erreur ${r.status}` } }));
     } catch (e) {

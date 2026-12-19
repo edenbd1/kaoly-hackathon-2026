@@ -1,6 +1,6 @@
 # Brévane 2.0 — Le Cerveau
 
-> **One-line pitch:** Brévane already earns the money it needs to survive the court plan — it just lets it leak. Le Cerveau reconciles Paris + Lyon into one brain, puts a number on every leak (**€705k/yr of P&L, €1.94M of overdue cash**), turns each leak into a one-tap action for the person who owns it, and gives the van technician a French voice-first round sheet that stops the leaks at the source.
+> **One-line pitch:** Brévane already earns the money it needs to survive the court plan — it just lets it leak. Le Cerveau reconciles Paris + Lyon into one brain, puts a conservative number on every leak (**€328k/yr of P&L already earned and lost, €1.94M of overdue cash, 4,400+ h/yr of technician time, €1.9M of untapped revenue**), turns each leak into a one-tap action for the person who owns it, and gives the van technician a French voice-first round sheet that stops the leaks at the source.
 
 | Field | Details |
 |---|---|
@@ -32,11 +32,11 @@ Three humans, one brain:
 
 | They said | The data says |
 |---|---|
-| CEO: *« Je suis sûre qu'on facture tout ce qu'on fait. »* | **3,180 billable visits were never invoiced** (€164k Paris, **€528k Lyon = 28% of Lyon's billable work**). 346 can still be invoiced before the 6-week cut-off. |
+| CEO: *« Je suis sûre qu'on facture tout ce qu'on fait. »* | **1,596 billable visits were never invoiced** (€164k Paris, €186k Lyon over 24 months ≈ €176k/yr). 297 can still be invoiced before the 6-week cut-off. Conservative: 1,721 Lyon invoices carry no job-sheet reference, so we first attribute them to visits of the same client in the 75 days before — and give the benefit of the doubt. |
 | Lyon director: *« On a deux fois moins de revisites qu'à Paris. »* | Return-visit ratio **35.7% Lyon vs 35.1% Paris**. First-visit fix is 68–69% on both sites (Ops director said 80%, IDF dispatcher said 9/10). |
-| CODIR: *« Trois clients Confort menacent de ne pas renouveler. »* | **207 express-renewal contracts already died** because the renewal proposal was never sent (173) or sent < 1 month before expiry — €285k of recurring revenue. 75 more expire within 90 days with no proposal sent. |
-| Warranty buyer: *« J'ai l'impression qu'on en rate la moitié. »* | Worse: **71%** of eligible parts never claimed. Claim rate 52% for Polarys (5-min portal) vs 22% for PDF-form brands. 3,638 Lyon breakdowns have no equipment ID at all → warranty unverifiable. |
-| Lyon dispatcher: *« On facture parfois le déplacement à des clients Confort et ils râlent. »* | **386 invoices (€75k) sent to contract customers who owed nothing — 100% in Lyon**, incl. 132 Premium customers. |
+| CODIR: *« Trois clients Confort ont menacé de ne pas renouveler. »* | **207 express-renewal contracts already died** because the renewal proposal was never sent (173) or sent < 1 month before expiry — €285k of annual fees lost (€132k of them in the last 12 months alone). 75 more expire within 90 days with no proposal sent. |
+| Warranty buyer: *« J'ai l'impression qu'on en rate la moitié. »* | Worse: **72%** (183 of 255 eligible parts) never claimed. Claim rate 49% for Polarys (5-min portal) vs 25% for the PDF-form brands (Glacéo, Vulcane, Kalda). 3,638 Lyon breakdowns have no equipment ID at all → warranty unverifiable. |
+| Lyon dispatcher: *« On facture parfois le déplacement à des clients Confort et ils râlent. »* | **386 invoices (€75k) sent to contract customers who owed nothing — all in Lyon**, incl. 132 invoices to 44 Premium customers. |
 | CFO: *« Notre DSO tourne autour de 50 jours. »* | **DSO is 68 days**; €1.94M TTC overdue; 814 small invoices (< €500) never chased once. Chains are *not* the problem (€177k). |
 | Field sales: *« Je ne sais pas quels clients ont trois pannes par an sans contrat. »* | **1,967 such customers**; 736 already paid more in repairs than a Confort contract would cost. |
 
@@ -49,13 +49,13 @@ Every number above is recomputed live by `pipeline/` from the raw French exports
 1. **One brain for two companies** (`pipeline/`): Paris (Sellsy/Sage/app) and Lyon (EBP/paper/Excel) visits, invoices, contracts, equipment, parts, emails, Teams and calls unified; contract coverage resolved at the visit date; the 2026 rate card and contract rules encoded.
 2. **"Lundi matin" (CEO, `/`)**: every leak ranked in €, split honestly into *P&L lost every year* vs *one-shot cash* vs *new revenue* vs *disputes we cause*, measured against the €1M court target. Each card shows "ce qu'on nous a dit" vs "ce que disent les données", the method and source files.
 3. **« Agent du lundi » + one-tap actions for the owner of each leak**: for any row (a forgotten visit, a warranty part still inside its 60-day window, a contract about to expire, an overdue invoice, an out-of-contract R404A cold room overdue for its leak check…) the agent drafts the invoice / claim / renewal proposal / reminder / credit note in French, grounded only on that row. The agent button processes up to 10 actionable rows of a leak at once (3 in parallel, live per-row status) and reports the € covered and the human minutes saved, using the per-task durations staff gave in their interviews (`web/lib/temps.ts`).
-4. **"Ma tournée" (technician, `/tournee`)**: the real Dec 1–5 schedule (190 jobs, 59 techs, Paris + Lyon). Per job, only what matters: *bill or don't bill* (from the live contract), *warranty — keep the old part*, *F-gas check due*, *likely parts vs what's in my van*. A big 🎤 button: the tech dictates in French, the AI turns it into a clean job report, parts and an SMS for the customer — and **the invoice lines are computed deterministically server-side** from the contract and rate card (the LLM never computes money).
+4. **"Ma tournée" (technician, `/tournee`)**: the real Dec 1–5 schedule (190 jobs, 59 techs, Paris + Lyon). Per job, only what matters: *bill or don't bill* (from the live contract), *warranty — keep the old part*, *F-gas check due*, *likely parts vs what's in my van*. A big 🎤 button: the tech dictates in French, the AI turns it into a clean job report, parts and an SMS for the customer — and **the invoice lines are computed deterministically server-side** from the contract and rate card (the LLM extracts what the tech said; money is computed by code, and a part the tech didn't clearly name is shown « à confirmer », never billed).
 
 ---
 
 ## 3. Test it in 60 seconds
 
-1. Open **__LIVE_URL__** → the €705k/yr P&L leak vs the €1M court target. Open *Interventions jamais facturées* → click **Générer la facture** on a row still before its deadline.
+1. Open **__LIVE_URL__** → the €328k/yr P&L leak vs the €1M court target, then cash, capacity and growth — never summed together. Open *Interventions jamais facturées* → click **Générer la facture** on a row still before its deadline.
 2. Open **__LIVE_URL__/tournee** on a phone → pick a technician → open a job → tap 🎤 and say e.g. *« Ventilateur évaporateur HS, remplacé, 1h15 sur place, tout refroidit »* → see the report, the parts, and the computed invoice (or "rien à facturer" for a Premium customer).
 3. Open **__LIVE_URL__/sources** → method and exact source files per number.
 
@@ -63,8 +63,9 @@ Every number above is recomputed live by `pipeline/` from the raw French exports
 
 ## 4. Business value & vision
 
-- **Monday morning, zero hires:** €705k/yr of P&L already earned and leaking (unbilled visits €347k/yr, lost renewals €132k/yr, return visits caused by a 2019 van kit €197k/yr, warranty credits, ETA calls) + €1.94M overdue cash to collect. A new 11-part van kit fits under the court's €10k capex ceiling (€9.8k for 62 vans).
-- **New revenue lines Brévane 1.0 never asked for:** 3,747 out-of-contract machines are legally due an F-gas leak check nobody offered (€536k of flat fees); 1,967 repeat-breakdown customers to convert to contracts.
+- **Monday morning, zero hires:** €328k/yr of P&L already earned and leaking (unbilled visits €176k/yr, lost renewals €132k/yr, warranty credits €21k/yr) + **€1.94M of overdue invoices** to collect (814 small ones never chased once; DSO 68 days → 45 would free ≈ €1.06M once). Return visits cost €197k/yr of technician time; an 11-part 2027 van kit (€9.8k for 62 vans, under the court's €10k capex ceiling) removes 471 of them.
+- **The gap to €1M is closed by selling, not cutting:** the leaks alone are a third of the court target — the rest has to come from revenue Brévane 1.0 never asks for.
+- **New revenue lines Brévane 1.0 never asked for:** 3,747 out-of-contract machines are overdue for a legally required F-gas leak check (€536k of flat fees to offer now; 298 contract machines overdue are a DREAL compliance risk); 1,967 repeat-breakdown customers to convert to contracts.
 - **Beyond Brévane:** the same three layers (reconcile messy tools → price every leak → hand the fix to the human who owns it, in their language) apply to any field-service SMB — which is Kaoly's loop.
 
 ---
@@ -93,7 +94,7 @@ flowchart TD
         READ --> A1 & A2
     end
     subgraph V["4 · Verification"]
-        X["Orchestrator re-derives forks' key numbers independently<br/>(DSO 68 d, €1.94M overdue, F-gas counts)"]
+        X["Orchestrator re-derives forks' key numbers<br/>+ independent fact-check agent (no shared context)<br/>→ caught 3 overstatements, fixed"]
         J["build.py → brain.json<br/>never sums P&L with one-shot cash"]
         A1 & A2 --> X --> J
     end
@@ -111,7 +112,8 @@ flowchart TD
     A4 --> DEP["Localhost QA → Vercel deploy at the end"]
 ```
 
-- **Why this split:** money questions are answered by deterministic, validated code (the calibration gate must hit ~1.00 before any leak is computed); the LLM is used only where language is the problem — French dictation from a van, and French letters to customers/manufacturers.
+- **Why this split:** every euro is computed by deterministic, validated code (the calibration gate must pass before any leak is computed; draft amounts are injected by the server, the model only writes the French text around them); the LLM is used only where language is the problem — French dictation from a van, and French letters to customers/manufacturers. Every draft is a brouillon a human validates; the agent never contacts anyone.
+- **We audited ourselves:** an independent agent with no shared context re-derived every README number from raw data. It caught 1,721 Lyon invoices with no job-sheet reference (our unbilled figure dropped from €528k to €186k), a mixed-format date bug in warranty dates, and a van-kit figure that was labour time, not cash. All fixed — the smaller, defensible numbers are the ones shipped.
 - **How we avoided slop:** every leak ships its `method` + exact source files; interview claims are quoted verbatim and confronted with a number; the orchestrator re-computed the forks' headline figures from scratch before merging.
 - **Runtime model chain:** `web/lib/ai.ts` tries Claude Sonnet first, then rotates through Gemini 2.5 Flash, GPT-4.1-mini, GPT-5-mini and Gemini Flash Lite on the same AI Gateway (refused or rate-limited models are skipped with a cooldown); every response shows which model actually answered (no hidden mocks).
 - **Parallelism:** 3 forked subagents built the ops analyses, the technician dataset and the frontend while the orchestrator did the billing leaks; each committed only its own files.
